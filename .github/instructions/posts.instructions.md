@@ -46,10 +46,24 @@ These three YAML fields do different jobs. Do not copy one into the others.
 
 ## Reader-facing years
 
-In the body, chart ticks, tables, and `image-alt`, print the calendar year
-2026 as 26 (`August 26`, `9/30/26`). Other years stay four digits
-(`August 25`, `2025`). Apply this once in the setup cell to string values
-loaded from stats, and in chart tick formatters. Do not edit each sentence
+Reader-facing text is everything a reader can see or hear: the body, tables,
+cards, callouts, chart ticks and in-chart labels, figure captions
+(`fig-cap`), figure alt text (`fig-alt`), `image-alt`, and the source lines
+under charts. The same rule applies to all of them.
+
+1. Print the calendar year 2026 as 26 only inside a month or a date:
+   `August 26`, `October 26`, `9/30/26`.
+2. Every other year stays four digits: `August 2025`, `9/30/2025`, `2025`.
+3. Never print a bare two-digit year. A two-digit year must be attached to a
+   month name or a month/day date. These are not allowed: `through 26`,
+   `in 26`, `third quarter 26`, `Q3 26`, `26 Q3`. For a quarter or a year on
+   its own, use four digits: `third quarter of 2026`, `Q3 2026`, `in 2026`.
+4. Captions and `fig-alt` follow the same rule as the body. Do not switch
+   them to four-digit months to "avoid ambiguity". Fix the phrasing instead
+   (`through October 26`, not `through 26`).
+
+Apply this once in the setup cell to string values loaded from stats, and in
+chart tick formatters and caption or alt builders. Do not edit each sentence
 by hand.
 
 Keep the four-digit year in `pagetitle:`, frontmatter `date:`, URLs, and the
