@@ -1596,7 +1596,7 @@ Figure&nbsp;5: October income rose faster than nominal spending, real spending w
 </div>
 </div>
 </div>
-<div id="fa59f41a" class="cell" data-execution_count="2">
+<div id="2825412a" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display" data-execution_count="2">
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -1615,6 +1615,7 @@ Figure&nbsp;5: October income rose faster than nominal spending, real spending w
 <section id="the-policy-judgment" class="level3">
 <h3 class="anchored" data-anchor-id="the-policy-judgment">The policy judgment</h3>
 <p>Most participants supported holding the target range at this meeting. Many of them wanted more information before deciding the stance that would return inflation to the Committee’s 2% goal. The staff estimate in hand was that total PCE inflation was 3.6% in September 26. Most participants said inflation pressures were broad based. Many called the AI buildout a material source of inflation risk. Many also observed that demand for those products was straining supply and raising prices. Those comments are about prices. They are separate from the valuation scenario below, and the <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">October minutes</a> record them.</p>
+<p>The November 25 second estimate of Q3 GDP showed the growth-side counterpart: software’s contribution rose from 0.23 pp to 0.51 pp, primarily on a revision to the software investment price index. Details: <a href="../2026-11-29-q3-software-price-revision/">Q3 2026 GDP Second Estimate</a>.</p>
 <p>For the months ahead, almost all participants judged that further increases would likely be appropriate under baseline outlooks broadly consistent with the September projections. That projection’s median funds rate at the end of 26 was 4.1% in the <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm">September Summary of Economic Projections</a>. A couple of participants said an increase of more than a quarter point could warrant consideration at the next meeting if the inflation data were unfavorable. Participants also said later decisions would depend on the incoming data, the outlook, and the balance of risks. The judgment is conditional. It is not a vote on the December meeting. The <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">October minutes</a> record that judgment.</p>
 </section>
 <section id="financial-stability-comments" class="level3">
@@ -5523,7 +5524,7 @@ Figure&nbsp;5: In September 26 the openings rate was 4.5 percent and the quits r
 </div>
 </div>
 </div>
-<div id="1dd5d11e" class="cell" data-execution_count="2">
+<div id="e68f3868" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display" data-execution_count="2">
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(9.25rem, 1fr));
@@ -6609,6 +6610,7 @@ Figure&nbsp;4: Real spending was nearly flat in September, real disposable incom
 <section id="what-to-watch-next" class="level2">
 <h2 class="anchored" data-anchor-id="what-to-watch-next">What to watch next</h2>
 <p>The second estimate of third-quarter GDP, and the October personal income and outlays report, are scheduled for November 25, 2026. Before that, the BLS calendar lists the Job Openings and Labor Turnover Survey on November 3, 2026, the Employment Situation on November 6, 2026, the Consumer Price Index on November 10, 2026, and the Producer Price Index on November 13, 2026. The dates are from the <a href="https://www.bls.gov/schedule/2026/11_sched_list.htm">BLS November schedule</a> and the BEA release note. Those later releases are not in this file yet. The open questions are whether October hiring stays near September’s 29,000, and whether the next GDP pass revises inventories, imports, or equipment.</p>
+<p>BEA’s second estimate, released November 25, revised real GDP to 4.3% and private domestic final sales to 5.8%. The investment upgrade was led by software. Full breakdown: <a href="../2026-11-29-q3-software-price-revision/">Q3 2026 GDP Second Estimate</a>.</p>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
