@@ -48,13 +48,36 @@
 }
 
 @media (max-width: 767px) {
+  /* Scroll the chart image only. The figcaption stays inside figure,
+     and the source line stays a sibling after it. */
+  body.compact-charts #quarto-document-content .cell-output-display,
+  body.compact-charts #quarto-document-content .quarto-figure,
   body.compact-charts #quarto-document-content .quarto-figure figure {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: visible;
+  }
+
+  body.compact-charts #quarto-document-content .quarto-figure figure > div:has(img.figure-img) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
   }
 
   body.compact-charts #quarto-document-content .figure-img {
     width: 800px;
     max-width: none;
+    height: auto;
+  }
+
+  body.compact-charts #quarto-document-content .quarto-figure figcaption,
+  body.compact-charts #quarto-document-content .figure-source {
+    max-width: 100%;
   }
 }
 

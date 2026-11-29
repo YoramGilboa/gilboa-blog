@@ -10,7 +10,1526 @@
 <atom:link href="https://gilboa.blog/index.xml" rel="self" type="application/rss+xml"/>
 <description>Data-driven analysis of US inflation, jobs, GDP, and Fed policy. Clear charts and commentary on CPI, PCE, FOMC, and labor market trends.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Sat, 21 Nov 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>A Software Price Revision Helped Lift Q3 Growth to 4.3%</title>
+  <dc:creator>Yoram Gilboa</dc:creator>
+  <link>https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "A Software Price Revision Helped Lift Q3 Growth to 4.3%",
+  "description": "Real GDP is 4.3 percent, revised from 3.4 percent. Private demand is 5.8 percent. The software price revision is separate from consumer technology prices.",
+  "datePublished": "2026-11-29",
+  "dateModified": "2026-11-29",
+  "author": {"@type": "Person", "@id": "https://gilboa.blog/#person", "name": "Yoram Gilboa"},
+  "publisher": {"@type": "Person", "@id": "https://gilboa.blog/#person", "name": "Yoram Gilboa"},
+  "mainEntityOfPage": "https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/",
+  "image": "https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/images/software-contribution.png"
+}
+</script>
+<p>Real GDP growth was revised from 3.4% to 4.3%. Software accounted for about a third of that upgrade.</p>
+<p>Real GDP is inflation-adjusted production in the United States. An annual rate, the seasonally adjusted annual rate, scales this quarter’s pace to a full year. A contribution in percentage points, or pp, is how many points one piece added to that rate. Software’s contribution rose from 0.23 pp to 0.51 pp.&nbsp;That 0.28 point change is the revision in the contribution. It is not an estimate of the price revision by itself. The headline upgrade was 0.9 percentage point.</p>
+<p>On 11/25/26, the Bureau of Economic Analysis said that upgrade came primarily from revisions to investment and consumer spending. The investment revision was led by intellectual property products, spending on ideas that last, and notably by software. BEA tied the software revision primarily to revisions in the producer price index for system and application software publishing, excluding maintenance, tech support, and games. A producer price index, or PPI, tracks prices producers receive. A lower price estimate means a given dollar outlay corresponds to more measured real software. The nominal spending estimate can change too. This post does not treat it as fixed.</p>
+<p>The price rate later in the post is calculated from BEA’s software investment price index. That index is the deflator in the GDP accounts. It is not the PPI, and it is not the technology-related consumer goods in the <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">October FOMC minutes</a>, released on 11/18/26. Many participants said demand from the AI buildout was straining supply and raising those consumer prices. Several said the pressure was spreading beyond data-center construction. The GDP revision does not measure AI output, and it does not establish an AI share of software or of imports.</p>
+<p>Real final sales to private domestic purchasers rose 5.8%, revised from 4.9%. That measure is household consumption plus private fixed investment. It leaves out inventories, trade, and government.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reproducing this analysis
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The Python that draws each chart is in this post. Open a code block to see it. The data pipeline for this post is:</p>
+<pre class="text"><code>python scripts/01_fetch_data.py
+python scripts/01_fetch_data.py --refresh</code></pre>
+<p>The first command checks the saved raw files against <code>snapshot_sha256</code> in <code>data/raw/sources.json</code>. It does not download and does not need an API key. The second command writes a side copy under <code>data/raw/refresh/</code> and leaves the locked files in place. <code>scripts/02_clean_data.py</code> and <code>scripts/04_compute_stats.py</code> read the locked files. The stats file is the source of the numbers in the text.</p>
+<p>The GDP figures are the 11/25/26 second estimate. The advance comparison uses the 10/29/26 vintage. Personal income and outlays are the same morning as the second estimate. Primary pages: <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate</a>, <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA personal income and outlays</a>, and the <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">October FOMC minutes</a>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Note on data
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The charts use the locked snapshot. Earlier quarters on the line charts are that snapshot, not each quarter’s first print. The paired bars, and the open circle on the software chart, are the only advance-estimate points. The software price annual rate is calculated from BEA’s software investment price index. BEA does not print that rate as a headline, and the index is not the software-publishing PPI. The real PCE bar is the change in the published level. BEA describes that change as less than 0.1%. The average of real GDP and real GDI is copied from the BEA news release. The advance vintage had no third-quarter observation for real GDI.</p>
+</div>
+</div>
+</div>
+<div id="4f8d1d6c" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="2">
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(9.25rem, 1fr));
+            gap: 0.75rem; margin: 1.25rem 0 0; align-items: stretch;">
+<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 0.65rem 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; min-height: 7.4rem; box-sizing: border-box;"><div style="font-size: 0.78rem; line-height: 1.25; color: #64748b; font-weight: 400; min-height: 2.4rem; display: flex; align-items: flex-end;">Real GDP</div><div style="font-size: 1.9rem; line-height: 1.05; font-weight: 400; margin: 0.4rem 0 0.3rem; font-variant-numeric: tabular-nums; color: #2e5984;">4.3%</div><div style="font-size: 0.75rem; line-height: 1.3; color: #64748b; font-weight: 400;">Q3 26</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 0.65rem 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; min-height: 7.4rem; box-sizing: border-box;"><div style="font-size: 0.78rem; line-height: 1.25; color: #64748b; font-weight: 400; min-height: 2.4rem; display: flex; align-items: flex-end;">Private final sales</div><div style="font-size: 1.9rem; line-height: 1.05; font-weight: 400; margin: 0.4rem 0 0.3rem; font-variant-numeric: tabular-nums; color: #8b0000;">5.8%</div><div style="font-size: 0.75rem; line-height: 1.3; color: #64748b; font-weight: 400;">Q3 26</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 0.65rem 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; min-height: 7.4rem; box-sizing: border-box;"><div style="font-size: 0.78rem; line-height: 1.25; color: #64748b; font-weight: 400; min-height: 2.4rem; display: flex; align-items: flex-end;">Software contribution</div><div style="font-size: 1.9rem; line-height: 1.05; font-weight: 400; margin: 0.4rem 0 0.3rem; font-variant-numeric: tabular-nums; color: #cc7722;">0.51 pp</div><div style="font-size: 0.75rem; line-height: 1.3; color: #64748b; font-weight: 400;">Q3 26</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 0.65rem 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; min-height: 7.4rem; box-sizing: border-box;"><div style="font-size: 0.78rem; line-height: 1.25; color: #64748b; font-weight: 400; min-height: 2.4rem; display: flex; align-items: flex-end;">Saving rate</div><div style="font-size: 1.9rem; line-height: 1.05; font-weight: 400; margin: 0.4rem 0 0.3rem; font-variant-numeric: tabular-nums; color: #4a4a4a;">4.1%</div><div style="font-size: 0.75rem; line-height: 1.3; color: #64748b; font-weight: 400;">October 26</div></div>
+</div>
+<p style="font-size: 0.82rem; line-height: 1.45; color: #64748b; text-align: center;
+          font-weight: 400; margin: 0.6rem 0 1.2rem;">
+  Second estimate Q3 26 and personal income for October 26. Source: BEA.
+</p>
+</div>
+</div>
+<section id="private-demand-was-revised-up-with-the-headline" class="level2">
+<h2 class="anchored" data-anchor-id="private-demand-was-revised-up-with-the-headline">Private demand was revised up with the headline</h2>
+<p>Both headline GDP and private demand were revised up by 0.9 percentage point, so the gap between them stayed the same. In Q2 26, this vintage puts real GDP at 2.2% and private demand at 4.6%. An <a href="https://gilboa.blog/posts/2026-10-31-what-the-3-4-actually-means/">earlier post</a> covered the advance print. Gray bars are that 10/29/26 estimate. Blue bars are the 11/25/26 second estimate. Both pairs are Q3 26 only.</p>
+<p>On a phone, swipe horizontally on a chart image to reach the right edge. The caption stays in place.</p>
+<div id="cell-fig-vintage-revision" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1">compare <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.read_csv(CLEAN_DIR <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"vintage_bars.csv"</span>)</span>
+<span id="cb2-2">x_pos <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.arange(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">len</span>(compare))</span>
+<span id="cb2-3">width <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.36</span></span>
+<span id="cb2-4"></span>
+<span id="cb2-5">fig, ax <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.6</span>))</span>
+<span id="cb2-6">advance_bars <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ax.bar(</span>
+<span id="cb2-7">    x_pos <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> width <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,</span>
+<span id="cb2-8">    compare[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"advance"</span>],</span>
+<span id="cb2-9">    width,</span>
+<span id="cb2-10">    color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"light"</span>],</span>
+<span id="cb2-11">    label<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Advance estimate"</span>,</span>
+<span id="cb2-12">    zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>,</span>
+<span id="cb2-13">)</span>
+<span id="cb2-14">second_bars <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ax.bar(</span>
+<span id="cb2-15">    x_pos <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> width <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,</span>
+<span id="cb2-16">    compare[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"second"</span>],</span>
+<span id="cb2-17">    width,</span>
+<span id="cb2-18">    color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>],</span>
+<span id="cb2-19">    label<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Second estimate"</span>,</span>
+<span id="cb2-20">    zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>,</span>
+<span id="cb2-21">)</span>
+<span id="cb2-22"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> bars <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> (advance_bars, second_bars):</span>
+<span id="cb2-23">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> rect <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> bars:</span>
+<span id="cb2-24">        height <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> rect.get_height()</span>
+<span id="cb2-25">        ax.text(</span>
+<span id="cb2-26">            rect.get_x() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> rect.get_width() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,</span>
+<span id="cb2-27">            height <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.12</span>,</span>
+<span id="cb2-28">            <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>height<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>,</span>
+<span id="cb2-29">            ha<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"center"</span>,</span>
+<span id="cb2-30">            va<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bottom"</span>,</span>
+<span id="cb2-31">            fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>,</span>
+<span id="cb2-32">            color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"neutral"</span>],</span>
+<span id="cb2-33">        )</span>
+<span id="cb2-34"></span>
+<span id="cb2-35">ax.set_xticks(x_pos)</span>
+<span id="cb2-36">ax.set_xticklabels(compare[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"measure"</span>])</span>
+<span id="cb2-37">ax.set_ylabel(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Percent, annual rate"</span>)</span>
+<span id="cb2-38">ax.set_ylim(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7.2</span>)</span>
+<span id="cb2-39">ax.legend(frameon<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span>, loc<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"upper left"</span>)</span>
+<span id="cb2-40">plt.tight_layout()</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-vintage-revision" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Paired bars for Q3 26. Real GDP goes from 3.4 percent to 4.3 percent. Private domestic final sales go from 4.9 percent to 5.8 percent.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-vintage-revision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/index_files/figure-html/fig-vintage-revision-output-1.png" alt="Paired bars for Q3 26. Real GDP goes from 3.4 percent to 4.3 percent. Private domestic final sales go from 4.9 percent to 5.8 percent." width="789" height="449" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-vintage-revision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The second estimate raised real GDP and private domestic final sales by the same margin. Private demand remains the faster rate.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate</a> and the advance vintage of 10/29/26, via FRED.</p>
+</div>
+</section>
+<section id="a-lower-software-price-did-part-of-the-work" class="level2">
+<h2 class="anchored" data-anchor-id="a-lower-software-price-did-part-of-the-work">A lower software price did part of the work</h2>
+<p>Real software investment grew 22.3%, revised from 9.6%. Annualized from BEA’s software investment price index, the price change went from 1.64% to -6.99%. At two decimals, software’s contribution rose 0.28 point and the broader intellectual-property contribution rose 0.28 point, from 0.47 pp to 0.75 pp.&nbsp;Those two revisions match at that precision. Other lines inside the group could still have moved and offset one another.</p>
+<p>In Q2 26 software’s contribution was 0.33 pp.&nbsp;Q1 26 was 0.60 pp and Q2 2025 was 0.60 pp, so the latest quarter is not a record. The blue line is the second-estimate vintage. The open circle is the advance estimate for Q3 26 only. The price rates are not drawn.</p>
+<div id="cell-fig-software-contribution" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1">growth <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.read_csv(CLEAN_DIR <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdp_quarterly.csv"</span>, index_col<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"date"</span>, parse_dates<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>).sort_index()</span>
+<span id="cb3-2">window <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> growth.loc[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2022-01-01"</span>:, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"software_pp"</span>]</span>
+<span id="cb3-3">vintage <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.read_csv(CLEAN_DIR <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"vintage_q3.csv"</span>)</span>
+<span id="cb3-4">advance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(vintage.loc[vintage[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"series"</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"software_pp"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"advance"</span>].iloc[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>])</span>
+<span id="cb3-5"></span>
+<span id="cb3-6">fig, ax <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.6</span>))</span>
+<span id="cb3-7">ax.plot(window.index, window, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>], linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.9</span>, zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb3-8">last_x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> window.index[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb3-9">last_y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(window.iloc[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])</span>
+<span id="cb3-10">ax.scatter(last_x, last_y, s<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>], zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, edgecolors<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>)</span>
+<span id="cb3-11">ax.scatter(</span>
+<span id="cb3-12">    last_x,</span>
+<span id="cb3-13">    advance,</span>
+<span id="cb3-14">    s<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">46</span>,</span>
+<span id="cb3-15">    facecolors<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"none"</span>,</span>
+<span id="cb3-16">    edgecolors<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"warning"</span>],</span>
+<span id="cb3-17">    linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.3</span>,</span>
+<span id="cb3-18">    zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>,</span>
+<span id="cb3-19">)</span>
+<span id="cb3-20">ax.text(last_x, last_y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.04</span>, <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"  Second </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>last_y<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.2f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>], fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>, va<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bottom"</span>)</span>
+<span id="cb3-21">ax.text(last_x, advance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.04</span>, <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"  Advance </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>advance<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.2f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"warning"</span>], fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>, va<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top"</span>)</span>
+<span id="cb3-22">ax.axhline(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>)</span>
+<span id="cb3-23">ax.set_ylabel(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Contribution, percentage points"</span>)</span>
+<span id="cb3-24">year_span_ticks(ax, window.index)</span>
+<span id="cb3-25">extend_xlim(ax, window.index, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.22</span>)</span>
+<span id="cb3-26">plt.tight_layout()</span>
+<span id="cb3-27">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"software-contribution.png"</span>, dpi<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">150</span>, bbox_inches<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-software-contribution" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Blue line of software's contribution to real GDP growth through Q3 26, ending at 0.51 percentage point. An open circle marks the advance estimate of 0.23.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-software-contribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/index_files/figure-html/fig-software-contribution-output-1.png" alt="Blue line of software's contribution to real GDP growth through Q3 26, ending at 0.51 percentage point. An open circle marks the advance estimate of 0.23." width="789" height="449" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-software-contribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Software’s contribution to growth was revised from 0.23 to 0.51 percentage point. The open circle is the advance estimate, and it is not a point on the revised line.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: BEA via FRED, software contribution to the percent change in real GDP, second-estimate vintage. The open circle is the 10/29/26 vintage of the same quarter.</p>
+</div>
+<p>The gap between the open circle and the filled dot is that 0.28 point contribution revision. An <a href="https://gilboa.blog/posts/2026-11-21-october-prices-ai-listing/">earlier post</a> walked through the minutes. A majority there said higher costs could pass through more broadly. A few said added capacity could ease the pressure, and a number said scrutiny of returns could slow the spending. The staff warned that AI-related debt, leasing, and circular financing could magnify losses if returns disappoint. Software’s 0.51 pp contribution does not say the projects will earn their cost. The staff had already said July and August goods imports were led by high-tech products. That subtraction is the next chart.</p>
+</section>
+<section id="trade-subtracted-more-than-software-added" class="level2">
+<h2 class="anchored" data-anchor-id="trade-subtracted-more-than-software-added">Trade subtracted more than software added</h2>
+<p>Net exports contributed -3.21 pp.&nbsp;A negative number is a drag. In Q2 26 it was -1.10 pp, and this vintage’s third-quarter drag is the largest since Q1 2025. The advance print was -3.32 pp, so the second look made the drag a little smaller.</p>
+<p>Exports contributed -0.63 pp, and the real-export annual rate was -5.4%. Imports contributed -2.58 pp, which means imports rose. Real imports rose 19.2%. The bars are the net of the two. Software’s 0.51 pp addition is smaller than this subtraction, which is one reason private demand at 5.8% sits above GDP at 4.3%.</p>
+<div id="cell-fig-net-exports" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1">growth <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.read_csv(CLEAN_DIR <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdp_quarterly.csv"</span>, index_col<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"date"</span>, parse_dates<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>).sort_index()</span>
+<span id="cb4-2">window <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> growth.loc[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2022-01-01"</span>:, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"nx_pp"</span>]</span>
+<span id="cb4-3">colors <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"accent"</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"secondary"</span>] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> value <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> window]</span>
+<span id="cb4-4"></span>
+<span id="cb4-5">fig, ax <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.6</span>))</span>
+<span id="cb4-6">ax.bar(window.index, window, width<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">70</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>colors, zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb4-7">last_x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> window.index[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb4-8">last_y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(window.iloc[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])</span>
+<span id="cb4-9">ax.annotate(</span>
+<span id="cb4-10">    <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>last_y<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.2f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>,</span>
+<span id="cb4-11">    xy<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(last_x, last_y),</span>
+<span id="cb4-12">    xytext<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>),</span>
+<span id="cb4-13">    textcoords<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"offset points"</span>,</span>
+<span id="cb4-14">    ha<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"center"</span>,</span>
+<span id="cb4-15">    va<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top"</span>,</span>
+<span id="cb4-16">    fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>,</span>
+<span id="cb4-17">    color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"accent"</span>],</span>
+<span id="cb4-18">)</span>
+<span id="cb4-19">ax.axhline(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>)</span>
+<span id="cb4-20">ax.set_ylabel(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Contribution, percentage points"</span>)</span>
+<span id="cb4-21">year_span_ticks(ax, window.index)</span>
+<span id="cb4-22">span <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> window.index[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> window.index[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>]</span>
+<span id="cb4-23">ax.set_xlim(window.index[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> pd.Timedelta(days<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">55</span>), window.index[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> span <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.08</span>)</span>
+<span id="cb4-24">plt.tight_layout()</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-net-exports" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Bars for the net-export contribution to real GDP growth through Q3 26. The last bar is a drag of 3.21 percentage points.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-net-exports-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/index_files/figure-html/fig-net-exports-output-1.png" alt="Bars for the net-export contribution to real GDP growth through Q3 26. The last bar is a drag of 3.21 percentage points." width="789" height="449" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-net-exports-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Net exports subtracted from third-quarter growth, and the drag was larger than in the prior quarter.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: BEA via FRED, contribution of net exports to the percent change in real GDP, second-estimate vintage through Q3 26.</p>
+</div>
+<p>The staff said July and August goods imports were led by high-tech products. That sentence is a limited link to the -2.58 pp import contribution. Imported hardware can subtract in the same quarter that domestic software adds.</p>
+</section>
+<section id="income-and-product-now-tell-a-similar-story" class="level2">
+<h2 class="anchored" data-anchor-id="income-and-product-now-tell-a-similar-story">Income and product now tell a similar story</h2>
+<p>Real GDI adds wages, profits, and production taxes, adjusted for inflation. It rose 4.4%. Real GDP rose 4.3%. BEA’s average of the two was 4.4%. In Q2 26 real GDI rose 2.3%. The advance vintage had no third-quarter GDI print.</p>
+<p>The blue line is real GDP, marked with a filled circle. The red line is real GDI, marked with an open diamond. Both end in Q3 26. The average is not a third line.</p>
+<div id="cell-fig-gdp-gdi" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1">growth <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.read_csv(CLEAN_DIR <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdp_quarterly.csv"</span>, index_col<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"date"</span>, parse_dates<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>).sort_index()</span>
+<span id="cb5-2">window <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> growth.loc[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2022-01-01"</span>:, [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdp_saar"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdi_saar"</span>]]</span>
+<span id="cb5-3"></span>
+<span id="cb5-4">fig, ax <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.6</span>))</span>
+<span id="cb5-5">ax.plot(window.index, window[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdp_saar"</span>], color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>], linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.9</span>, zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb5-6">ax.plot(window.index, window[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdi_saar"</span>], color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"accent"</span>], linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.9</span>, zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb5-7">last_x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> window.index[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb5-8">gdp_y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(window[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdp_saar"</span>].iloc[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])</span>
+<span id="cb5-9">gdi_y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(window[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gdi_saar"</span>].iloc[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])</span>
+<span id="cb5-10">ax.scatter(</span>
+<span id="cb5-11">    last_x,</span>
+<span id="cb5-12">    gdi_y,</span>
+<span id="cb5-13">    s<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">64</span>,</span>
+<span id="cb5-14">    marker<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"D"</span>,</span>
+<span id="cb5-15">    facecolors<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"none"</span>,</span>
+<span id="cb5-16">    edgecolors<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"accent"</span>],</span>
+<span id="cb5-17">    linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.4</span>,</span>
+<span id="cb5-18">    zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>,</span>
+<span id="cb5-19">)</span>
+<span id="cb5-20">ax.scatter(</span>
+<span id="cb5-21">    last_x,</span>
+<span id="cb5-22">    gdp_y,</span>
+<span id="cb5-23">    s<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">36</span>,</span>
+<span id="cb5-24">    marker<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"o"</span>,</span>
+<span id="cb5-25">    color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>],</span>
+<span id="cb5-26">    zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>,</span>
+<span id="cb5-27">    edgecolors<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"white"</span>,</span>
+<span id="cb5-28">    linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>,</span>
+<span id="cb5-29">)</span>
+<span id="cb5-30">label_box <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>(boxstyle<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"round,pad=0.15"</span>, fc<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#fafafa"</span>, ec<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"none"</span>, alpha<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.9</span>)</span>
+<span id="cb5-31">ax.annotate(</span>
+<span id="cb5-32">    <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Real GDI </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>gdi_y<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">%"</span>,</span>
+<span id="cb5-33">    xy<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(last_x, gdi_y),</span>
+<span id="cb5-34">    xytext<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18</span>),</span>
+<span id="cb5-35">    textcoords<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"offset points"</span>,</span>
+<span id="cb5-36">    color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"accent"</span>],</span>
+<span id="cb5-37">    fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>,</span>
+<span id="cb5-38">    va<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bottom"</span>,</span>
+<span id="cb5-39">    bbox<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>label_box,</span>
+<span id="cb5-40">    arrowprops<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>{<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"arrowstyle"</span>: <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"-"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"color"</span>: COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"light"</span>], <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lw"</span>: <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.6</span>},</span>
+<span id="cb5-41">    zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>,</span>
+<span id="cb5-42">)</span>
+<span id="cb5-43">ax.annotate(</span>
+<span id="cb5-44">    <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Real GDP </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>gdp_y<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">%"</span>,</span>
+<span id="cb5-45">    xy<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(last_x, gdp_y),</span>
+<span id="cb5-46">    xytext<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16</span>, <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16</span>),</span>
+<span id="cb5-47">    textcoords<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"offset points"</span>,</span>
+<span id="cb5-48">    color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>],</span>
+<span id="cb5-49">    fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>,</span>
+<span id="cb5-50">    va<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top"</span>,</span>
+<span id="cb5-51">    bbox<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>label_box,</span>
+<span id="cb5-52">    zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>,</span>
+<span id="cb5-53">)</span>
+<span id="cb5-54">ax.axhline(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>)</span>
+<span id="cb5-55">ax.set_ylabel(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Percent, annual rate"</span>)</span>
+<span id="cb5-56">year_span_ticks(ax, window.index)</span>
+<span id="cb5-57">extend_xlim(ax, window.index, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.42</span>)</span>
+<span id="cb5-58">ax.set_ylim(window.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">min</span>().<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">min</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span>, window.<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>().<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.4</span>)</span>
+<span id="cb5-59">plt.tight_layout()</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-gdp-gdi" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two quarterly lines through Q3 26. Real GDP ends at 4.3 percent and real GDI ends at 4.4 percent.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gdp-gdi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/index_files/figure-html/fig-gdp-gdi-output-1.png" alt="Two quarterly lines through Q3 26. Real GDP ends at 4.3 percent and real GDI ends at 4.4 percent." width="789" height="449" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gdp-gdi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Real GDP and real GDI ended the quarter close together. The filled circle is GDP and the open diamond is GDI.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: BEA via FRED, real GDP and real GDI percent change at an annual rate, second-estimate vintage through Q3 26.</p>
+</div>
+<p>The two lines end close together. That match does not identify software, and it leaves the minutes’ consumer-technology prices untested.</p>
+</section>
+<section id="a-check-on-the-next-quarter" class="level2">
+<h2 class="anchored" data-anchor-id="a-check-on-the-next-quarter">A check on the next quarter</h2>
+<p>The same morning, BEA published October income and outlays. October is the first month of the next quarter. The 4.2% consumption rate ends in September.</p>
+<p>Personal income rose 0.7%, after 0.3% in September 26. Disposable income rose 0.8%. Nominal personal consumption expenditures rose 0.3%, after 0.6%. Real consumption decreased by less than 0.1%.</p>
+<p>The saving rate is saving as a share of disposable income. It rose from 3.6% to 4.1%. In July 26 it was 4.4%. October rebounded from September and stayed below July.</p>
+<p>Personal consumption prices rose 0.32% in October 26 and 0.50% in September 26. The year rate moved from 3.7% to 3.8%. A year rate compares a month with the same month a year earlier. It changed because October 26 rose 0.32% and October 2025, the month leaving the window, rose 0.15%.</p>
+<p>Core PCE, which drops food and energy, is calculated the same way. The month change went from 0.32% to 0.29%, and the year rate went from 3.1% to 3.3%. The quarterly core price index in the GDP release rose 2.5% at an annual rate. That quarterly rate and the October year rate are different objects. Neither is the software deflator.</p>
+<p>The left panel is the October change in income, nominal spending, and real spending. The right panel is the saving rate.</p>
+<div id="cell-fig-october-income" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1">monthly <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.read_csv(CLEAN_DIR <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"income_monthly.csv"</span>, index_col<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"date"</span>, parse_dates<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>).sort_index()</span>
+<span id="cb6-2">latest <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> monthly.loc[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2026-10-01"</span>]</span>
+<span id="cb6-3">labels <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Income"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Nominal PCE"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Real PCE"</span>]</span>
+<span id="cb6-4">values <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [latest[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"income_mom"</span>], latest[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"nominal_pce_mom"</span>], latest[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"real_pce_mom"</span>]]</span>
+<span id="cb6-5">bar_colors <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>], COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"secondary"</span>], COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"accent"</span>]]</span>
+<span id="cb6-6">saving <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> monthly.loc[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2025-01-01"</span>:, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"saving"</span>]</span>
+<span id="cb6-7"></span>
+<span id="cb6-8">fig, axes <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> plt.subplots(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, figsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.4</span>))</span>
+<span id="cb6-9">bars <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>].bar(labels, values, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>bar_colors, width<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.72</span>, zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb6-10"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> rect, value <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">zip</span>(bars, values):</span>
+<span id="cb6-11">    text <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>value<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.2f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">abs</span>(value) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.1</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>value<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span></span>
+<span id="cb6-12">    y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.04</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.1</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.07</span></span>
+<span id="cb6-13">    axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>].text(</span>
+<span id="cb6-14">        rect.get_x() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> rect.get_width() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,</span>
+<span id="cb6-15">        y,</span>
+<span id="cb6-16">        text,</span>
+<span id="cb6-17">        ha<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"center"</span>,</span>
+<span id="cb6-18">        va<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bottom"</span>,</span>
+<span id="cb6-19">        fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>,</span>
+<span id="cb6-20">        color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"neutral"</span>],</span>
+<span id="cb6-21">    )</span>
+<span id="cb6-22">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>].axhline(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>)</span>
+<span id="cb6-23">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>].set_ylim(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.14</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.0</span>)</span>
+<span id="cb6-24">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>].set_ylabel(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Percent change from prior month"</span>)</span>
+<span id="cb6-25">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>].set_title(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"October change"</span>, fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11</span>, loc<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"left"</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"neutral"</span>], pad<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>)</span>
+<span id="cb6-26"></span>
+<span id="cb6-27">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].plot(saving.index, saving, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>], linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.9</span>, zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb6-28">last_x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> saving.index[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb6-29">last_y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(saving.iloc[<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])</span>
+<span id="cb6-30">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].scatter(last_x, last_y, s<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>], zorder<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, edgecolors<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>)</span>
+<span id="cb6-31">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].text(last_x, last_y, <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"  </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>last_y<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">%"</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"primary"</span>], fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>, va<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"center"</span>)</span>
+<span id="cb6-32">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].set_ylabel(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Percent of disposable income"</span>)</span>
+<span id="cb6-33">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].set_title(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Saving rate"</span>, fontsize<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11</span>, loc<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"left"</span>, color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"neutral"</span>])</span>
+<span id="cb6-34">axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>].xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%b</span><span class="ch" style="color: #20794D;
+background-color: null;
+font-style: inherit;">\n</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">%y"</span>))</span>
+<span id="cb6-35">extend_xlim(axes[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], saving.index, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.16</span>)</span>
+<span id="cb6-36">plt.tight_layout()</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-october-income" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Left bars for October 26: income up about 0.7 percent, nominal spending up about 0.3 percent, real spending about flat. Right line of the saving rate ending at 4.1 percent.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-october-income-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/index_files/figure-html/fig-october-income-output-1.png" alt="Left bars for October 26: income up about 0.7 percent, nominal spending up about 0.3 percent, real spending about flat. Right line of the saving rate ending at 4.1 percent." width="788" height="429" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-october-income-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: October income rose faster than nominal spending, real spending was about flat, and the saving rate moved up from September.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA personal income and outlays, October 2026</a>, via FRED. Real PCE is the change in the published level. BEA describes it as less than 0.1%.</p>
+</div>
+<p>October prices were up 3.8% over the year, and core was 3.3%. Both are still above the Fed’s 2% objective. Participants had not seen this income report or this GDP revision. The software investment price index is not in this figure.</p>
+</section>
+<section id="what-it-means" class="level2">
+<h2 class="anchored" data-anchor-id="what-it-means">What it means</h2>
+<p><strong>For the Fed.</strong> The 0.9 point growth upgrade is the published revision to output. Software’s piece of that upgrade is the 0.28 point contribution change. October PCE prices were still up 3.8% over the year, and core was 3.3%. Most participants favored holding the target range. Many wanted more information, including how long AI-related investment demand lasts, before the stance that would return inflation to 2%. The consumer-goods price pressure in the minutes is a separate fact.</p>
+<p><strong>For households.</strong> October income rose 0.7%, nominal spending rose 0.3%, and real spending decreased by less than 0.1%. The saving rate moved from 3.6% to 4.1%. Technology-goods prices that spread past data-center work would show up in ordinary purchases. That basket is separate from the software investment price index.</p>
+<p><strong>For investors.</strong> The 0.51 pp contribution does not say the projects will earn their cost. Leasing and circular financing are a loss scenario if returns disappoint. Trade’s -3.21 pp subtraction is larger than the software addition.</p>
+<p><strong>For property and casualty insurance.</strong> The October PCE year rate measures consumer price inflation. BEA uses the software-publishing PPI as a source for its software investment price estimate. Neither the consumer inflation rate nor the software investment price estimate measures insurance claims costs or forecasts loss ratios.</p>
+</section>
+<section id="what-to-watch-next" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-watch-next">What to watch next</h2>
+<p>The next GDP release is 12/23/26. It can still move the 0.51 pp software contribution if later data replace the PPI-based assumption. November income is the next check on October’s flat real spending. On trade, the question is whether high-tech goods keep leading imports, and whether the -3.21 pp drag shrinks. The minutes already named the policy questions: how long AI-related investment demand lasts, how financing evolves, and whether price pressure stays in technology goods or keeps spreading. The software price revision answers none of those.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<p>This is the second estimate. Later releases can still change it. The line charts are that vintage. Only Q3 26 is drawn as advance versus second.</p>
+<p>The software price rates of 1.64% and -6.99% are calculated from BEA’s software investment price index. BEA does not print them as a headline. The 0.28 point contribution revision is not an isolated estimate of that price change. The real PCE bar uses the published level. BEA’s sentence says less than 0.1%.</p>
+<p>The minutes are judgments and a staff scenario. They give no AI share of software or imports. Software is not a measure of AI output. Computers, research, and data-center structures are other lines, and this post does not draw them. October sits outside the third quarter. Participants had not seen this release.</p>
+</section>
+<section id="data-sources-and-how-this-post-was-built" class="level2">
+<h2 class="anchored" data-anchor-id="data-sources-and-how-this-post-was-built">Data sources and how this post was built</h2>
+<p>Python, pandas, and matplotlib build the charts from the locked BEA snapshot on FRED. The average of real GDP and real GDI, and the “less than 0.1%” real PCE sentence, are copied from the news release. The default fetch checks that snapshot. It does not download a new one.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Series</th>
+<th>What it is</th>
+<th>Where it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Real GDP and private domestic final sales</td>
+<td>Annualized growth, advance and second estimate</td>
+<td>First chart. <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA release</a>. FRED: A191RL1Q225SBEA, PB0000031Q225SBEA.</td>
+</tr>
+<tr class="even">
+<td>Software contribution and the software price index</td>
+<td>Contribution in pp.&nbsp;Price rate calculated from the index</td>
+<td>Second chart draws the contribution only. FRED: B985RY2Q224SBEA, B985RG3Q086SBEA.</td>
+</tr>
+<tr class="odd">
+<td>Net exports</td>
+<td>Contribution in pp</td>
+<td>Third chart. FRED: A019RY2Q224SBEA.</td>
+</tr>
+<tr class="even">
+<td>Real GDP and real GDI</td>
+<td>Annualized growth</td>
+<td>Fourth chart. FRED: A191RL1Q225SBEA, A261RL1Q225SBEA.</td>
+</tr>
+<tr class="odd">
+<td>October income, spending, and saving</td>
+<td>Monthly percent changes and the saving rate</td>
+<td>Fifth chart. <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">Personal income release</a>. FRED: PI, PCE, PCEC96, PSAVERT, PCEPI, PCEPILFE.</td>
+</tr>
+<tr class="even">
+<td>October FOMC minutes</td>
+<td>Participants’ price discussion and the staff financing scenario</td>
+<td>Prose only. <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">Minutes</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Data current as of 11/25/26. Second estimate of Q3 26 GDP and the October 26 personal income and outlays release.</em></p>
+
+
+</section>
+
+ ]]></description>
+  <category>economics</category>
+  <category>inflation</category>
+  <category>federal reserve</category>
+  <category>technology</category>
+  <category>data visualization</category>
+  <guid>https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/</guid>
+  <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/images/software-contribution.png" medium="image" type="image/png" height="82" width="144"/>
+</item>
 <item>
   <title>The Fed Discussed AI Inflation Pressure and Financing Risk</title>
   <dc:creator>Yoram Gilboa</dc:creator>
@@ -32289,1956 +33808,6 @@ Figure&nbsp;7: A simple teaching rubric: open weights and full open source expan
   <guid>https://gilboa.blog/posts/2026-07-25-kimi-k3-open-weights-sovereign-ai/</guid>
   <pubDate>Sat, 25 Jul 2026 00:00:00 GMT</pubDate>
   <media:content url="https://gilboa.blog/posts/2026-07-25-kimi-k3-open-weights-sovereign-ai/images/open-param-timeline.png" medium="image" type="image/png" height="82" width="144"/>
-</item>
-<item>
-  <title>June 2026 CPI: Energy Prices Plunge After Ceasefire, but Core and Shelter Pressures Linger</title>
-  <dc:creator>Yoram Gilboa</dc:creator>
-  <link>https://gilboa.blog/posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<div id="8b925308" class="cell" data-execution_count="2">
-<div class="cell-output cell-output-display" data-execution_count="2">
-
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 0.9rem; margin: 1.4rem 0 1.1rem 0;">
-<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Headline CPI YoY</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #2e5984;">3.5%</div><div style="font-size: 0.74rem; color: #64748b;">From 4.2%</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Monthly headline CPI</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #2e5984;">-0.4%</div><div style="font-size: 0.74rem; color: #64748b;">Jun 2026</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Energy CPI MoM</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #cc7722;">-5.7%</div><div style="font-size: 0.74rem; color: #64748b;">Gasoline -9.7%</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Core CPI YoY</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #4a4a4a;">2.6%</div><div style="font-size: 0.74rem; color: #64748b;">Shelter 3.3%</div></div>
-</div>
-<p style="font-size: 0.74rem; color: #94a3b8; text-align: center; margin-top: -0.45rem;">
-  Latest CPI data: June 2026 | Source: BLS via FRED
-</p>
-</div>
-</div>
-<p>June inflation delivered immediate relief at the gas pump but did not settle the debate over underlying price pressure. Headline CPI fell <strong>-0.4%</strong> in June 2026, lowering its year-over-year rate to <strong>3.5%</strong> from 4.2% in May. Energy prices dropped -5.7%, including a -9.7% gasoline decline after the ceasefire-related commodity shock. Core CPI still stood <strong>2.6%</strong> above a year earlier, and shelter inflation remained 3.3%.</p>
-<p>The distinction between monthly and annual inflation is essential. June’s energy reversal subtracted approximately <strong>-0.4 percentage points</strong> from the monthly headline reading. Yet energy prices remained 15.5% above their year-earlier level because the earlier shock had not disappeared from the annual comparison. June therefore marks a sharp reversal in the latest flow of inflation, not the complete removal of energy from the inflation rate.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Key Takeaways
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<ul>
-<li>Energy accounted for most of June’s monthly CPI decline, led by a -9.7% gasoline drop.</li>
-<li>Headline inflation fell faster than core and shelter because energy is more volatile.</li>
-<li>Core, median, trimmed-mean, and sticky ex-shelter inflation remain clustered between 2.4% and 2.7%.</li>
-<li>Payroll growth of 57 thousand weakens the case for additional inflation insurance, but it does not by itself establish recession risk.</li>
-<li>With broad inflation still above 2% and the 3.8% SEP median near the current policy setting, June supports a hold at the next meeting; easing at the following meeting requires another soft inflation and labor combination.</li>
-</ul>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Reproducing this analysis
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The complete pipeline is included with this post:</p>
-<ul>
-<li><code>01_fetch_data.py</code> downloads CPI, labor, Treasury, and FOMC projection series from FRED.</li>
-<li><code>02_clean_data.py</code> calculates monthly, yearly, momentum, and approximate contribution measures.</li>
-<li><code>04_compute_stats.py</code> writes every value used in the prose and metric cards to <code>stats/summary_stats.json</code>.</li>
-</ul>
-<p>The contribution estimates use rounded December 2025 CPI relative-importance shares from the <a href="https://www.bls.gov/cpi/tables/relative-importance/2025.htm">BLS relative-importance tables</a>. They are directional approximations rather than the official chained BLS decomposition.</p>
-</div>
-</div>
-</div>
-<section id="the-june-decline-was-concentrated-in-energy" class="level2">
-<h2 class="anchored" data-anchor-id="the-june-decline-was-concentrated-in-energy">1. The June decline was concentrated in energy</h2>
-<p>The contribution view uses the month-over-month horizon that matches June’s -0.4% change. Energy, food, core goods, and shelter use fixed relative-importance weights. Other services and residual absorbs the remaining services, interaction effects, and fixed-weight approximation error.</p>
-<p>Energy’s monthly contribution was deeply negative even though its year-over-year contribution remained positive. The practical takeaway is narrow but important: without the energy reversal, June would not have produced the same headline decline.</p>
-<div id="cell-fig-monthly-contributions" class="cell" data-fig-height="4.8" data-fig-width="8" data-execution_count="3">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1">plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2025-01-01"</span>:, [</span>
-<span id="cb1-2">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"headline_mom"</span>,</span>
-<span id="cb1-3">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_energy_mom_pp"</span>,</span>
-<span id="cb1-4">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_food_mom_pp"</span>,</span>
-<span id="cb1-5">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_core_goods_mom_pp"</span>,</span>
-<span id="cb1-6">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_shelter_mom_pp"</span>,</span>
-<span id="cb1-7">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_other_services_mom_pp"</span>,</span>
-<span id="cb1-8">]].dropna()</span>
-<span id="cb1-9"></span>
-<span id="cb1-10">components <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [</span>
-<span id="cb1-11">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Energy"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_energy_mom_pp"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>]),</span>
-<span id="cb1-12">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Food"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_food_mom_pp"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"food"</span>]),</span>
-<span id="cb1-13">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Core goods"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_core_goods_mom_pp"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>]),</span>
-<span id="cb1-14">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Shelter"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_shelter_mom_pp"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>]),</span>
-<span id="cb1-15">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Other services / residual"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_other_services_mom_pp"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>]),</span>
-<span id="cb1-16">]</span>
-<span id="cb1-17"></span>
-<span id="cb1-18">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.8</span>))</span>
-<span id="cb1-19">positive_bottom <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.zeros(<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">len</span>(plot))</span>
-<span id="cb1-20">negative_bottom <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.zeros(<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">len</span>(plot))</span>
-<span id="cb1-21"></span>
-<span id="cb1-22"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> label, column, color <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> components:</span>
-<span id="cb1-23">    values <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot[column].to_numpy()</span>
-<span id="cb1-24">    positive <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.where(values <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, values, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)</span>
-<span id="cb1-25">    negative <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.where(values <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, values, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>)</span>
-<span id="cb1-26">    ax.bar(plot.index, positive, bottom<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>positive_bottom, width<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">20</span>,</span>
-<span id="cb1-27">           color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color, label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>label)</span>
-<span id="cb1-28">    ax.bar(plot.index, negative, bottom<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>negative_bottom, width<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">20</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color)</span>
-<span id="cb1-29">    positive_bottom <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+=</span> positive</span>
-<span id="cb1-30">    negative_bottom <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+=</span> negative</span>
-<span id="cb1-31"></span>
-<span id="cb1-32">ax.plot(plot.index, plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"headline_mom"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>],</span>
-<span id="cb1-33">        linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.8</span>, marker<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"o"</span>, markersize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3.5</span>, label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Headline CPI MoM"</span>)</span>
-<span id="cb1-34">ax.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>)</span>
-<span id="cb1-35"></span>
-<span id="cb1-36">latest_date <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb1-37">energy_value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_energy_mom_pp"</span>]</span>
-<span id="cb1-38">ax.annotate(</span>
-<span id="cb1-39">    <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Energy: </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>energy_value<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:+.2f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;"> pp"</span>,</span>
-<span id="cb1-40">    xy<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(latest_date, energy_value),</span>
-<span id="cb1-41">    xytext<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">82</span>, <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">28</span>),</span>
-<span id="cb1-42">    textcoords<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"offset points"</span>,</span>
-<span id="cb1-43">    arrowprops<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>(arrowstyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"-&gt;"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], lw<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>),</span>
-<span id="cb1-44">    bbox<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>(facecolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"#fafafa"</span>, edgecolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"none"</span>, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.9</span>, pad<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>),</span>
-<span id="cb1-45">    fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">9</span>,</span>
-<span id="cb1-46">    zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>,</span>
-<span id="cb1-47">)</span>
-<span id="cb1-48"></span>
-<span id="cb1-49">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Contribution to monthly CPI (percentage points)"</span>)</span>
-<span id="cb1-50">ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%b</span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">\n</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%Y"</span>))</span>
-<span id="cb1-51">ax.legend(loc<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"upper left"</span>, fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8</span>, frameon<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>, ncol<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>)</span>
-<span id="cb1-52">ax.margins(y<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.15</span>)</span>
-<span id="cb1-53">plt.tight_layout()</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-monthly-contributions" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-monthly-contributions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/index_files/figure-html/fig-monthly-contributions-output-1.png" width="758" height="453" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-monthly-contributions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Energy overwhelmed the other monthly components in June; without that reversal, headline CPI would not have fallen as sharply.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: <a href="https://fred.stlouisfed.org/">BLS CPI data via FRED</a>, with approximate fixed-weight contributions using BLS relative-importance shares.</p>
-</div>
-</section>
-<section id="headline-inflation-moved-faster-than-core-and-shelter" class="level2">
-<h2 class="anchored" data-anchor-id="headline-inflation-moved-faster-than-core-and-shelter">2. Headline inflation moved faster than core and shelter</h2>
-<p>Separating energy into its own panel keeps the slower-moving series visible. Headline CPI fell rapidly between May and June, but core eased only from 2.8% to 2.6%, and shelter remained at 3.3%. The June print improved the direction of travel; it did not show that broad inflation had already returned to a stable 2% pace.</p>
-<div id="cell-fig-yoy-trends" class="cell" data-fig-height="7" data-fig-width="8" data-execution_count="4">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1">plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2019-01-01"</span>:].copy()</span>
-<span id="cb2-2">fig, (ax1, ax2) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(</span>
-<span id="cb2-3">    <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">7</span>), sharex<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">True</span>, height_ratios<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>[<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.4</span>]</span>
-<span id="cb2-4">)</span>
-<span id="cb2-5"></span>
-<span id="cb2-6">top_series <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [</span>
-<span id="cb2-7">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Headline"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"headline_yoy"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>]),</span>
-<span id="cb2-8">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Core"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"core_yoy"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>]),</span>
-<span id="cb2-9">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Shelter"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"shelter_yoy"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>]),</span>
-<span id="cb2-10">]</span>
-<span id="cb2-11">top_entries <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> []</span>
-<span id="cb2-12"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> label, column, color <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> top_series:</span>
-<span id="cb2-13">    series <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot[column].dropna()</span>
-<span id="cb2-14">    ax1.plot(series.index, series, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.9</span>)</span>
-<span id="cb2-15">    ax1.scatter(series.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], series.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color,</span>
-<span id="cb2-16">                edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb2-17">    top_entries.append({</span>
-<span id="cb2-18">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: series.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb2-19">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: series.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb2-20">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>label<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;"> </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>series<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb2-21">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: color,</span>
-<span id="cb2-22">    })</span>
-<span id="cb2-23"></span>
-<span id="cb2-24">ax1.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fed_target"</span>], linestyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"--"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.5</span>)</span>
-<span id="cb2-25">ax1.text(plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>], <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.13</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">% r</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">eference"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fed_target"</span>], fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8</span>)</span>
-<span id="cb2-26">ax1.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Year-over-year change (%)"</span>)</span>
-<span id="cb2-27">ax1.margins(y<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.12</span>)</span>
-<span id="cb2-28">label_endpoints(ax1, top_entries)</span>
-<span id="cb2-29"></span>
-<span id="cb2-30">energy <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"energy_yoy"</span>].dropna()</span>
-<span id="cb2-31">ax2.plot(energy.index, energy, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.9</span>)</span>
-<span id="cb2-32">ax2.scatter(energy.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], energy.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>],</span>
-<span id="cb2-33">            edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb2-34">ax2.text(energy.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], energy.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb2-35">         <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  Energy </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>energy<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>],</span>
-<span id="cb2-36">         fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>, va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>)</span>
-<span id="cb2-37">ax2.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.7</span>)</span>
-<span id="cb2-38">ax2.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Energy YoY (%)"</span>)</span>
-<span id="cb2-39">ax2.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%Y"</span>))</span>
-<span id="cb2-40"></span>
-<span id="cb2-41">date_range <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb2-42">ax1.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_range <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.12</span>)</span>
-<span id="cb2-43">plt.tight_layout()</span>
-<span id="cb2-44">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi-energy-reversal-dashboard.png"</span>,</span>
-<span id="cb2-45">            dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">150</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-yoy-trends" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-yoy-trends-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/index_files/figure-html/fig-yoy-trends-output-1.png" width="753" height="663" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-yoy-trends-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Headline inflation responded immediately to cheaper energy, but slower core and shelter declines show why one favorable month is not enough for the Fed.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: <a href="https://fred.stlouisfed.org/">BLS CPI data via FRED</a>.</p>
-</div>
-</section>
-<section id="broader-inflation-measures-are-clustered-above-2" class="level2">
-<h2 class="anchored" data-anchor-id="broader-inflation-measures-are-clustered-above-2">3. Broader inflation measures are clustered above 2%</h2>
-<p>The next test is whether June’s improvement extends beyond volatile categories. Median CPI, trimmed-mean CPI, and sticky CPI excluding food, energy, and shelter ranged from 2.4% to 2.7%, close to core CPI’s 2.6%. Their convergence is real progress, but the Fed still needs evidence that this range will move closer to 2%.</p>
-<div id="cell-fig-underlying-inflation" class="cell" data-fig-height="4.8" data-fig-width="8" data-execution_count="5">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1">plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2023-01-01"</span>:].copy()</span>
-<span id="cb3-2">underlying <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [</span>
-<span id="cb3-3">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Core CPI"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"core_yoy"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>]),</span>
-<span id="cb3-4">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Median CPI"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"median_cpi_yoy"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>]),</span>
-<span id="cb3-5">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Trimmed-mean CPI"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"trimmed_mean_cpi_yoy"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"purple"</span>]),</span>
-<span id="cb3-6">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Sticky ex shelter"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"sticky_ex_shelter_yoy"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>]),</span>
-<span id="cb3-7">]</span>
-<span id="cb3-8"></span>
-<span id="cb3-9">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.8</span>))</span>
-<span id="cb3-10">entries <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> []</span>
-<span id="cb3-11"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> label, column, color <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> underlying:</span>
-<span id="cb3-12">    series <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot[column].dropna()</span>
-<span id="cb3-13">    ax.plot(series.index, series, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.9</span>)</span>
-<span id="cb3-14">    ax.scatter(series.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], series.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color,</span>
-<span id="cb3-15">               edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb3-16">    entries.append({</span>
-<span id="cb3-17">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: series.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb3-18">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: series.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb3-19">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>label<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;"> </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>series<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb3-20">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: color,</span>
-<span id="cb3-21">    })</span>
-<span id="cb3-22"></span>
-<span id="cb3-23">ax.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fed_target"</span>], linestyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"--"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.5</span>)</span>
-<span id="cb3-24">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Year-over-year change (%)"</span>)</span>
-<span id="cb3-25">ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%b</span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">\n</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%Y"</span>))</span>
-<span id="cb3-26">ax.margins(y<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.14</span>)</span>
-<span id="cb3-27">label_endpoints(ax, entries)</span>
-<span id="cb3-28">date_range <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb3-29">ax.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_range <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.24</span>)</span>
-<span id="cb3-30">plt.tight_layout()</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-underlying-inflation" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-underlying-inflation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/index_files/figure-html/fig-underlying-inflation-output-1.png" width="759" height="453" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-underlying-inflation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Broad inflation measures now agree more closely, but their mid-2 percent cluster still sets a high bar for rapid policy easing.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: <a href="https://fred.stlouisfed.org/">Cleveland Fed and Atlanta Fed series via FRED</a>.</p>
-</div>
-</section>
-<section id="energy-momentum-reversed-faster-than-core-momentum" class="level2">
-<h2 class="anchored" data-anchor-id="energy-momentum-reversed-faster-than-core-momentum">4. Energy momentum reversed faster than core momentum</h2>
-<p>The three-month annualized view clarifies the timing. Energy momentum dropped sharply after its early-2026 spike, while core and shelter remained positive. That leads directly to labor: energy can normalize without weaker demand, but persistent service inflation is more likely to cool when hiring and wage pressure also soften.</p>
-<div id="cell-fig-momentum-divergence" class="cell" data-fig-height="4.9" data-fig-width="8" data-execution_count="6">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1">plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2022-01-01"</span>:].copy()</span>
-<span id="cb4-2">fig, ax1 <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.9</span>))</span>
-<span id="cb4-3">ax2 <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ax1.twinx()</span>
-<span id="cb4-4"></span>
-<span id="cb4-5">energy <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"energy_ann3"</span>].dropna()</span>
-<span id="cb4-6">ax1.plot(energy.index, energy, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>)</span>
-<span id="cb4-7">ax1.scatter(energy.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], energy.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>],</span>
-<span id="cb4-8">            edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb4-9">ax1.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Energy 3m annualized (%)"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>])</span>
-<span id="cb4-10">ax1.tick_params(axis<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>, labelcolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>])</span>
-<span id="cb4-11">ax1.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"light"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>)</span>
-<span id="cb4-12"></span>
-<span id="cb4-13">right_entries <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> []</span>
-<span id="cb4-14"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> label, column, color <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> [</span>
-<span id="cb4-15">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Core"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"core_ann3"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>]),</span>
-<span id="cb4-16">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Shelter"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"shelter_ann3"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>]),</span>
-<span id="cb4-17">]:</span>
-<span id="cb4-18">    series <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot[column].dropna()</span>
-<span id="cb4-19">    ax2.plot(series.index, series, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.9</span>)</span>
-<span id="cb4-20">    ax2.scatter(series.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], series.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color,</span>
-<span id="cb4-21">                edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb4-22">    right_entries.append({</span>
-<span id="cb4-23">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: series.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb4-24">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: series.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb4-25">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>label<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;"> </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>series<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb4-26">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: color,</span>
-<span id="cb4-27">    })</span>
-<span id="cb4-28"></span>
-<span id="cb4-29">ax2.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Core / shelter 3m annualized (%)"</span>)</span>
-<span id="cb4-30">ax2.grid(<span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb4-31">ax1.set_ylim(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">50</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">120</span>)</span>
-<span id="cb4-32">ax2.set_ylim(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">10</span>)</span>
-<span id="cb4-33">ax1.set_yticks([<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">80</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">120</span>])</span>
-<span id="cb4-34">ax2.set_yticks([<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">6</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">10</span>])</span>
-<span id="cb4-35">label_endpoints(ax2, right_entries)</span>
-<span id="cb4-36"></span>
-<span id="cb4-37">ax1.annotate(</span>
-<span id="cb4-38">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Energy momentum reversal"</span>,</span>
-<span id="cb4-39">    xy<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(energy.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], energy.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]),</span>
-<span id="cb4-40">    xytext<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">120</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">32</span>),</span>
-<span id="cb4-41">    textcoords<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"offset points"</span>,</span>
-<span id="cb4-42">    arrowprops<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>(arrowstyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"-&gt;"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], lw<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>),</span>
-<span id="cb4-43">    bbox<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>(facecolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"#fafafa"</span>, edgecolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"none"</span>, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.9</span>, pad<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>),</span>
-<span id="cb4-44">    fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">9</span>,</span>
-<span id="cb4-45">    zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>,</span>
-<span id="cb4-46">)</span>
-<span id="cb4-47">ax1.text(energy.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], energy.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb4-48">         <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>energy<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>],</span>
-<span id="cb4-49">         fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>, va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>)</span>
-<span id="cb4-50">ax1.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%b</span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">\n</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%Y"</span>))</span>
-<span id="cb4-51">date_range <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb4-52">ax1.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_range <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.16</span>)</span>
-<span id="cb4-53">plt.tight_layout()</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-momentum-divergence" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-momentum-divergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/index_files/figure-html/fig-momentum-divergence-output-1.png" width="760" height="463" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-momentum-divergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Energy momentum normalized first; positive core and shelter momentum means the remaining disinflation depends more on slower demand and labor costs.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: <a href="https://fred.stlouisfed.org/">BLS CPI data via FRED</a>, author’s annualized calculations.</p>
-</div>
-</section>
-<section id="softer-hiring-makes-the-inflation-mix-more-consequential" class="level2">
-<h2 class="anchored" data-anchor-id="softer-hiring-makes-the-inflation-mix-more-consequential">5. Softer hiring makes the inflation mix more consequential</h2>
-<p>Payrolls rose <strong>57 thousand</strong> in June 2026, and the three-month average slowed to 111 thousand. With unemployment at 4.2%, the labor market is cooling rather than collapsing. An energy-only CPI decline would offer the Fed limited comfort. Paired with softer hiring, it reduces the need to hold policy restrictive solely as inflation insurance.</p>
-<p>The rates panel explains why this is not yet a straightforward easing signal. The effective federal funds rate was 3.6%, versus two-year and ten-year Treasury yields of 4.2% and 4.6%. The June SEP placed the median end-2026 policy rate at <strong>3.8%</strong>, slightly above the current effective rate and well above the 3.1% longer-run estimate.</p>
-<div id="cell-fig-labor-policy-context" class="cell" data-fig-height="7" data-fig-width="8" data-execution_count="7">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1">plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2024-01-01"</span>:].copy()</span>
-<span id="cb5-2">fig, (ax1, ax2) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">7</span>))</span>
-<span id="cb5-3"></span>
-<span id="cb5-4">payroll <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"payroll_change_k"</span>].dropna()</span>
-<span id="cb5-5">bar_colors <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [</span>
-<span id="cb5-6">    COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>]</span>
-<span id="cb5-7">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> value <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> payroll</span>
-<span id="cb5-8">]</span>
-<span id="cb5-9">ax1.bar(payroll.index, payroll, width<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">20</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>bar_colors, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.78</span>)</span>
-<span id="cb5-10">ax1.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">100</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>], linestyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"--"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.7</span>)</span>
-<span id="cb5-11">ax1.scatter(payroll.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], payroll.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>],</span>
-<span id="cb5-12">            edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb5-13">ax1.annotate(</span>
-<span id="cb5-14">    <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>payroll<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.0f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">k"</span>,</span>
-<span id="cb5-15">    xy<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(payroll.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], payroll.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]),</span>
-<span id="cb5-16">    xytext<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">24</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">24</span>),</span>
-<span id="cb5-17">    textcoords<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"offset points"</span>,</span>
-<span id="cb5-18">    arrowprops<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>(arrowstyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"-&gt;"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], lw<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>),</span>
-<span id="cb5-19">    bbox<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>(facecolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"#fafafa"</span>, edgecolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"none"</span>, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.9</span>, pad<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>),</span>
-<span id="cb5-20">    fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">9</span>,</span>
-<span id="cb5-21">)</span>
-<span id="cb5-22">ax1.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Monthly payroll change (thousands)"</span>)</span>
-<span id="cb5-23">ax1.margins(y<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.15</span>)</span>
-<span id="cb5-24">ax1.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%b</span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">\n</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%Y"</span>))</span>
-<span id="cb5-25">ax1.set_xlim(left<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>], right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>pd.Timestamp(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2026-08-01"</span>))</span>
-<span id="cb5-26"></span>
-<span id="cb5-27">rate_series <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [</span>
-<span id="cb5-28">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Fed funds"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fedfunds"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>]),</span>
-<span id="cb5-29">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2-year Treasury"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"dgs2"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>]),</span>
-<span id="cb5-30">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"10-year Treasury"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"dgs10"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>]),</span>
-<span id="cb5-31">]</span>
-<span id="cb5-32">rate_entries <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> []</span>
-<span id="cb5-33"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> label, column, color <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> rate_series:</span>
-<span id="cb5-34">    series <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot[column].dropna()</span>
-<span id="cb5-35">    ax2.plot(series.index, series, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.8</span>)</span>
-<span id="cb5-36">    ax2.scatter(series.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], series.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color,</span>
-<span id="cb5-37">                edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb5-38">    rate_entries.append({</span>
-<span id="cb5-39">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: series.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb5-40">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: series.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb5-41">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>label<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;"> </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>series<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.2f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb5-42">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: color,</span>
-<span id="cb5-43">    })</span>
-<span id="cb5-44"></span>
-<span id="cb5-45">sep_date <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.Timestamp(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2026-12-01"</span>)</span>
-<span id="cb5-46">sep_value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fomc_median_eoy_2026"</span>]</span>
-<span id="cb5-47">ax2.scatter(sep_date, sep_value, marker<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"D"</span>, s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">48</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fed_target"</span>],</span>
-<span id="cb5-48">            edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb5-49">ax2.text(sep_date, sep_value,</span>
-<span id="cb5-50">         <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  June SEP end-2026 </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>sep_value<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb5-51">         color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fed_target"</span>], fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>, va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>)</span>
-<span id="cb5-52">ax2.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Rate (%)"</span>)</span>
-<span id="cb5-53">ax2.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%b</span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">\n</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%Y"</span>))</span>
-<span id="cb5-54">ax2.margins(y<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.12</span>)</span>
-<span id="cb5-55">label_endpoints(ax2, rate_entries)</span>
-<span id="cb5-56">ax2.set_xlim(left<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>], right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>pd.Timestamp(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2027-03-01"</span>))</span>
-<span id="cb5-57">plt.tight_layout()</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-labor-policy-context" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-labor-policy-context-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/index_files/figure-html/fig-labor-policy-context-output-1.png" width="757" height="664" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-labor-policy-context-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: Softer hiring reduces the need for additional inflation insurance, but Treasury yields and the 3.8 percent SEP median do not point to rapid easing.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: <a href="https://fred.stlouisfed.org/">BLS labor data and Treasury rates via FRED</a>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260617.htm">Federal Reserve June 2026 Summary of Economic Projections</a>.</p>
-</div>
-</section>
-<section id="policy-implications-hold-first-reassess-next" class="level2">
-<h2 class="anchored" data-anchor-id="policy-implications-hold-first-reassess-next">Policy implications: hold first, reassess next</h2>
-<p>June shifts the Fed’s reaction function toward patience. Lower headline inflation reduces the urgency to tighten, while softer hiring raises the cost of overtightening. Yet broad inflation between 2.4% and 2.7%, with shelter at 3.3%, does not justify an immediate easing sequence.</p>
-<p><strong>At the next meeting, a hold is the cleaner baseline.</strong> It lets the Committee test whether June’s energy relief passes into core services without responding too aggressively to one volatile component. A hike would require renewed core or shelter acceleration; a cut would require clearer labor deterioration than the current data show.</p>
-<p><strong>At the following meeting, the decision becomes more conditional.</strong> Another subdued core print, continued shelter slowing, and payroll growth near or below its recent pace would make easing more defensible. If hiring stabilizes and underlying inflation remains near its current range, another hold would better match the June SEP.</p>
-<p>Market rates reinforce this cautious posture. The two-year yield at 4.2% sits above both the 3.6% effective rate and the 3.8% end-2026 SEP median. That gap does not signal confidence in rapid cuts. The 4.6% ten-year yield and 0.4 percentage-point positive curve also embed term premium and longer-run inflation uncertainty. Together, they suggest that bonds still require compensation for a restrictive and uncertain policy path.</p>
-</section>
-<section id="what-this-means" class="level2">
-<h2 class="anchored" data-anchor-id="what-this-means">What this means</h2>
-<p><strong>For households:</strong> Lower gasoline and energy prices provide immediate cash-flow relief. The broader cost-of-living improvement will feel slower because shelter and service prices are still rising faster than 2%.</p>
-<p><strong>For investors:</strong> The energy reversal can lower near-term inflation breakevens and support short-duration bonds, but the two-year yield above the current policy rate limits the case for an aggressive duration extension. Longer-duration bonds need confirmation from core inflation and labor revisions. For equities, cheaper gasoline supports household cash flow and consumer-facing margins, while softer hiring argues against a broad cyclical-growth bet.</p>
-<p><strong>For policymakers:</strong> The dual mandate is becoming more balanced. Inflation is cooling but not finished, while weaker hiring raises the cost of staying restrictive for too long.</p>
-</section>
-<section id="what-to-watch-next" class="level2">
-<h2 class="anchored" data-anchor-id="what-to-watch-next">What to watch next</h2>
-<ul>
-<li><strong>Core monthly inflation:</strong> another subdued reading would show that June was broader than energy.</li>
-<li><strong>Shelter momentum:</strong> sustained monthly readings near June’s 0.1% would strengthen the disinflation case.</li>
-<li><strong>Median and trimmed-mean CPI:</strong> movement closer to 2% would give the Fed more confidence than another gasoline decline.</li>
-<li><strong>Payroll revisions and unemployment:</strong> further deterioration would increase the weight on employment risks at the next one to two meetings.</li>
-<li><strong>The two-year Treasury yield:</strong> a sustained move toward or below the 3.8% SEP median would strengthen the easing signal; remaining near its current 4.2% level would favor a higher-for-longer interpretation.</li>
-</ul>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>June delivered genuine inflation relief, but its strongest force was also its most volatile. The policy significance comes from the combination: energy reversed, broad inflation continued to cool, and hiring softened. That mix supports patience at the next meeting and creates a clearer path toward easing later, provided the next reports confirm that core and shelter pressure is fading rather than pausing.</p>
-<section id="limitations" class="level3">
-<h3 class="anchored" data-anchor-id="limitations">Limitations</h3>
-<ul>
-<li>Monthly contribution estimates use fixed relative-importance weights and a residual category; they are not the official BLS chained decomposition.</li>
-<li>The timing of the energy reversal coincided with the post-ceasefire decline in gasoline and commodity prices, but the CPI data alone cannot establish causality.</li>
-<li>Treasury yields reflect several forces and are not substitutes for a futures-derived market-implied policy path.</li>
-<li>Payroll estimates are revised and may change in subsequent employment reports.</li>
-</ul>
-</section>
-</section>
-<section id="methodology-data" class="level2">
-<h2 class="anchored" data-anchor-id="methodology-data">Methodology &amp; Data</h2>
-<table class="caption-top table">
-<caption>Data sources and series used in the analysis.</caption>
-<thead>
-<tr class="header">
-<th>Series</th>
-<th>Description</th>
-<th>Source</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>CPIAUCSL, CPILFESL</td>
-<td>Headline and core CPI indexes</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="even">
-<td>CPIENGSL, CUSR0000SETB01</td>
-<td>Energy and gasoline CPI indexes</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="odd">
-<td>CUSR0000SAH1, CUSR0000SACL1E</td>
-<td>Shelter and core goods CPI indexes</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="even">
-<td>MEDCPIM159SFRBCLE, TRMMEANCPIM159SFRBCLE</td>
-<td>Cleveland Fed median and trimmed-mean CPI</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="odd">
-<td>CRESTKCPIXSLTRM159SFRBATL</td>
-<td>Atlanta Fed sticky CPI excluding food, energy, and shelter</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="even">
-<td>PAYEMS, UNRATE</td>
-<td>Payroll employment and unemployment</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="odd">
-<td>FEDFUNDS, DGS2, DGS10</td>
-<td>Policy and Treasury rates</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="even">
-<td>FEDTARMD, FEDTARMDLR</td>
-<td>FOMC median projected and longer-run policy rates</td>
-<td><a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260617.htm">Federal Reserve</a></td>
-</tr>
-</tbody>
-</table>
-<hr>
-<p><em>Data current as of June 2026 CPI and labor data; Treasury data through July 16, 2026.</em></p>
-
-
-</section>
-
- ]]></description>
-  <category>economics</category>
-  <category>inflation</category>
-  <category>energy</category>
-  <category>federal reserve</category>
-  <category>labor market</category>
-  <category>data visualization</category>
-  <guid>https://gilboa.blog/posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/</guid>
-  <pubDate>Sat, 18 Jul 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://gilboa.blog/posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/images/cpi-energy-reversal-dashboard.png" medium="image" type="image/png" height="127" width="144"/>
 </item>
 </channel>
 </rss>
