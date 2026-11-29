@@ -1,10 +1,10 @@
 ---
-title: "A Software Price Revision Helped Lift Q3 Growth to 4.3%"
+title: "Q3 2026 GDP Second Estimate: Revised to 4.3% from 3.4%, Private Demand 5.8%"
 pagetitle: "November 2026 BEA: Q3 GDP 4.3%, private demand 5.8%"
 date: "2026-11-29"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, technology, data visualization]
-description: "Real GDP is 4.3 percent, revised from 3.4 percent. Private demand is 5.8 percent. The software price revision is separate from consumer technology prices."
+description: "BEA revised Q3 2026 real GDP to 4.3% from 3.4%. Private domestic final sales rose to 5.8%. Software's contribution rose from 0.23 pp to 0.51 pp on a lower software investment price index. October real PCE was flat and the saving rate rose to 4.1%."
 image: images/software-contribution.png
 image-alt: "Software's contribution to real GDP growth through Q3 26, ending at 0.51 percentage point. An open circle marks the advance estimate of 0.23."
 toc: true
@@ -24,8 +24,8 @@ format:
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "A Software Price Revision Helped Lift Q3 Growth to 4.3%",
-  "description": "Real GDP is 4.3 percent, revised from 3.4 percent. Private demand is 5.8 percent. The software price revision is separate from consumer technology prices.",
+  "headline": "Q3 2026 GDP Second Estimate: Revised to 4.3% from 3.4%, Private Demand 5.8%",
+  "description": "BEA revised Q3 2026 real GDP to 4.3% from 3.4%. Private domestic final sales rose to 5.8%. Software's contribution rose from 0.23 pp to 0.51 pp on a lower software investment price index. October real PCE was flat and the saving rate rose to 4.1%.",
   "datePublished": "2026-11-29",
   "dateModified": "2026-11-29",
   "author": {"@type": "Person", "@id": "https://gilboa.blog/#person", "name": "Yoram Gilboa"},

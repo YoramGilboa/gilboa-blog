@@ -21,12 +21,11 @@ series, and includes methodology and limitations.
 
 ## Latest
 
-- [A Software Price Revision Helped Lift Q3 Growth to 4.3%](https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/): Real GDP is 4.3 percent, revised from 3.4 percent. Private demand is 5.8 percent. The software price revision is separate from consumer technology prices
+- [Q3 2026 GDP Second Estimate: Revised to 4.3% from 3.4%, Private Demand 5.8%](https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/): Real GDP revised to 4.3% from 3.4%. Private domestic final sales 5.8%. Software contribution rose from 0.23 pp to 0.51 pp on a lower software price index
 - [The Fed Discussed AI Inflation Pressure and Financing Risk](https://gilboa.blog/posts/2026-11-21-october-prices-ai-listing/): The Fed held rates at 3.75 to 4 percent. October minutes discussed AI inflation and financing risks. The 10-year yield was 5.04 percent at Anthropic's debut. Its November 20 close was 8.5 percent below the previous day's close but 7.1 percent above the IPO price. Timing does not establish causation
 - [October Prices Rose, but the Annual CPI Comparison Is Missing](https://gilboa.blog/posts/2026-11-14-october-cpi-ppi-missing-annual/): October CPI rose 0.4 percent and core rose 0.3 percent. There is no official 12-month CPI rate. PPI final demand rose 6.5 percent over the year
 - [Payrolls Look Firmer. More Workers Are Short of Hours.](https://gilboa.blog/posts/2026-11-08-october-payrolls-revised-path/): October payrolls rose 165,000 and prior months were revised up 84,000. Unemployment decreased to 4.1 percent and U-6 rose to 7.9 percent
 - [Private Demand Outran the 3.4% GDP Print](https://gilboa.blog/posts/2026-10-31-what-the-3-4-actually-means/): Real GDP rose 3.4% and private domestic final sales rose 4.9%. September real spending was nearly flat and the saving rate was 3.8%
-- [New Claims Are Low, and Payroll Growth Has Stalled](https://gilboa.blog/posts/2026-10-25-low-claims-stalled-payrolls/): Initial claims were 194,000 in the week ended October 17. September payrolls rose 29,000. Continuing claims were 1.728 million in the week ended October 10
 
 ## Inflation
 
@@ -43,6 +42,7 @@ series, and includes methodology and limitations.
 
 ## Labor market
 
+- [New Claims Are Low, and Payroll Growth Has Stalled](https://gilboa.blog/posts/2026-10-25-low-claims-stalled-payrolls/): Initial claims were 194,000 in the week ended October 17. September payrolls rose 29,000. Continuing claims were 1.728 million in the week ended October 10
 - [September payrolls stalled](https://gilboa.blog/posts/2026-10-04-september-payrolls-stalled-revision/): Nonfarm payrolls rose 29,000; July and August revised down 60,000 combined
 - [August 2026 Jobs +162k: 62% Restaurants & Schools](https://gilboa.blog/posts/2026-09-06-august-jobs-rebound-composition/): Payroll rebound concentrated in restaurants and schools
 - [July 2026 ADP +44k Jobs, 82% in Education & Health](https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/): +44k private jobs, 82% in education and health

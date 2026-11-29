@@ -438,6 +438,8 @@ For P&C insurance. Health benefits rose `{python} fmt(stats['eci_private_health_
 
 The second estimate of third-quarter GDP, and the October personal income and outlays report, are scheduled for `{python} stats['next_gdp_date']`. Before that, the BLS calendar lists the Job Openings and Labor Turnover Survey on `{python} stats['jolts_date']`, the Employment Situation on `{python} stats['jobs_date']`, the Consumer Price Index on `{python} stats['cpi_date']`, and the Producer Price Index on `{python} stats['ppi_date']`. The dates are from the [BLS November schedule](https://www.bls.gov/schedule/2026/11_sched_list.htm) and the BEA release note. Those later releases are not in this file yet. The open questions are whether October hiring stays near September's `{python} fmt0(stats['payroll_change'])`,000, and whether the next GDP pass revises inventories, imports, or equipment.
 
+BEA's second estimate, released November 25, revised real GDP to 4.3% and private domestic final sales to 5.8%. The investment upgrade was led by software. Full breakdown: [Q3 2026 GDP Second Estimate](../2026-11-29-q3-software-price-revision/).
+
 ## Limitations
 
 This is the advance estimate, the first of three published looks at the quarter. Inventories, exports, and imports often change when more complete source data arrive. BEA says the equipment estimate rests primarily on import data, so the next GDP revision can move that line. The equipment-and-IP bar adds two published contributions. It is a grouping, not a BEA line. The bars add to `{python} fmt2(stats['contribution_sum'])` pp, which rounds to the `{python} fmt(stats['gdp_saar'])`% headline. No fixed-weight shortcut was used for GDP. The ECI holds employment weights fixed by design.
