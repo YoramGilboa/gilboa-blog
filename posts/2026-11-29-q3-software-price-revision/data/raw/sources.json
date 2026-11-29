@@ -1,0 +1,66 @@
+{
+  "advance_vintage": "2026-10-29",
+  "second_vintage": "2026-11-25",
+  "quarterly_series": {
+    "gdp_saar": "A191RL1Q225SBEA",
+    "pdfp_saar": "PB0000031Q225SBEA",
+    "gdi_saar": "A261RL1Q225SBEA",
+    "pce_saar": "DPCERL1Q225SBEA",
+    "nx_pp": "A019RY2Q224SBEA",
+    "exports_pp": "A020RY2Q224SBEA",
+    "imports_pp": "A021RY2Q224SBEA",
+    "exports_saar": "A020RL1Q158SBEA",
+    "imports_saar": "A021RL1Q158SBEA",
+    "software_pp": "B985RY2Q224SBEA",
+    "ip_pp": "Y001RY2Q224SBEA",
+    "pce_pp": "DPCERY2Q224SBEA",
+    "software_real_saar": "B985RL1Q225SBEA",
+    "software_price": "B985RG3Q086SBEA",
+    "core_pce_price_saar": "DPCCRV1Q225SBEA"
+  },
+  "monthly_series": {
+    "income": "PI",
+    "nominal_pce": "PCE",
+    "real_pce": "PCEC96",
+    "saving": "PSAVERT",
+    "dpi": "DSPI",
+    "pce_price": "PCEPI",
+    "core_price": "PCEPILFE"
+  },
+  "bea_gdp_release": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026",
+  "bea_income_release": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+  "fomc_minutes": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm",
+  "published_average_real_gdp_gdi": 4.4,
+  "published_average_note": "BEA news release text: average of real GDP and real GDI increased 4.4 percent.",
+  "reproduction_mode": "locked-snapshot",
+  "realtime": {
+    "quarterly_and_monthly": {
+      "realtime_start": "2026-11-25",
+      "realtime_end": "2026-11-25",
+      "quarterly_observation_start": "2016-01-01",
+      "quarterly_observation_end": "2026-07-01",
+      "monthly_observation_start": "2023-01-01",
+      "monthly_observation_end": "2026-10-01"
+    },
+    "advance_comparison": {
+      "realtime_start": "2026-10-29",
+      "realtime_end": "2026-10-29",
+      "observation_start": "2026-07-01",
+      "observation_end": "2026-07-01"
+    },
+    "software_price_path": {
+      "advance_realtime_start": "2026-10-29",
+      "advance_realtime_end": "2026-10-29",
+      "second_realtime_start": "2026-11-25",
+      "second_realtime_end": "2026-11-25",
+      "observation_start": "2026-04-01",
+      "observation_end": "2026-07-01"
+    }
+  },
+  "snapshot_sha256": {
+    "fred_quarterly.csv": "5484c6d88b00c333de41fe2246a4d5bc5832a70815188a77f5b4e710c27f4742",
+    "fred_monthly.csv": "a2fbdcd93921e9403b54ea7cc92e0a065b53b8fd9b015b56287a1aec2adecce2",
+    "vintage_q3.csv": "20da8c1e7cbf9be5cc42b1329941f0aaae04115ded5430bab2d9b0f1b6113046",
+    "software_price_vintage.csv": "09710647c728aa338af4bc0fc04c1d830b3078c28b523f49e83eb31cc7f601a8"
+  }
+}

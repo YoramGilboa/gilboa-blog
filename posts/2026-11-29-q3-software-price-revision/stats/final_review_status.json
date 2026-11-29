@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "reviewed_at": "2026-11-29T17:39:39Z",
+  "reviewer": "blog-final-review",
+  "notes": "Human approved publication after the prose cuts. Accuracy PASS: real GDP 3.4 to 4.3 and private demand 4.9 to 5.8 are the BEA second estimate; software contribution 0.23 to 0.51 is 0.28 point; the -6.99 percent rate is the annualized change in BEA's software investment price index from 83.988 to 82.48, not a BEA headline and not the software-publishing PPI. BEA attributes the software investment revision primarily to revisions in that PPI. Flow PASS: the opening states the GDP revision and software's share, and the audience sections keep the growth revision, the contribution revision, and consumer technology prices separate. Consistency PASS: pagetitle is 51 characters, description is 154 characters, and categories are catalog tags. No MANUAL, placeholder, or TODO markers. The removed closing paragraph is not restored.",
+  "title_block": {
+    "title": "A Software Price Revision Helped Lift Q3 Growth to 4.3%",
+    "description": "Real GDP is 4.3 percent, revised from 3.4 percent. Private demand is 5.8 percent. The software price revision is separate from consumer technology prices.",
+    "pagetitle": "November 2026 BEA: Q3 GDP 4.3%, private demand 5.8%",
+    "categories": ["economics", "inflation", "federal reserve", "technology", "data visualization"]
+  }
+}
