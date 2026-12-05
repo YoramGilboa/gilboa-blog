@@ -98,10 +98,13 @@ runs `quarto preview posts/preview/draft/index.qmd -M draft:false`. Open
 `/posts/preview/draft/`. `quarto preview` on the draft path itself fails with
 `No output created` because of `website.draft-mode: gone`.
 
-`posts/preview/` and `_freeze/posts/preview/` are gitignored. `_quarto.yml`
-excludes `posts/preview/**` from the render list, and
-`tools/audit_repository.py` does not treat that tree as a published post. A
-tracked file under either path fails the audit (`tracked-preview`).
+`posts/preview/` and `_freeze/posts/preview/` are gitignored. The preview
+copy stays in the Quarto project so the rendered page is
+`_site/posts/preview/<slug>/index.html` and uses the site theme. A normal
+render does not publish that article: the copy keeps `draft: true` and
+`website.draft-mode` is gone. `tools/audit_repository.py` does not treat
+that tree as a published post. A tracked file under either path fails the
+audit (`tracked-preview`).
 
 ## What the owner still sets
 
