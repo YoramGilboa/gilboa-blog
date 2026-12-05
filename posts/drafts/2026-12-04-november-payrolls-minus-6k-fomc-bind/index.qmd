@@ -133,7 +133,7 @@ def pts(n):
 ```
 
 
-Payrolls fell `{python} people(stats['payrolls_nov_people'])` in November, `{python} stats['days_to_fomc_decision']` days before the Federal Reserve's `{python} stats['fomc_decision_date']` decision. The unemployment rate fell to `{python} fmt(stats['unrate_nov'])` percent mostly because `{python} people(stats['labor_force_chg_people'])` people left the labor force. Hourly pay grew `{python} fmt(stats['ahe_yoy_nov'])` percent over the year, less than core inflation. Factories added workers while finance shed them. Underneath all of it, workers received `{python} fmt(stats['gdi_workers_2026'])` percent of gross domestic income in Q3 2026, the smallest share in quarterly records that start in `{python} stats['workers_share_lowest_since']`. This post takes those five findings one at a time, then shows how they fit together.
+The November jobs report, out `{python} stats['release_date']`, came `{python} stats['days_to_fomc_decision']` days before the Federal Reserve's `{python} stats['fomc_decision_date']` decision. Payrolls fell `{python} people(stats['payrolls_nov_people'])`. The unemployment rate fell to `{python} fmt(stats['unrate_nov'])` percent mostly because `{python} people(stats['labor_force_chg_people'])` people left the labor force. Hourly pay grew `{python} fmt(stats['ahe_yoy_nov'])` percent over the year, less than core inflation. Factories added workers while finance shed them. Underneath all of it, workers received `{python} fmt(stats['gdi_workers_2026'])` percent of gross domestic income in Q3 2026, the smallest share in quarterly records that start in `{python} stats['workers_share_lowest_since']`. This post takes those five findings one at a time, then shows how they fit together.
 
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
@@ -224,15 +224,23 @@ ax.bar(x[revised], prior[revised], width=0.62, facecolor="none",
 ax.axhline(0, color=COLORS["muted"], linewidth=0.8, zorder=2)
 pad = (np.nanmax(prior) - np.nanmin(current)) * 0.03
 for xi, ts, val in zip(x, window.index, current):
-    if ts.month in (9, 10, 11):
-        if val > 60:
-            # Tall bar: label inside the top so it does not meet the outline above.
-            ax.text(xi, val - pad, f"{val:+,.0f}k", ha="center", va="top",
-                    fontsize=10.5, color="white", fontweight="bold", zorder=5)
-        else:
-            y = val + pad if val >= 0 else val - pad
-            ax.text(xi, y, f"{val:+,.0f}k", ha="center", va="bottom" if val >= 0 else "top",
-                    fontsize=10.5, color=COLORS["text"], zorder=5)
+    if ts.month not in (9, 10, 11):
+        continue
+    label = f"{val:+,.0f}k"
+    if ts.month == 10:
+        # "+144k" is wider than the October bar and crosses the dashed
+        # earlier estimate. Sit it just to the right of the bar.
+        ax.annotate(label, xy=(xi, val), xytext=(18, -4),
+                    textcoords="offset points", ha="left", va="top",
+                    fontsize=10.5, color=COLORS["text"], fontweight="bold",
+                    zorder=6)
+    elif val > 60:
+        ax.text(xi, val - pad, label, ha="center", va="top",
+                fontsize=10.5, color="white", fontweight="bold", zorder=5)
+    else:
+        y = val + pad if val >= 0 else val - pad
+        ax.text(xi, y, label, ha="center", va="bottom" if val >= 0 else "top",
+                fontsize=10.5, color=COLORS["text"], zorder=5)
 for xi, ts, val in zip(x[revised], window.index[revised], prior[revised]):
     ax.text(xi, val + pad, f"was {val:+,.0f}k", ha="center", va="bottom",
             fontsize=10, color=COLORS["muted"], zorder=5)
@@ -374,7 +382,7 @@ The dark blue line is manufacturing and the rust line is financial activities, e
 ```{python}
 #| echo: true
 #| label: fig-factories-finance
-#| fig-cap: "Manufacturing has been adding jobs since December 2025. Financial activities has been losing them since May 2025. The two moves are similar in size and opposite in sign."
+#| fig-cap: "Manufacturing has been adding jobs since December 2025. Financial activities has been losing them since May 2025. From January 2025, the finance decline is larger than the factory gain."
 #| fig-alt: "Line chart of job changes since January 2025. Manufacturing falls to a low in December 2025, then climbs to above its January 2025 level by November 26. Financial activities peaks in May 2025 and declines steadily."
 
 window = monthly.loc["2025-01-01":]
@@ -414,7 +422,7 @@ fig.savefig(IMG_DIR / "factories-finance.png", dpi=150, bbox_inches="tight")
 Source: [BLS Employment Situation, November 26](https://www.bls.gov/news.release/empsit.nr0.htm); [FRED MANEMP](https://fred.stlouisfed.org/series/MANEMP) and [USFIRE](https://fred.stlouisfed.org/series/USFIRE), 12/4/26 vintage.
 :::
 
-Neither trend is large next to total payrolls of `{python} fmt(stats['payrolls_level_millions'])` million. The factory gains have been offset almost job for job by the finance losses. These data do not say why finance is shrinking. Automation and artificial intelligence are a common guess, but nothing in this release tests that.
+Neither trend is large next to total payrolls of `{python} fmt(stats['payrolls_level_millions'])` million. They do not offset. From January 2025, finance has lost more jobs than factories have added. The factory increase since `{python} stats['manu_low_month']` and the finance decrease since `{python} stats['fin_peak_month']` start in different months. These data do not say why finance is shrinking. Automation and artificial intelligence are a common guess, but nothing in this release tests that.
 
 ## Who gets gross domestic income
 
@@ -518,7 +526,7 @@ The annual share was `{python} fmt(stats['workers_share_annual_1929'])` percent 
 
 ## Connect the dots
 
-Each of the five findings comes from a different source, so they are not one fact counted five times. Here is what each one says and what links them.
+The five findings come from three sources, so they are not one fact counted five times. Payrolls, hourly earnings, and the industry mix all come from the BLS payroll survey. Unemployment comes from the household survey. Workers' share of income comes from the BEA national income accounts. Here is what each one says and what links them.
 
 The payroll survey says employers are barely adding jobs. Payrolls fell `{python} people(stats['payrolls_nov_people'])` in November, and the three-month average is `{python} people(stats['payrolls_3mo_avg_people'])`.
 
@@ -530,13 +538,13 @@ The industry detail says the job mix is shifting, not growing. Manufacturing is 
 
 The national income accounts say workers are getting a smaller slice of what the economy earns. From Q3 2025 to Q3 2026, total compensation of employees grew `{python} fmt(stats['comp_yoy_q3_2026'])` percent, gross domestic income grew `{python} fmt(stats['gdi_yoy_q3_2026'])` percent, and corporate profits grew `{python} fmt(stats['profits_yoy_q3_2026'])` percent. When total pay grows more slowly than total income, workers' share falls. That arithmetic is why the share reached `{python} fmt(stats['gdi_workers_2026'])` percent.
 
-The link is total pay. Total compensation is roughly the number of people working, times the hours they work, times what each hour pays, plus benefits. The jobs report shows two of those pieces slowing at once: headcount is flat and hourly pay is rising more slowly than prices. Those are the same forces that held compensation growth below income growth through Q3 2026. The November report does not change the Q3 share, and average hourly earnings is not the same as compensation, since it leaves out benefits and government workers. What the report shows is that neither more jobs nor faster pay was lifting workers' total income going into the fourth quarter.
+The income accounts show where that gap went. Corporate profits grew much faster than compensation, and the stacked columns show profits taking most of the shift since Q3 2019. The jobs report is consistent with the drop in workers' share. It is not the cause. Headcount was flat and hourly pay rose more slowly than prices, which fits compensation growing more slowly than income. The November report does not change the Q3 share, and average hourly earnings is not compensation, since it leaves out benefits and government workers.
 
 For the Fed, the same facts cut two ways. Core PCE inflation of `{python} fmt(stats['core_pce_yoy_oct'])` percent is above the 2 percent target. But hourly pay is not running ahead of prices, and the larger gain in the income accounts went to profits. These data do not show wages pushing prices up. They do show a job market that is losing momentum while inflation stays high.
 
 ## Conclusion
 
-Payrolls stalled, the unemployment rate dipped for the wrong reason, pay fell behind prices, factory gains were matched by finance losses, and workers' share of national income hit its lowest quarter since `{python} stats['workers_share_lowest_since']`. Each fact is modest alone. Together they describe a job market where workers have less leverage than a `{python} fmt(stats['unrate_nov'])` percent unemployment rate suggests.
+Payrolls stalled, the unemployment rate dipped because people left the labor force, pay fell behind prices, factories added jobs after `{python} stats['manu_low_month']` while finance cut them after `{python} stats['fin_peak_month']`, and workers' share of national income hit its lowest quarter since `{python} stats['workers_share_lowest_since']`. Each fact is modest alone. Together they describe a job market that is softer than a `{python} fmt(stats['unrate_nov'])` percent unemployment rate suggests, while profits grew faster than pay.
 
 **For the Fed:** The Committee meets `{python} stats['fomc_dates']` with a three-month payroll average of `{python} people(stats['payrolls_3mo_avg_people'])` and core PCE inflation of `{python} fmt(stats['core_pce_yoy_oct'])` percent. Pay growth below inflation weakens the case that labor costs are driving prices. It does not bring inflation down by itself.
 
