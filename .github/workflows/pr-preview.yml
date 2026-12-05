@@ -71,6 +71,9 @@ jobs:
       - name: Install Source Sans Pro
         run: bash tools/install_source_sans.sh
 
+      - name: Alias Calibri to Carlito
+        run: bash tools/install_calibri_alias.sh
+
       - name: Render site and draft
         env:
           SLUG: ${{ matrix.slug }}
@@ -88,7 +91,13 @@ jobs:
 
   comment:
     needs: [detect, preview]
-    if: always() && needs.detect.outputs.slugs != '[]' && needs.preview.result == 'success'
+    # Fork pull_request tokens stay read-only, so a comment would 403.
+    # Same-repository pull requests still get the preview comment.
+    if: >-
+      always() &&
+      needs.detect.outputs.slugs != '[]' &&
+      needs.preview.result == 'success' &&
+      github.event.pull_request.head.repo.fork == false
     runs-on: ubuntu-latest
     permissions:
       contents: read

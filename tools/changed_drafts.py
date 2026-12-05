@@ -61,7 +61,10 @@ def git_diff_paths(base: str, head: str, repo_root: Path | None = None) -> list[
             "git",
             "diff",
             "--name-only",
-            "--diff-filter=ACMR",
+            # D keeps a draft whose script, data, or image was removed.
+            # existing_drafts() drops a slug whose index.qmd is gone, so a
+            # deleted draft is not rendered.
+            "--diff-filter=ACMRD",
             base,
             head,
             "--",

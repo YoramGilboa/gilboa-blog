@@ -24,7 +24,7 @@ fi
 run_root apt-get update
 run_root apt-get install -y ca-certificates curl
 
-tmp=$(mktemp)
+tmp=$(mktemp --suffix=.deb)
 trap 'rm -f "$tmp"' EXIT
 curl -fsSL -o "$tmp" "$url"
 run_root apt-get install -y "$tmp"

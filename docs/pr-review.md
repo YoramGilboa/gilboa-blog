@@ -79,10 +79,13 @@ the artifact. The HTML is still off gilboa.blog.
 `.devcontainer/devcontainer.json` uses the Python 3.12 dev container image.
 On create, `.devcontainer/post-create.sh` installs Quarto 1.11.9, runs
 `pip install -r requirements.txt`, installs Source Sans Pro into `~/.fonts`,
-and clears `~/.cache/matplotlib`. The font package is the verified Source
-Sans Pro 2.040 zip (TTF files under `*/TTF/`). Without that family,
-matplotlib writes `findfont: Font family Source Sans Pro not found` into the
-page.
+installs Carlito (`fonts-crosextra-carlito`), and clears
+`~/.cache/matplotlib`. Source Sans Pro is the verified 2.040 zip (TTF files
+under `*/TTF/`). Without that family, matplotlib writes
+`findfont: Font family Source Sans Pro not found` into the page. Chart code
+still asks for Calibri. fontconfig aliases that name to Carlito, and
+matplotlib rewrites the request, because it matches the family stored in
+the font file. Microsoft Calibri is not installed.
 
 Preview one draft locally:
 
@@ -104,8 +107,9 @@ tracked file under either path fails the audit (`tracked-preview`).
 
 - Actions must be allowed to run on pull requests.
 - The preview job needs `actions: write` so it can upload artifacts. The
-  comment job needs `pull-requests: write`. The workflow files request those
-  scopes. An organization policy that blocks them will fail the job.
+  comment job needs `pull-requests: write` on a same-repository pull request.
+  A fork pull request skips the comment, because that token cannot write.
+  An organization policy that blocks the scopes will fail the job.
 - Copilot code review has to be enabled for the repository if Copilot should
   apply `.github/instructions/review.instructions.md`.
 - Codespace create needs network access to `github.com` for the Quarto package

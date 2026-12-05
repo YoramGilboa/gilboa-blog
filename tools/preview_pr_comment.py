@@ -18,6 +18,8 @@ import urllib.request
 MARKER = "<!-- draft-preview -->"
 API = "https://api.github.com"
 SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# GITHUB_TOKEN comments are authored by this bot, not by a person.
+WORKFLOW_BOT_LOGIN = "github-actions[bot]"
 
 
 def build_comment(slugs: list[str], run_url: str) -> str:
@@ -68,13 +70,26 @@ def build_comment(slugs: list[str], run_url: str) -> str:
     return "\n".join(lines)
 
 
+def marker_is_standalone(body: str, marker: str) -> bool:
+    """True when the marker is a whole line, not a quote inside a sentence."""
+    return any(line.strip() == marker for line in body.splitlines())
+
+
+def is_workflow_bot(comment: dict) -> bool:
+    user = comment.get("user") or {}
+    return user.get("login") == WORKFLOW_BOT_LOGIN
+
+
 def find_comment_id(comments: list[dict], marker: str) -> int | None:
     for comment in comments:
+        if not is_workflow_bot(comment):
+            continue
         body = comment.get("body") or ""
-        if marker in body:
-            comment_id = comment.get("id")
-            if isinstance(comment_id, int):
-                return comment_id
+        if not marker_is_standalone(body, marker):
+            continue
+        comment_id = comment.get("id")
+        if isinstance(comment_id, int):
+            return comment_id
     return None
 
 
