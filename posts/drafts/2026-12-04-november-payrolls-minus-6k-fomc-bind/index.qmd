@@ -26,7 +26,6 @@ format:
 #| echo: false
 #| warning: false
 
-import importlib.util
 import json
 import warnings
 from pathlib import Path
@@ -55,13 +54,8 @@ gdi = pd.read_csv(CLEAN_DIR / "gdi_shares_quarterly.csv", index_col=0)
 annual = pd.read_csv(RAW_DIR / "fred_annual.csv", index_col=0, parse_dates=True)
 
 # One palette for every chart in this post. It follows the gross domestic
-# income chart: cream background and muted segment colors. The typeface is
-# Calibri, rewritten to Carlito by tools/calibri_carlito.py.
-_calibri_path = POST_DIR.parents[2] / "tools" / "calibri_carlito.py"
-_spec = importlib.util.spec_from_file_location("calibri_carlito", _calibri_path)
-_calibri = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_calibri)
-
+# income chart: cream background and muted segment colors.
+# The house chart typeface is Calibri. CI aliases that name to Carlito.
 COLORS = {
     "workers":       "#1F3A5F",
     "depreciation":  "#C4B7A6",
@@ -548,9 +542,7 @@ The national income accounts say workers are getting a smaller slice of what the
 
 The income accounts show where that gap went. Corporate profits grew much faster than compensation, and the stacked columns show profits taking most of the shift since Q3 2019. The jobs report is consistent with the drop in workers' share. It is not the cause. Headcount was flat and hourly pay rose more slowly than prices, which fits compensation growing more slowly than income. The November report does not change the Q3 share, and average hourly earnings is not compensation, since it leaves out benefits and government workers.
 
-For the Fed, the same facts cut two ways. Core PCE inflation of `{python} fmt(stats['core_pce_yoy_oct'])` percent is above the Fed's `{python} fmt(stats['inflation_target'])` percent longer-run inflation goal. But hourly pay is not running ahead of prices, and the larger gain in the income accounts went to profits. These data do not show wages pushing prices up. They do show a job market that is losing momentum while inflation stays high.
-
-**For the Fed:** The Committee meets `{python} stats['fomc_dates']` with a three-month payroll average of `{python} people(stats['payrolls_3mo_avg_people'])` and core PCE inflation of `{python} fmt(stats['core_pce_yoy_oct'])` percent. Pay growth below inflation weakens the case that labor costs are driving prices. It does not bring inflation down by itself.
+**For the Fed:** The Committee meets `{python} stats['fomc_dates']` with a three-month payroll average of `{python} people(stats['payrolls_3mo_avg_people'])`. Core PCE inflation of `{python} fmt(stats['core_pce_yoy_oct'])` percent is above the Fed's `{python} fmt(stats['inflation_target'])` percent longer-run inflation goal. Hourly pay is not running ahead of prices, and the larger gain in the income accounts went to profits. These data do not show wages pushing prices up. Pay growth below inflation weakens the case that labor costs are driving prices. It does not bring inflation down by itself. They do show a job market that is losing momentum while inflation stays high.
 
 **For markets:** The headline unemployment rate overstates labor market strength this month. The revisions and the labor force drop are the details to watch in the `{python} stats['next_jobs_report']` report, which also brings annual revisions to the household survey.
 

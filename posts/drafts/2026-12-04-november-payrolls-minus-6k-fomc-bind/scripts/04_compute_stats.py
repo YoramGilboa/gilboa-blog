@@ -101,7 +101,6 @@ def main() -> None:
     require(round(rev_total) == -78 and "78,000 lower" in bls, "combined revision mismatch")
     require(round(avg12_prior) == 67, "12-month average disagrees with BLS (67,000)")
     s.update({
-        "payrolls_nov_k": int(round(nov)),
         "payrolls_nov_people": thousands_to_people(nov),
         "payrolls_oct_new_people": thousands_to_people(oct_new),
         "payrolls_oct_old_people": thousands_to_people(oct_old),
@@ -143,7 +142,6 @@ def main() -> None:
         "prime_lfpr_nov": float(m.loc[LATEST, "prime_lfpr"]),
         "prime_lfpr_oct": float(m.loc[PRIOR, "prime_lfpr"]),
         "prime_epop_nov": float(m.loc[LATEST, "prime_epop"]),
-        "prime_epop_oct": float(m.loc[PRIOR, "prime_epop"]),
         "u6_nov": float(m.loc[LATEST, "u6rate"]),
         "u6_oct": float(m.loc[PRIOR, "u6rate"]),
         "pte_chg_people": thousands_to_people(m.loc[LATEST, "pte_economic_chg"]),
@@ -188,11 +186,8 @@ def main() -> None:
         "ahe_minus_pce_oct": r1(gap.loc[PCE_LATEST]),
         "ahe_minus_core_pce_oct": r1(gap_core.loc[PCE_LATEST]),
         "ahe_below_pce_streak_months": len(streak),
-        "ahe_below_pce_streak_start": month_label(streak_start),
         "ahe_below_pce_streak_start_name": streak_start.strftime("%B"),
         "ahe_below_pce_prior_episode_end": month_label(last_neg_before),
-        "pce_latest_month": month_label(PCE_LATEST),
-        "ahe_latest_month": month_label(LATEST),
     })
 
     # ---- E. Factories versus finance --------------------------------------
@@ -210,13 +205,10 @@ def main() -> None:
         "manu_nov_chg_people": thousands_to_people(m.loc[LATEST, "manufacturing_chg"]),
         "manu_low_month": month_label(manu_low),
         "manu_gain_since_low_people": thousands_to_people(manu_gain),
-        "manu_level_millions": round(float(manu.loc[LATEST]) / 1000, 2),
         "fin_nov_chg_people": thousands_to_people(m.loc[LATEST, "financial_chg"]),
         "fin_peak_month": month_label(fin_peak),
         "fin_loss_since_peak_people": thousands_to_people(fin_loss),
-        "fin_level_millions": round(float(fin.loc[LATEST]) / 1000, 2),
         "semis_nov_chg_people": int(round(float(m.loc[LATEST, "semis_chg"]) * 1000, -3)),
-        "semis_low_month": month_label(semis_low),
         "semis_low_month_name": semis_low.strftime("%B"),
         "semis_gain_since_low_people": int(round(float(semis.loc[LATEST] - semis.loc[semis_low]) * 10)) * 100,
     })
@@ -231,6 +223,17 @@ def main() -> None:
     for p in parts:
         s[f"gdi_{p}_chg_since_1970"] = r1(s[f"gdi_{p}_2026"] - s[f"gdi_{p}_1970"])
         s[f"gdi_{p}_chg_since_2019"] = r1(s[f"gdi_{p}_2026"] - s[f"gdi_{p}_2019"])
+    # Level keys stay only when the post prints them. The rest exist so the
+    # rounded point changes above match the chart.
+    for p in parts:
+        if p != "workers":
+            s.pop(f"gdi_{p}_1970")
+        s.pop(f"gdi_{p}_2019")
+    s.pop("gdi_other_2026")
+    for p in ("proprietors", "net_interest", "taxes_less_subsidies", "other"):
+        s.pop(f"gdi_{p}_chg_since_1970")
+        s.pop(f"gdi_{p}_chg_since_2019")
+    s.pop("gdi_rental_chg_since_2019")
     gdi_q3 = q.loc["2026Q3"]
     nonworker = 100 - gdi_q3["workers"]
     workers_series = q["workers"]
@@ -249,16 +252,12 @@ def main() -> None:
     s.update({
         "gdi_q3_2026_trillions": r1(gdi_q3["gdi_billions"] / 1000),
         "gdi_nonworker_share_2026": r1(nonworker),
-        "workers_share_q3_2026_2dp": round(float(gdi_q3["workers"]), 2),
-        "workers_share_q3_2025": r1(q.loc["2025Q3", "workers"]),
         "workers_share_record_start": record_start,
         "workers_share_ytd_2026": r1(ytd_share),
         "workers_share_annual_1929": float(ann.loc["1929-01-01"]),
         "workers_share_annual_2025": float(ann_2025),
         "workers_share_annual_min_year": str(ann_min_year),
         "workers_share_annual_2025_tied_with": ", ".join(str(y) for y in tied_2025),
-        "workers_share_annual_peak": float(ann.max()),
-        "workers_share_annual_peak_year": str(ann.idxmax().year),
         "comp_yoy_q3_2026": r1(comp_yoy),
         "gdi_yoy_q3_2026": r1(gdi_yoy),
         "profits_yoy_q3_2026": r1(prof_yoy),
@@ -269,14 +268,12 @@ def main() -> None:
     s.update({
         "fed_lower": float(daily["fed_lower"].dropna().iloc[-1]),
         "fed_upper": float(daily["fed_upper"].dropna().iloc[-1]),
-        "fed_target_asof": short_date(daily.index[-1].date()),
         "fomc_dates": f"{short_date(FOMC_START)} to {short_date(FOMC_END)}",
         "fomc_decision_date": short_date(FOMC_END),
         "days_to_fomc_decision": (FOMC_END - RELEASE_DATE).days,
         "release_date": short_date(RELEASE_DATE),
         "next_jobs_report": short_date(DEC_2026_RELEASE),
         "latest_month": month_label(LATEST),
-        "latest_month_name": LATEST.strftime("%B"),
         "data_current_as_of": short_date(RELEASE_DATE),
         "release_note": (
             "November payroll figures are preliminary and will be revised on "
