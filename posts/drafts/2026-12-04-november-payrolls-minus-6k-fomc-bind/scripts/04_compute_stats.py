@@ -13,7 +13,8 @@ Values that exist only in the news release text, not as a FRED series:
 # MANUAL: FOMC meeting dates December 8-9, 2026, with a Summary of Economic Projections
 # https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
 
-Reader-facing years follow posts.instructions.md on branch chore/year-rule:
+Reader-facing years follow .github/instructions/posts.instructions.md,
+section Reader-facing years.
 2026 prints as 26 only inside a month or a date (November 26, 12/9/26).
 Other years, quarters and bare years stay four digits (May 2025, Q3 2026).
 """
@@ -31,17 +32,20 @@ RAW_DIR = POST_DIR / "data" / "raw"
 CLEAN_DIR = POST_DIR / "data" / "clean"
 STATS_DIR = POST_DIR / "stats"
 
-RELEASE_DATE = date(2026, 12, 4)
+RELEASE_DATE = date(2026, 12, 4)  # MANUAL: November 2026 Employment Situation release date
+# https://www.bls.gov/news.release/empsit.nr0.htm
 FOMC_START = date(2026, 12, 8)  # MANUAL, see module docstring
 FOMC_END = date(2026, 12, 9)
 WANT_JOB_CHANGE_K = -547  # MANUAL, BLS release text
 WANT_JOB_LEVEL_M = 5.5  # MANUAL, BLS release text
-DEC_2026_RELEASE = date(2027, 1, 8)  # BLS release text
+DEC_2026_RELEASE = date(2027, 1, 8)  # MANUAL: December 2026 Employment Situation publication date
+# https://www.bls.gov/news.release/empsit.nr0.htm
+INFLATION_TARGET = 2  # MANUAL: FOMC longer-run inflation goal, percent, reaffirmed January 27, 2026
+# https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf
 
 LATEST = pd.Timestamp("2026-11-01")
 PRIOR = pd.Timestamp("2026-10-01")
 SEPT = pd.Timestamp("2026-09-01")
-YEAR_AGO = pd.Timestamp("2025-11-01")
 PCE_LATEST = pd.Timestamp("2026-10-01")
 
 
@@ -77,6 +81,7 @@ def main() -> None:
     annual = pd.read_csv(RAW_DIR / "fred_annual.csv", index_col=0, parse_dates=True)
     daily = pd.read_csv(RAW_DIR / "fred_daily.csv", index_col=0, parse_dates=True)
     bls = (RAW_DIR / "bls_empsit_nov2026.txt").read_text(encoding="utf-8")
+    bls_flat = " ".join(bls.split())
 
     s: dict = {}
 
@@ -125,7 +130,6 @@ def main() -> None:
     s.update({
         "unrate_nov": float(m.loc[LATEST, "unrate"]),
         "unrate_oct": float(m.loc[PRIOR, "unrate"]),
-        "unrate_year_ago": float(m.loc[YEAR_AGO, "unrate"]),
         "labor_force_chg_people": thousands_to_people(lf_chg),
         "employed_chg_people": thousands_to_people(emp_chg),
         "unemployed_chg_people": thousands_to_people(unemp_chg),
@@ -136,8 +140,6 @@ def main() -> None:
         "unrate_drop_2dp": round(rate_oct_exact - rate_nov_exact, 2),
         "unrate_drop_from_jobs_2dp": round(rate_oct_exact - rate_cf_exact, 2),
         "unrate_drop_from_exits_2dp": round(rate_cf_exact - rate_nov_exact, 2),
-        "civpart_nov": float(m.loc[LATEST, "civpart"]),
-        "civpart_oct": float(m.loc[PRIOR, "civpart"]),
         "prime_lfpr_nov": float(m.loc[LATEST, "prime_lfpr"]),
         "prime_lfpr_oct": float(m.loc[PRIOR, "prime_lfpr"]),
         "prime_epop_nov": float(m.loc[LATEST, "prime_epop"]),
@@ -167,6 +169,15 @@ def main() -> None:
     before = gap.loc[: streak_start - pd.offsets.MonthBegin(1)]
     last_neg_before = before[before <= -0.05].index.max()
     require(round(ahe_yoy.loc[LATEST], 1) == 3.0 and "3.0 percent" in bls, "AHE year rate mismatch")
+    require(
+        "Employment in all major industries showed little or no change over the month." in bls_flat,
+        "BLS industries sentence missing",
+    )
+    require("labor force participation rate changed little" in bls_flat, "BLS participation sentence missing")
+    require(
+        "will incorporate annual revisions in seasonally adjusted household survey data" in bls_flat,
+        "BLS household revision sentence missing",
+    )
     s.update({
         "ahe_level_nov": round(float(m.loc[LATEST, "ahe"]), 2),
         "ahe_mom_nov": r1(m.loc[LATEST, "ahe_mom"]),
@@ -180,8 +191,6 @@ def main() -> None:
         "ahe_below_pce_streak_start": month_label(streak_start),
         "ahe_below_pce_streak_start_name": streak_start.strftime("%B"),
         "ahe_below_pce_prior_episode_end": month_label(last_neg_before),
-        "ahe_yoy_aug": r1(ahe_yoy.loc["2026-08-01"]),
-        "pce_yoy_aug": r1(m.loc["2026-08-01", "pce_yoy"]),
         "pce_latest_month": month_label(PCE_LATEST),
         "ahe_latest_month": month_label(LATEST),
     })
@@ -227,6 +236,7 @@ def main() -> None:
     workers_series = q["workers"]
     lowest_q = workers_series.idxmin()
     require(lowest_q == "2026Q3", "Q3 2026 is not the lowest quarterly workers' share")
+    record_start = str(pd.Period(q.index[0], freq="Q").year)
     ytd = q.loc[["2026Q1", "2026Q2", "2026Q3"]]
     ytd_share = ytd["comp_billions"].sum() / ytd["gdi_billions"].sum() * 100
     ann = annual.iloc[:, 0]
@@ -241,7 +251,7 @@ def main() -> None:
         "gdi_nonworker_share_2026": r1(nonworker),
         "workers_share_q3_2026_2dp": round(float(gdi_q3["workers"]), 2),
         "workers_share_q3_2025": r1(q.loc["2025Q3", "workers"]),
-        "workers_share_lowest_since": "1947",
+        "workers_share_record_start": record_start,
         "workers_share_ytd_2026": r1(ytd_share),
         "workers_share_annual_1929": float(ann.loc["1929-01-01"]),
         "workers_share_annual_2025": float(ann_2025),
@@ -252,6 +262,7 @@ def main() -> None:
         "comp_yoy_q3_2026": r1(comp_yoy),
         "gdi_yoy_q3_2026": r1(gdi_yoy),
         "profits_yoy_q3_2026": r1(prof_yoy),
+        "inflation_target": INFLATION_TARGET,
     })
 
     # ---- Fed and dates ------------------------------------------------------
