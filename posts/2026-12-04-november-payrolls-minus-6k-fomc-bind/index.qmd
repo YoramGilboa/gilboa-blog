@@ -7,7 +7,6 @@ categories: [economics, labor market, federal reserve, data visualization]
 description: "Payrolls fell 6,000 and unemployment dipped to 4.0 percent. Hourly pay rose 3.0 percent over 12 months, below October's 3.3 percent core PCE."
 image: images/gdi-shares.png
 image-alt: "Stacked columns for Q3 1970, Q3 2019, and Q3 2026. The workers' slice at the bottom shrinks from 58.2 percent to 53.2 percent to 49.6 percent, and the corporate profits slice grows from 7.5 percent to 9.1 percent to 13.2 percent."
-draft: true
 title-block-banner: true
 toc: true
 toc-location: right
@@ -15,7 +14,7 @@ code-fold: true
 code-summary: "Show code"
 body-classes: compact-charts
 css:
-  - ../../../styles.css
+  - ../../styles.css
   - mobile-figures.css
 format:
   html:
