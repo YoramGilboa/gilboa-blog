@@ -1,0 +1,577 @@
+---
+title: "Hiring Stalled and Pay Trails Prices. Workers' Share of Income Is at a Quarterly Low."
+pagetitle: "November 2026 jobs report: payrolls -6,000, unemployment 4.0%"
+date: "2026-12-04"
+author: Yoram Gilboa
+categories: [economics, labor market, federal reserve, data visualization]
+description: "Payrolls fell 6,000 and unemployment dipped to 4.0 percent as 178,000 people left the labor force. Hourly pay rose 3.0 percent, below 3.3 percent core PCE."
+image: images/gdi-shares.png
+image-alt: "Stacked columns for Q3 1970, Q3 2019, and Q3 2026. The workers' slice at the bottom shrinks from 58.2 percent to 53.2 percent to 49.6 percent, and the corporate profits slice grows from 7.5 percent to 9.1 percent to 13.2 percent."
+draft: true
+title-block-banner: true
+toc: true
+toc-location: right
+code-fold: true
+code-summary: "Show code"
+body-classes: compact-charts
+css:
+  - ../../../styles.css
+  - mobile-figures.css
+format:
+  html:
+    title-prefix: ""
+---
+
+```{python}
+#| echo: false
+#| warning: false
+
+import json
+import warnings
+from pathlib import Path
+
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import numpy as np
+import pandas as pd
+from IPython.display import HTML
+
+warnings.filterwarnings("ignore", category=UserWarning)
+
+POST_DIR = Path(".").resolve()
+RAW_DIR = POST_DIR / "data" / "raw"
+CLEAN_DIR = POST_DIR / "data" / "clean"
+IMG_DIR = POST_DIR / "images"
+STATS_DIR = POST_DIR / "stats"
+IMG_DIR.mkdir(parents=True, exist_ok=True)
+
+with open(STATS_DIR / "summary_stats.json", encoding="utf-8") as f:
+    stats = json.load(f)
+
+monthly = pd.read_csv(CLEAN_DIR / "monthly.csv", index_col=0, parse_dates=True)
+gdi = pd.read_csv(CLEAN_DIR / "gdi_shares_quarterly.csv", index_col=0)
+annual = pd.read_csv(RAW_DIR / "fred_annual.csv", index_col=0, parse_dates=True)
+
+# One palette for every chart in this post. It follows the gross domestic
+# income chart: cream background, Source Sans Pro, muted segment colors.
+COLORS = {
+    "workers":       "#1F3A5F",
+    "depreciation":  "#C4B7A6",
+    "profits":       "#B85C38",
+    "proprietors":   "#D4A017",
+    "rental":        "#6B8F71",
+    "interest":      "#7D8CA3",
+    "taxes":         "#8C6A5D",
+    "other":         "#DDD4C8",
+    "text":          "#272727",
+    "muted":         "#6B6B6B",
+    "background":    "#F7F4EF",
+    "grid":          "#E4DED5",
+}
+
+plt.rcParams.update({
+    "font.family":       "Source Sans Pro",
+    "font.size":         12,
+    "axes.labelsize":    12,
+    "xtick.labelsize":   11,
+    "ytick.labelsize":   11,
+    "axes.spines.top":   False,
+    "axes.spines.right": False,
+    "axes.grid":         False,
+    "axes.linewidth":    0.6,
+    "axes.edgecolor":    COLORS["muted"],
+    "axes.labelcolor":   COLORS["text"],
+    "xtick.color":       COLORS["text"],
+    "ytick.color":       COLORS["text"],
+    "text.color":        COLORS["text"],
+    "figure.facecolor":  COLORS["background"],
+    "axes.facecolor":    COLORS["background"],
+    "savefig.facecolor": COLORS["background"],
+    "figure.dpi":        100,
+})
+
+
+def year_text(year: int) -> str:
+    """Reader-facing year inside a month label: 2026 prints as 26."""
+    return "26" if year == 2026 else str(year)
+
+
+def month_tick(x, _pos=None) -> str:
+    """Tick label 'Mon' on a new line from its year, 2026 as 26."""
+    dt = mdates.num2date(x)
+    return f"{dt:%b}\n{year_text(dt.year)}"
+
+
+def fmt(n, digits=1):
+    """Format a level. Floats default to one decimal."""
+    if isinstance(n, float):
+        return f"{n:.{digits}f}"
+    return f"{n:,}"
+
+
+def fmt2(n):
+    """Two-decimal display for unrounded rates."""
+    return f"{n:.2f}"
+
+
+def fmt_chg(n, digits=1):
+    """Signed change with a + prefix."""
+    if isinstance(n, float):
+        return f"{n:+.{digits}f}"
+    return f"{n:+,}"
+
+
+def people(n):
+    """Absolute count with thousands separators, for prose such as 'fell 6,000'."""
+    return f"{abs(int(n)):,}"
+
+
+def pts(n):
+    """Absolute percentage-point change, one decimal."""
+    return f"{abs(n):.1f}"
+```
+
+
+Payrolls fell `{python} people(stats['payrolls_nov_people'])` in November, `{python} stats['days_to_fomc_decision']` days before the Federal Reserve's `{python} stats['fomc_decision_date']` decision. The unemployment rate fell to `{python} fmt(stats['unrate_nov'])` percent mostly because `{python} people(stats['labor_force_chg_people'])` people left the labor force. Hourly pay grew `{python} fmt(stats['ahe_yoy_nov'])` percent over the year, less than core inflation. Factories added workers while finance shed them. Underneath all of it, workers received `{python} fmt(stats['gdi_workers_2026'])` percent of gross domestic income in Q3 2026, the smallest share in quarterly records that start in `{python} stats['workers_share_lowest_since']`. This post takes those five findings one at a time, then shows how they fit together.
+
+::: {.callout-note collapse="true"}
+## Reproducing this analysis
+
+The Python code for each chart is in this post. Click any code block to see it. The data pipeline runs from the post folder in this order:
+
+- `scripts/01_fetch_data.py` checks the committed snapshots against their SHA-256 hashes. With `--refresh` it pulls FRED vintages (12/4/26 for the jobs report, 11/6/26 for the earlier payroll estimates, 11/25/26 for PCE prices) and BEA NIPA table 1.10 into a side folder.
+- `scripts/02_clean_data.py` computes monthly changes, 12-month rates, and each component's share of gross domestic income.
+- `scripts/04_compute_stats.py` computes every number in the text and checks the payroll, revision, earnings, manufacturing, and finance figures against the BLS news release text.
+
+Data come from the [Bureau of Labor Statistics](https://www.bls.gov/news.release/empsit.nr0.htm), the [Bureau of Economic Analysis](https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt), and [FRED](https://fred.stlouisfed.org/).
+:::
+
+::: {.callout-note collapse="true"}
+## Note on data
+
+Two figures are not FRED series and are copied from primary documents: the drop in people outside the labor force who want a job (BLS news release, table A-1) and the FOMC meeting dates (Federal Reserve calendar). The unemployment rates shown to two decimals are computed from the published labor force and employment levels, not published by BLS. The household survey has no October 2025 observation, so changes across that month are left blank. Point changes in income shares are computed from the one-decimal shares shown in the chart, so they add up on the page.
+:::
+
+```{python}
+#| echo: false
+
+card_style = ("background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; "
+              "padding: 1.05rem 0.95rem; display: flex; flex-direction: column; "
+              "align-items: center; min-height: 132px;")
+label_style = ("font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; "
+               "min-height: 2.5rem; display: flex; align-items: center; text-align: center;")
+value_style = "font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1;"
+sub_style = "font-size: 0.74rem; color: #6b6b6b; text-align: center;"
+
+cards = [
+    ("Nonfarm payrolls, November", f"{fmt_chg(stats['payrolls_nov_people'])}",
+     COLORS["profits"], f"3-month average {people(stats['payrolls_3mo_avg_people'])}"),
+    ("Unemployment rate", f"{fmt(stats['unrate_nov'])}%",
+     COLORS["workers"], f"Labor force {fmt_chg(stats['labor_force_chg_people'])}"),
+    ("Hourly pay, 12 months", f"{fmt(stats['ahe_yoy_nov'])}%",
+     COLORS["workers"], f"Core PCE {fmt(stats['core_pce_yoy_oct'])}% in October"),
+    ("Workers' share of GDI, Q3 2026", f"{fmt(stats['gdi_workers_2026'])}%",
+     COLORS["profits"], f"Q3 1970: {fmt(stats['gdi_workers_1970'])}%"),
+]
+
+cards_html = "".join(
+    f'<div style="{card_style}">'
+    f'<div style="{label_style}">{title}</div>'
+    f'<div style="{value_style} color: {color};">{value}</div>'
+    f'<div style="{sub_style}">{sub}</div>'
+    f"</div>"
+    for title, value, color, sub in cards
+)
+
+HTML(f"""
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.9rem; margin: 1.4rem 0 1.1rem 0;">
+{cards_html}
+</div>
+<p style="font-size: 0.74rem; color: #8a8a8a; text-align: center; margin-top: -0.45rem;">
+  Latest data used: {stats['latest_month']} jobs report, October PCE prices, Q3 2026 national income |
+  Sources: BLS, BEA, FRED
+</p>
+""")
+```
+
+## Payrolls stalled before the Fed meets
+
+Nonfarm payrolls count jobs on employer records. They fell `{python} people(stats['payrolls_nov_people'])` in November, a preliminary figure. Over the prior 12 months, payrolls had grown by an average of `{python} people(stats['payrolls_12mo_avg_prior_people'])` a month.
+
+The earlier months also got weaker. September was revised from `{python} people(stats['payrolls_sep_old_people'])` to `{python} people(stats['payrolls_sep_new_people'])`, and October from `{python} people(stats['payrolls_oct_old_people'])` to `{python} people(stats['payrolls_oct_new_people'])`. Together the two months are `{python} people(stats['payrolls_revision_people'])` jobs lower than first reported. The three-month average is now `{python} people(stats['payrolls_3mo_avg_people'])`. On last month's figures it was `{python} people(stats['payrolls_3mo_avg_prior_people'])`.
+
+In the chart, solid bars are this release. Outlined bars are the September and October estimates published on 11/6/26.
+
+```{python}
+#| echo: true
+#| label: fig-payroll-path
+#| fig-cap: "Payroll growth faded through the fall. November's preliminary change is negative, and September and October were both revised down."
+#| fig-alt: "Bar chart of monthly payroll changes from December 2025 through November 26. Most bars are small. September and October have outlined bars showing the earlier, larger estimates. November is a small negative bar."
+
+window = monthly.loc["2025-12-01":"2026-11-01"]
+x = np.arange(len(window))
+fig, ax = plt.subplots(figsize=(8.0, 4.8))
+current = window["payems_chg"].to_numpy()
+prior = window["payems_prior_chg"].to_numpy()
+bar_colors = [COLORS["profits"] if v < 0 else COLORS["workers"] for v in current]
+ax.bar(x, current, width=0.62, color=bar_colors, zorder=3, label="This release (12/4/26)")
+revised = window.index.isin(pd.to_datetime(["2026-09-01", "2026-10-01"]))
+ax.bar(x[revised], prior[revised], width=0.62, facecolor="none",
+       edgecolor=COLORS["muted"], linewidth=1.3, linestyle="--", zorder=4,
+       label="Earlier estimate (11/6/26)")
+ax.axhline(0, color=COLORS["muted"], linewidth=0.8, zorder=2)
+pad = (np.nanmax(prior) - np.nanmin(current)) * 0.03
+for xi, ts, val in zip(x, window.index, current):
+    if ts.month in (9, 10, 11):
+        if val > 60:
+            # Tall bar: label inside the top so it does not meet the outline above.
+            ax.text(xi, val - pad, f"{val:+,.0f}k", ha="center", va="top",
+                    fontsize=10.5, color="white", fontweight="bold", zorder=5)
+        else:
+            y = val + pad if val >= 0 else val - pad
+            ax.text(xi, y, f"{val:+,.0f}k", ha="center", va="bottom" if val >= 0 else "top",
+                    fontsize=10.5, color=COLORS["text"], zorder=5)
+for xi, ts, val in zip(x[revised], window.index[revised], prior[revised]):
+    ax.text(xi, val + pad, f"was {val:+,.0f}k", ha="center", va="bottom",
+            fontsize=10, color=COLORS["muted"], zorder=5)
+ax.set_xticks(x)
+ax.set_xticklabels([f"{d:%b}\n{year_text(d.year)}" if d.month in (12, 1) else f"{d:%b}"
+                    for d in window.index])
+ax.set_ylabel("Change, thousands of jobs")
+lo, hi = ax.get_ylim()
+ax.set_ylim(lo - 10, hi + 25)
+from matplotlib.patches import Patch
+handles = [
+    Patch(facecolor=COLORS["workers"], label="This release (12/4/26), gain"),
+    Patch(facecolor=COLORS["profits"], label="This release (12/4/26), loss"),
+    Patch(facecolor="none", edgecolor=COLORS["muted"], linestyle="--",
+          label="Earlier estimate (11/6/26)"),
+]
+ax.legend(handles=handles, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16),
+          ncol=3, fontsize=10, handlelength=1.2)
+plt.tight_layout()
+fig.savefig(IMG_DIR / "payroll-path.png", dpi=150, bbox_inches="tight")
+```
+
+::: {.figure-source}
+Source: [BLS Employment Situation, November 26](https://www.bls.gov/news.release/empsit.nr0.htm); 12/4/26 and 11/6/26 vintages of [FRED PAYEMS](https://fred.stlouisfed.org/series/PAYEMS).
+:::
+
+The Federal Open Market Committee meets `{python} stats['fomc_dates']`, a meeting that comes with new economic projections. The federal funds target range is `{python} fmt(stats['fed_lower'], 2)` to `{python} fmt(stats['fed_upper'], 2)` percent. This is the last jobs report the Committee sees before it decides. This post does not predict the decision.
+
+## Unemployment fell because the labor force shrank
+
+The unemployment rate comes from a different survey, a monthly poll of households. It fell to `{python} fmt(stats['unrate_nov'])` percent from `{python} fmt(stats['unrate_oct'])` percent. A falling rate usually means people found work. This time it mostly means people stopped looking.
+
+The labor force, everyone working or looking for work, shrank by `{python} people(stats['labor_force_chg_people'])`. Household employment rose `{python} people(stats['employed_chg_people'])`. The number of unemployed people fell `{python} people(stats['unemployed_chg_people'])`, to `{python} fmt(stats['unemployed_level_millions'])` million. Most of that drop is people who left the count, not people who got jobs.
+
+```{python}
+#| echo: true
+#| label: fig-household-split
+#| fig-cap: "In the household survey, unemployment fell by far more than employment rose. The difference is people who left the labor force."
+#| fig-alt: "Horizontal bars for November 26 changes in the household survey. Labor force down 178,000. Employed up 22,000. Unemployed down 200,000."
+
+latest = monthly.loc["2026-11-01"]
+rows = [
+    ("Labor force", latest["labor_force_chg"]),
+    ("Employed", latest["employed_chg"]),
+    ("Unemployed", latest["unemployed_chg"]),
+]
+fig, ax = plt.subplots(figsize=(8.0, 3.2))
+y = np.arange(len(rows))[::-1]
+vals = [v for _, v in rows]
+ax.barh(y, vals, height=0.55, zorder=3,
+        color=[COLORS["workers"] if v >= 0 else COLORS["profits"] for v in vals])
+ax.axvline(0, color=COLORS["muted"], linewidth=0.8)
+span = max(abs(v) for v in vals)
+for yi, v in zip(y, vals):
+    ax.text(v + (span * 0.03 if v >= 0 else -span * 0.03), yi, f"{v:+,.0f}k",
+            va="center", ha="left" if v >= 0 else "right", fontsize=11)
+ax.set_yticks(y)
+ax.set_yticklabels([r for r, _ in rows])
+ax.set_xlim(-span * 1.35, span * 0.6)
+ax.set_xlabel("Change from October, thousands of people")
+ax.spines["left"].set_visible(False)
+ax.tick_params(axis="y", length=0)
+plt.tight_layout()
+fig.savefig(IMG_DIR / "household-split.png", dpi=150, bbox_inches="tight")
+```
+
+::: {.figure-source}
+Source: [BLS Employment Situation, November 26](https://www.bls.gov/news.release/empsit.nr0.htm), table A-1; [FRED CLF16OV](https://fred.stlouisfed.org/series/CLF16OV) and [CE16OV](https://fred.stlouisfed.org/series/CE16OV). Unemployed is labor force minus employed.
+:::
+
+A simple test shows how much the exits mattered. Computed from the published levels, the rate went from `{python} fmt2(stats['unrate_oct_2dp'])` percent to `{python} fmt2(stats['unrate_nov_2dp'])` percent, a drop of `{python} fmt2(stats['unrate_drop_2dp'])` point. If the labor force had stayed at its October size and only the `{python} people(stats['employed_chg_people'])` new jobs had come off the unemployed count, the rate would be `{python} fmt2(stats['unrate_counterfactual_2dp'])` percent. Job gains explain `{python} fmt2(stats['unrate_drop_from_jobs_2dp'])` point of the drop. Exits explain `{python} fmt2(stats['unrate_drop_from_exits_2dp'])` point.
+
+Other measures were mixed. Participation among people aged 25 to 54, the group least affected by retirement and school, slipped to `{python} fmt(stats['prime_lfpr_nov'])` percent from `{python} fmt(stats['prime_lfpr_oct'])` percent, while the share of that group with a job held at `{python} fmt(stats['prime_epop_nov'])` percent. The broad U-6 rate, which adds part-time workers who want full-time hours and people who have given up looking, fell to `{python} fmt(stats['u6_nov'])` percent from `{python} fmt(stats['u6_oct'])` percent. People working part time because they could not get full-time hours fell `{python} people(stats['pte_chg_people'])`, to `{python} fmt(stats['pte_level_millions'])` million. People outside the labor force who say they want a job fell `{python} people(stats['want_job_chg_people'])`, to `{python} fmt(stats['want_job_level_millions'])` million. Household survey changes of this size are noisy from month to month, and BLS described participation as little changed.
+
+## Wages are growing slower than prices again
+
+Average hourly earnings for private-sector workers rose `{python} fmt(stats['ahe_mom_nov'])` percent in November, to $`{python} fmt(stats['ahe_level_nov'], 2)`. Over 12 months they were up `{python} fmt(stats['ahe_yoy_nov'])` percent.
+
+Prices are measured here with the personal consumption expenditures (PCE) price index from the Bureau of Economic Analysis, the gauge the Fed targets. Its latest month is October. In October, prices were up `{python} fmt(stats['pce_yoy_oct'])` percent over 12 months, and core prices, which leave out food and energy, were up `{python} fmt(stats['core_pce_yoy_oct'])` percent. Hourly earnings for October were up `{python} fmt(stats['ahe_yoy_oct'])` percent, `{python} pts(stats['ahe_minus_pce_oct'])` point behind headline prices and `{python} pts(stats['ahe_minus_core_pce_oct'])` point behind core. November's earnings rate is lower still, but November PCE prices are not out yet, so that comparison has to wait.
+
+Earnings growth has been below headline PCE inflation in each of the last `{python} stats['ahe_below_pce_streak_months']` months with PCE data, starting in `{python} stats['ahe_below_pce_streak_start_name']` of this year. The last time earnings trailed prices before this run was `{python} stats['ahe_below_pce_prior_episode_end']`.
+
+In the chart, the dark blue line is hourly earnings, the rust line is headline PCE prices, and the gold line is core PCE prices.
+
+```{python}
+#| echo: true
+#| label: fig-wages-prices
+#| fig-cap: "Hourly pay growth slid under headline PCE inflation in the spring and is now close to core inflation. Pay growth is through November; prices are through October."
+#| fig-alt: "Line chart from January 2023 to November 26 of 12-month growth in average hourly earnings, headline PCE prices, and core PCE prices. Earnings ran above both price lines through 2025 and fell below headline PCE in May 26."
+
+window = monthly.loc["2023-01-01":]
+fig, ax = plt.subplots(figsize=(8.0, 4.6))
+lines = [
+    ("ahe_yoy", "Hourly earnings", COLORS["workers"]),
+    ("pce_yoy", "PCE prices", COLORS["profits"]),
+    ("core_pce_yoy", "Core PCE", COLORS["proprietors"]),
+]
+ends = []
+for col, name, color in lines:
+    s = window[col].dropna()
+    ax.plot(s.index, s, color=color, linewidth=2.0, zorder=3)
+    ax.scatter(s.index[-1], s.iloc[-1], s=40, color=color, edgecolors="white",
+               linewidth=0.8, zorder=5)
+    ends.append((s.index[-1], float(s.iloc[-1]), f"{name} {s.iloc[-1]:.1f}%", color))
+ends.sort(key=lambda e: e[1])
+min_gap = 0.17
+placed = []
+for xe, ye, text, color in ends:
+    y_lab = ye if not placed or ye - placed[-1] >= min_gap else placed[-1] + min_gap
+    placed.append(y_lab)
+    ax.annotate(text, xy=(xe, ye), xytext=(xe + pd.Timedelta(days=25), y_lab),
+                va="center", fontsize=10.5, fontweight="bold", color=color)
+ax.set_ylabel("Change from a year earlier, percent")
+year_ticks = pd.date_range(window.index[0], window.index[-1], freq="YS")
+ax.set_xticks(year_ticks)
+ax.set_xticklabels([f"{d.year}" for d in year_ticks])
+span = window.index[-1] - window.index[0]
+ax.set_xlim(window.index[0], window.index[-1] + span * 0.28)
+ax.yaxis.grid(True, color=COLORS["grid"], linewidth=0.6)
+ax.set_axisbelow(True)
+plt.tight_layout()
+fig.savefig(IMG_DIR / "wages-prices.png", dpi=150, bbox_inches="tight")
+```
+
+::: {.figure-source}
+Source: [FRED CES0500000003](https://fred.stlouisfed.org/series/CES0500000003) (BLS, 12/4/26 vintage), [PCEPI](https://fred.stlouisfed.org/series/PCEPI) and [PCEPILFE](https://fred.stlouisfed.org/series/PCEPILFE) (BEA, 11/25/26 vintage).
+:::
+
+Average hourly earnings is pay per hour for private employees. It leaves out benefits and government workers, and it rises when low-paid jobs disappear even if no one gets a raise. It is a useful monthly gauge, not a full measure of what workers are paid.
+
+## Factories are hiring, finance is shrinking
+
+All major industries showed little or no change in November, according to BLS. Two longer trends stand out underneath.
+
+Manufacturing added `{python} people(stats['manu_nov_chg_people'])` jobs in November and is up `{python} people(stats['manu_gain_since_low_people'])` since its low in `{python} stats['manu_low_month']`. Semiconductor and electronic component makers added `{python} people(stats['semis_nov_chg_people'])` in November and `{python} people(stats['semis_gain_since_low_people'])` since their own low in `{python} stats['semis_low_month_name']` of this year. Financial activities, which covers banks, insurers, and real estate, lost `{python} people(stats['fin_nov_chg_people'])` in November and is down `{python} people(stats['fin_loss_since_peak_people'])` since its peak in `{python} stats['fin_peak_month']`.
+
+The dark blue line is manufacturing and the rust line is financial activities, each shown as the change in jobs since January 2025.
+
+```{python}
+#| echo: true
+#| label: fig-factories-finance
+#| fig-cap: "Manufacturing has been adding jobs since December 2025. Financial activities has been losing them since May 2025. The two moves are similar in size and opposite in sign."
+#| fig-alt: "Line chart of job changes since January 2025. Manufacturing falls to a low in December 2025, then climbs to above its January 2025 level by November 26. Financial activities peaks in May 2025 and declines steadily."
+
+window = monthly.loc["2025-01-01":]
+fig, ax = plt.subplots(figsize=(8.0, 4.4))
+series = [
+    ("manufacturing_vs_jan2025", "Manufacturing", COLORS["workers"],
+     pd.Timestamp("2025-12-01"), "Low, Dec 2025"),
+    ("financial_vs_jan2025", "Financial activities", COLORS["profits"],
+     pd.Timestamp("2025-05-01"), "Peak, May 2025"),
+]
+for col, name, color, turn, turn_label in series:
+    s = window[col]
+    ax.plot(s.index, s, color=color, linewidth=2.0, zorder=3)
+    ax.scatter(s.index[-1], s.iloc[-1], s=40, color=color, edgecolors="white",
+               linewidth=0.8, zorder=5)
+    ax.text(s.index[-1] + pd.Timedelta(days=20), s.iloc[-1], f"{name} {s.iloc[-1]:+,.0f}k",
+            va="center", fontsize=10.5, fontweight="bold", color=color)
+    ax.scatter(turn, s.loc[turn], s=40, facecolor=COLORS["background"], edgecolors=color,
+               linewidth=1.4, zorder=5)
+    offset = -14 if col.startswith("manu") else 10
+    ax.annotate(turn_label, xy=(turn, s.loc[turn]), xytext=(0, offset),
+                textcoords="offset points", ha="center", fontsize=10, color=color,
+                bbox=dict(boxstyle="round,pad=0.15", fc=COLORS["background"], ec="none", alpha=0.8),
+                zorder=5)
+ax.axhline(0, color=COLORS["muted"], linewidth=0.8, linestyle="--")
+ax.set_ylabel("Jobs since January 2025, thousands")
+q_ticks = pd.date_range(window.index[0], window.index[-1], freq="QS-JAN")
+ax.set_xticks(q_ticks)
+ax.xaxis.set_major_formatter(ticker.FuncFormatter(month_tick))
+span = window.index[-1] - window.index[0]
+ax.set_xlim(window.index[0] - pd.Timedelta(days=10), window.index[-1] + span * 0.33)
+plt.tight_layout()
+fig.savefig(IMG_DIR / "factories-finance.png", dpi=150, bbox_inches="tight")
+```
+
+::: {.figure-source}
+Source: [BLS Employment Situation, November 26](https://www.bls.gov/news.release/empsit.nr0.htm); [FRED MANEMP](https://fred.stlouisfed.org/series/MANEMP) and [USFIRE](https://fred.stlouisfed.org/series/USFIRE), 12/4/26 vintage.
+:::
+
+Neither trend is large next to total payrolls of `{python} fmt(stats['payrolls_level_millions'])` million. The factory gains have been offset almost job for job by the finance losses. These data do not say why finance is shrinking. Automation and artificial intelligence are a common guess, but nothing in this release tests that.
+
+## Who gets gross domestic income
+
+Gross domestic income (GDI) adds up all the income earned producing US output. It was $`{python} fmt(stats['gdi_q3_2026_trillions'])` trillion at an annual rate in Q3 2026. Workers' pay and benefits, called compensation of employees, took `{python} fmt(stats['gdi_workers_2026'])` percent. That is the smallest share in BEA's quarterly records, which begin in `{python} stats['workers_share_lowest_since']`.
+
+The other `{python} fmt(stats['gdi_nonworker_share_2026'])` percent is mostly depreciation, the cost of buildings and equipment wearing out, at `{python} fmt(stats['gdi_depreciation_2026'])` percent, and corporate profits at `{python} fmt(stats['gdi_corporate_profits_2026'])` percent. Taxes on production less subsidies took `{python} fmt(stats['gdi_taxes_less_subsidies_2026'])` percent, owners of unincorporated businesses `{python} fmt(stats['gdi_proprietors_2026'])` percent, rental income `{python} fmt(stats['gdi_rental_2026'])` percent, and net interest `{python} fmt(stats['gdi_net_interest_2026'])` percent.
+
+Each column below is one quarter, with workers at the bottom.
+
+```{python}
+#| echo: true
+#| label: fig-gdi-shares
+#| fig-cap: "Since Q3 1970, workers' slice of gross domestic income has shrunk and corporate profits' slice has grown. Most of the change since Q3 2019 is profits."
+#| fig-alt: "Stacked columns for Q3 1970, Q3 2019, and Q3 2026. Workers fall from 58.2 percent to 53.2 percent to 49.6 percent. Depreciation goes from 12.8 percent to 16.2 percent to 16.5 percent. Corporate profits go from 7.5 percent to 9.1 percent to 13.2 percent."
+
+periods = ["1970Q3", "2019Q3", "2026Q3"]
+labels = ["Q3 1970", "Q3 2019", "Q3 2026"]
+segments = [
+    ("workers", "Workers: pay and benefits", COLORS["workers"], "white"),
+    ("depreciation", "Depreciation", COLORS["depreciation"], COLORS["text"]),
+    ("corporate_profits", "Corporate profits", COLORS["profits"], "white"),
+    ("proprietors", "Proprietors' income", COLORS["proprietors"], COLORS["text"]),
+    ("rental", "Rental income", COLORS["rental"], "white"),
+    ("net_interest", "Net interest", COLORS["interest"], "white"),
+    ("taxes_less_subsidies", "Taxes on production, less subsidies", COLORS["taxes"], "white"),
+    ("other", "Other", COLORS["other"], COLORS["text"]),
+]
+table = gdi.loc[periods]
+fig, ax = plt.subplots(figsize=(8.0, 6.0))
+x = np.arange(len(periods))
+bottom = np.zeros(len(periods))
+for col, name, color, text_color in segments:
+    vals = table[col].to_numpy()
+    ax.bar(x, vals, bottom=bottom, width=0.56, color=color, label=name, zorder=3,
+           edgecolor=COLORS["background"], linewidth=0.6)
+    for xi, b, v in zip(x, bottom, vals):
+        if v >= 5:
+            ax.text(xi, b + v / 2, f"{v:.1f}%", ha="center", va="center",
+                    fontsize=11.5, color=text_color, zorder=5)
+    bottom += vals
+ax.set_xticks(x)
+ax.set_xticklabels(labels, fontsize=13)
+ax.set_ylim(0, 101)
+ax.set_ylabel("Percent of gross domestic income")
+ax.spines["bottom"].set_visible(False)
+ax.tick_params(axis="x", length=0)
+ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=4,
+          fontsize=10, handlelength=1.0, columnspacing=1.2)
+plt.tight_layout()
+fig.savefig(IMG_DIR / "gdi-shares.png", dpi=150, bbox_inches="tight")
+```
+
+::: {.figure-source}
+Source: [BEA NIPA table 1.10](https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt), flat file of 12/3/26. Other is business current transfer payments plus the current surplus of government enterprises. Slices under 5 percent are unlabeled; their values are in the text.
+:::
+
+From Q3 2019 to Q3 2026, workers' share fell `{python} pts(stats['gdi_workers_chg_since_2019'])` points and corporate profits rose `{python} pts(stats['gdi_corporate_profits_chg_since_2019'])` points. Depreciation rose only `{python} pts(stats['gdi_depreciation_chg_since_2019'])` point. Over the longer run since Q3 1970, workers' share fell `{python} pts(stats['gdi_workers_chg_since_1970'])` points. Profits rose `{python} pts(stats['gdi_corporate_profits_chg_since_1970'])`, depreciation `{python} pts(stats['gdi_depreciation_chg_since_1970'])`, and rental income `{python} pts(stats['gdi_rental_chg_since_1970'])`.
+
+BEA's annual series goes back further, to 1929, and gives the longer view. The dark blue line is the annual share and the rust line is the quarterly share since 2021.
+
+```{python}
+#| echo: true
+#| label: fig-labor-share
+#| fig-cap: "Workers' share of gross domestic income peaked in 1970 and is now near the 1929 level, the lowest year in BEA's annual records."
+#| fig-alt: "Line chart of workers' pay and benefits as a share of gross domestic income. The annual line starts at 49.5 percent in 1929, peaks at 58.4 percent in 1970, and falls to 50.9 percent in 2025. A quarterly line from 2021 ends at 49.6 percent in Q3 2026."
+
+ann = annual.iloc[:, 0]
+qtr = gdi.loc["2021Q1":, "workers"]
+qtr_idx = pd.PeriodIndex(qtr.index, freq="Q").to_timestamp(how="end").normalize() - pd.Timedelta(days=45)
+fig, ax = plt.subplots(figsize=(8.0, 4.6))
+ann_x = ann.index + pd.Timedelta(days=182)
+ax.plot(ann_x, ann, color=COLORS["workers"], linewidth=2.0, zorder=3)
+ax.plot(qtr_idx, qtr.to_numpy(), color=COLORS["profits"], linewidth=1.6, zorder=4)
+ax.scatter(qtr_idx[-1], qtr.iloc[-1], s=40, color=COLORS["profits"], edgecolors="white",
+           linewidth=0.8, zorder=5)
+ax.axhline(50, color=COLORS["muted"], linewidth=0.7, linestyle="--", zorder=2)
+box = dict(boxstyle="round,pad=0.2", fc=COLORS["background"], ec="none", alpha=0.8)
+ax.annotate(f"1929: {ann.iloc[0]:.1f}%", xy=(ann_x[0], ann.iloc[0]), xytext=(18, -18),
+            textcoords="offset points", fontsize=10.5, color=COLORS["workers"], bbox=box, zorder=5)
+peak = ann.idxmax()
+ax.annotate(f"{peak.year} peak: {ann.max():.1f}%", xy=(peak + pd.Timedelta(days=182), ann.max()),
+            xytext=(0, 10), textcoords="offset points", ha="center", fontsize=10.5,
+            color=COLORS["workers"], bbox=box, zorder=5)
+ax.annotate(f"Q3 2026: {qtr.iloc[-1]:.1f}%", xy=(qtr_idx[-1], qtr.iloc[-1]), xytext=(-12, -22),
+            textcoords="offset points", ha="right", fontsize=10.5, fontweight="bold",
+            color=COLORS["profits"], bbox=box, zorder=5)
+ax.set_ylabel("Percent of gross domestic income")
+ax.xaxis.set_major_locator(mdates.YearLocator(20))
+ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+ax.set_xlim(pd.Timestamp("1927-01-01"), pd.Timestamp("2030-12-31"))
+ax.set_ylim(47.5, 60)
+plt.tight_layout()
+fig.savefig(IMG_DIR / "labor-share.png", dpi=150, bbox_inches="tight")
+```
+
+::: {.figure-source}
+Source: BEA via FRED. Annual share, [A4002E1A156NBEA](https://fred.stlouisfed.org/series/A4002E1A156NBEA), 1929 to 2025. Quarterly share, compensation of employees paid (A4002C) divided by GDI (A261RC), [NIPA table 1.10](https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt).
+:::
+
+The annual share was `{python} fmt(stats['workers_share_annual_1929'])` percent in `{python} stats['workers_share_annual_min_year']`, the lowest year on record, and `{python} fmt(stats['workers_share_annual_2025'])` percent in 2025, tied with `{python} stats['workers_share_annual_2025_tied_with']`. For the first three quarters of 2026 it is `{python} fmt(stats['workers_share_ytd_2026'])` percent. The full year is not closed, so whether 2026 ends below 1929 is still open. A quarter and a year are also not the same measurement, so Q3 2026 alone does not set a new annual low.
+
+## Connect the dots
+
+Each of the five findings comes from a different source, so they are not one fact counted five times. Here is what each one says and what links them.
+
+The payroll survey says employers are barely adding jobs. Payrolls fell `{python} people(stats['payrolls_nov_people'])` in November, and the three-month average is `{python} people(stats['payrolls_3mo_avg_people'])`.
+
+The household survey says the drop in unemployment is not a sign of a tighter job market. Of the `{python} fmt2(stats['unrate_drop_2dp'])` point decline in the rate, `{python} fmt2(stats['unrate_drop_from_exits_2dp'])` point came from people leaving the labor force. The household survey and the payroll survey count different people in different ways. Their November moves point the same way, but one does not cause the other.
+
+Average hourly earnings, from the payroll survey, says pay is growing more slowly than prices. Earnings were up `{python} fmt(stats['ahe_yoy_oct'])` percent over 12 months in October, against `{python} fmt(stats['pce_yoy_oct'])` percent for PCE prices and `{python} fmt(stats['core_pce_yoy_oct'])` percent for core PCE prices. Earnings are a BLS series and PCE prices are a BEA series; the comparison uses the same month for both.
+
+The industry detail says the job mix is shifting, not growing. Manufacturing is up `{python} people(stats['manu_gain_since_low_people'])` since `{python} stats['manu_low_month']`, and financial activities is down `{python} people(stats['fin_loss_since_peak_people'])` since `{python} stats['fin_peak_month']`.
+
+The national income accounts say workers are getting a smaller slice of what the economy earns. From Q3 2025 to Q3 2026, total compensation of employees grew `{python} fmt(stats['comp_yoy_q3_2026'])` percent, gross domestic income grew `{python} fmt(stats['gdi_yoy_q3_2026'])` percent, and corporate profits grew `{python} fmt(stats['profits_yoy_q3_2026'])` percent. When total pay grows more slowly than total income, workers' share falls. That arithmetic is why the share reached `{python} fmt(stats['gdi_workers_2026'])` percent.
+
+The link is total pay. Total compensation is roughly the number of people working, times the hours they work, times what each hour pays, plus benefits. The jobs report shows two of those pieces slowing at once: headcount is flat and hourly pay is rising more slowly than prices. Those are the same forces that held compensation growth below income growth through Q3 2026. The November report does not change the Q3 share, and average hourly earnings is not the same as compensation, since it leaves out benefits and government workers. What the report shows is that neither more jobs nor faster pay was lifting workers' total income going into the fourth quarter.
+
+For the Fed, the same facts cut two ways. Core PCE inflation of `{python} fmt(stats['core_pce_yoy_oct'])` percent is above the 2 percent target. But hourly pay is not running ahead of prices, and the larger gain in the income accounts went to profits. These data do not show wages pushing prices up. They do show a job market that is losing momentum while inflation stays high.
+
+## Conclusion
+
+Payrolls stalled, the unemployment rate dipped for the wrong reason, pay fell behind prices, factory gains were matched by finance losses, and workers' share of national income hit its lowest quarter since `{python} stats['workers_share_lowest_since']`. Each fact is modest alone. Together they describe a job market where workers have less leverage than a `{python} fmt(stats['unrate_nov'])` percent unemployment rate suggests.
+
+**For the Fed:** The Committee meets `{python} stats['fomc_dates']` with a three-month payroll average of `{python} people(stats['payrolls_3mo_avg_people'])` and core PCE inflation of `{python} fmt(stats['core_pce_yoy_oct'])` percent. Pay growth below inflation weakens the case that labor costs are driving prices. It does not bring inflation down by itself.
+
+**For markets:** The headline unemployment rate overstates labor market strength this month. The revisions and the labor force drop are the details to watch in the `{python} stats['next_jobs_report']` report, which also brings annual revisions to the household survey.
+
+**For workers:** Hourly pay is up `{python} fmt(stats['ahe_yoy_nov'])` percent from a year ago, which on October's numbers buys less than it did a year earlier. Workers as a group are also receiving a smaller share of national income than at any point in the quarterly record.
+
+### Limitations
+
+- November payrolls are preliminary and will be revised twice. October's figure here is its second estimate and September's is its third.
+- The household survey is smaller and noisier than the payroll survey. A `{python} people(stats['labor_force_chg_people'])` monthly change in the labor force is within its normal swings, and October 2025 is missing from that survey.
+- Average hourly earnings shifts with the mix of jobs. It excludes benefits and government workers, so it is not the same as compensation in the income accounts.
+- November PCE prices are not yet published, so the earnings and price comparison stops at October.
+- Gross domestic income is revised often, and its components can move with each revision. The 1929 comparison uses an annual figure, and 2026 is not a complete year.
+- Nothing here tests why finance employment is falling or why profits are rising.
+
+## Methodology & Data
+
+| Series | What it measures | Source |
+|---|---|---|
+| PAYEMS | Total nonfarm payrolls, thousands | [BLS](https://www.bls.gov/news.release/empsit.nr0.htm) via [FRED](https://fred.stlouisfed.org/series/PAYEMS), 12/4/26 and 11/6/26 vintages |
+| CLF16OV, CE16OV, UNRATE | Labor force, household employment, unemployment rate | [BLS](https://www.bls.gov/news.release/empsit.nr0.htm) via [FRED](https://fred.stlouisfed.org/series/UNRATE) |
+| LNS11300060, LNS12300060, U6RATE, LNS12032194 | Prime-age participation and employment, U-6, part time for economic reasons | [BLS](https://www.bls.gov/news.release/empsit.nr0.htm) via [FRED](https://fred.stlouisfed.org/series/U6RATE) |
+| CES0500000003 | Average hourly earnings, all private employees | [BLS](https://www.bls.gov/news.release/empsit.nr0.htm) via [FRED](https://fred.stlouisfed.org/series/CES0500000003) |
+| PCEPI, PCEPILFE | PCE price index, headline and excluding food and energy | [BEA](https://www.bea.gov/data/personal-consumption-expenditures-price-index) via [FRED](https://fred.stlouisfed.org/series/PCEPILFE), 11/25/26 vintage |
+| MANEMP, CES3133440001, USFIRE | Manufacturing, semiconductor and electronic components, financial activities employment | [BLS](https://www.bls.gov/news.release/empsit.nr0.htm) via [FRED](https://fred.stlouisfed.org/series/MANEMP) |
+| DFEDTARL, DFEDTARU | Federal funds target range | [FRED](https://fred.stlouisfed.org/series/DFEDTARU) |
+| NIPA table 1.10 | Gross domestic income by type of income, quarterly | [BEA flat file](https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt), downloaded 12/3/26 |
+| A4002E1A156NBEA | Compensation of employees paid, share of GDI, annual | [BEA](https://www.bea.gov/) via [FRED](https://fred.stlouisfed.org/series/A4002E1A156NBEA) |
+| FOMC calendar | Meeting dates | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |
+
+: Data sources used in this analysis.
+
+The unemployment counterfactual holds the labor force at its October level and subtracts November's household employment from it. The streak of months with earnings below PCE inflation counts months where the gap is at least 0.05 point, so it is negative after rounding to one decimal.
+
+---
+
+*Data current as of `{python} stats['data_current_as_of']`. `{python} stats['release_note']`*
