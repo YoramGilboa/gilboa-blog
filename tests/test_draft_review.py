@@ -92,6 +92,54 @@ class DraftChangeTests(unittest.TestCase):
             self.assertEqual(slugs, [])
             self.assertEqual(qmds, [])
 
+    def test_rename_and_unicode_paths_still_select_the_draft(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "posts" / "drafts" / "2026-01-01-source"
+            dest = root / "posts" / "drafts" / "2026-01-02-dest"
+            (source / "data" / "raw").mkdir(parents=True)
+            (dest).mkdir(parents=True)
+            (source / "index.qmd").write_text("source\n", encoding="utf-8")
+            (dest / "index.qmd").write_text("dest\n", encoding="utf-8")
+            moved = source / "data" / "raw" / "series.csv"
+            moved.write_text("1\n", encoding="utf-8")
+            cafe = source / "data" / "raw" / "café.csv"
+            cafe.write_text("a\n", encoding="utf-8")
+            env = {
+                **os.environ,
+                "GIT_AUTHOR_NAME": "Test",
+                "GIT_AUTHOR_EMAIL": "test@example.com",
+                "GIT_COMMITTER_NAME": "Test",
+                "GIT_COMMITTER_EMAIL": "test@example.com",
+            }
+
+            def git(*args: str) -> None:
+                subprocess.run(
+                    ["git", *args],
+                    cwd=root,
+                    check=True,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                )
+
+            git("init", "-b", "main")
+            git("config", "core.quotepath", "true")
+            git("add", ".")
+            git("commit", "-m", "add drafts")
+            (dest / "data" / "raw").mkdir(parents=True)
+            moved.rename(dest / "data" / "raw" / "series.csv")
+            cafe.write_text("b\n", encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-m", "move series and edit cafe")
+            paths = git_diff_paths("HEAD~1", "HEAD", root)
+            self.assertIn("posts/drafts/2026-01-01-source/data/raw/series.csv", paths)
+            self.assertIn("posts/drafts/2026-01-02-dest/data/raw/series.csv", paths)
+            self.assertIn("posts/drafts/2026-01-01-source/data/raw/café.csv", paths)
+            self.assertFalse(any(path.startswith('"') for path in paths))
+            slugs, _qmds = existing_drafts(*classify_draft_changes(paths), root)
+            self.assertEqual(slugs, ["2026-01-01-source", "2026-01-02-dest"])
+
     def test_calibri_request_becomes_carlito(self):
         self.assertEqual(retarget_families(["Calibri", "Arial"]), ["Carlito", "Arial"])
         self.assertEqual(retarget_prop("Calibri"), "Carlito")

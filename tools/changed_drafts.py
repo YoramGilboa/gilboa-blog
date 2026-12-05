@@ -55,15 +55,21 @@ def classify_draft_changes(paths: list[str]) -> tuple[list[str], list[str]]:
 
 
 def git_diff_paths(base: str, head: str, repo_root: Path | None = None) -> list[str]:
+    """Return changed paths under posts/drafts between two revisions.
+
+    ``-z`` keeps non-ASCII names unquoted. ``--no-renames`` lists both the
+    removed source path and the added destination path. ``D`` keeps a deleted
+    script, data file, or image. ``existing_drafts()`` still drops a slug
+    whose ``index.qmd`` is gone, so a removed draft is not rendered.
+    """
     root = repo_root if repo_root is not None else find_repo_root()
     result = subprocess.run(
         [
             "git",
             "diff",
             "--name-only",
-            # D keeps a draft whose script, data, or image was removed.
-            # existing_drafts() drops a slug whose index.qmd is gone, so a
-            # deleted draft is not rendered.
+            "-z",
+            "--no-renames",
             "--diff-filter=ACMRD",
             base,
             head,
@@ -73,12 +79,16 @@ def git_diff_paths(base: str, head: str, repo_root: Path | None = None) -> list[
         cwd=root,
         check=False,
         capture_output=True,
-        text=True,
     )
     if result.returncode != 0:
-        detail = result.stderr.strip() or "git diff failed"
+        detail = result.stderr.decode("utf-8", errors="replace").strip() or "git diff failed"
         raise RuntimeError(detail)
-    return [line.replace("\\", "/") for line in result.stdout.splitlines() if line.strip()]
+    paths: list[str] = []
+    for raw in result.stdout.split(b"\0"):
+        if not raw:
+            continue
+        paths.append(raw.decode("utf-8").replace("\\", "/"))
+    return paths
 
 
 def existing_drafts(slugs: list[str], qmds: list[str], repo_root: Path) -> tuple[list[str], list[str]]:
