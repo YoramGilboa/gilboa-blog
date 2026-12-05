@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "reviewed_at": "2026-12-05T19:49:39Z",
+  "reviewer": "blog-final-review",
+  "notes": "Owner approved publication. Accuracy PASS: prose and alt numbers match summary_stats.json and the committed BLS and BEA inputs. Flow PASS: five analytical sections plus a conclusion that joins payrolls, unemployment, pay, industry mix, and the workers' share. Consistency PASS: pagetitle is 61 characters, description is 141 characters, and categories are catalog tags. No em dashes, en dashes, placeholder, or TODO markers.",
+  "title_block": {
+    "title": "Hiring Stalled and Pay Trails Prices. Workers' Share of Income Is at a Quarterly Low.",
+    "description": "Payrolls fell 6,000 and unemployment dipped to 4.0 percent. Hourly pay rose 3.0 percent over 12 months, below October's 3.3 percent core PCE.",
+    "pagetitle": "November 2026 jobs report: payrolls -6,000, unemployment 4.0%",
+    "categories": ["economics", "labor market", "federal reserve", "data visualization"]
+  }
+}

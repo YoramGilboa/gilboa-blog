@@ -1,0 +1,46 @@
+Source: BLS, The Employment Situation, November 2026 (USDL-26-1747), released 8:30 a.m. ET Friday, December 4, 2026.
+URL: https://www.bls.gov/news.release/empsit.nr0.htm
+Excerpts copied 12/4/2026 for figures not carried as FRED series.
+
+Total nonfarm payroll employment was essentially unchanged in November (-6,000), and the
+unemployment rate changed little at 4.0 percent.
+
+In November, the number of people not in the labor force who currently want a job decreased by
+547,000 to 5.5 million.
+
+The number of people employed part time for economic reasons decreased by 384,000 to 4.5
+million in November, more than offsetting an increase in the prior month.
+
+Employment in manufacturing continued to trend up in November (+13,000) and has increased by
+117,000 since a recent low in December 2025. Over the month, employment continued to trend up
+in semiconductor and other electronic component manufacturing (+3,000).
+
+Employment in financial activities changed little in November (-5,000). Credit intermediation
+and related activities lost 6,000 jobs over the month. Employment in financial activities is
+down by 129,000 since reaching a peak in May 2025.
+
+In November, average hourly earnings for all employees on private nonfarm payrolls increased
+by 8 cents, or 0.2 percent, to $38.10. Over the past 12 months, average hourly earnings have
+increased by 3.0 percent.
+
+The change in total nonfarm payroll employment for September was revised down by 57,000, from
++60,000 to +3,000, and the change for October was revised down by 21,000, from +165,000 to
++144,000. With these revisions, employment in September and October combined is 78,000 lower
+than previously reported.
+
+The Employment Situation for December 2026 is scheduled to be published on Friday, January 8,
+2027, at 8:30 a.m. (ET).
+
+Employment in all major industries showed little or no change over the month.
+
+In November, the labor force participation rate changed little at 61.8 percent, and the
+employment-population ratio was unchanged at 59.3 percent. Both measures have shown little net
+change since January.
+
+In accordance with usual practice, The Employment Situation news release for December 2026,
+scheduled for January 8, 2027, will incorporate annual revisions in seasonally adjusted
+household survey data. Seasonally adjusted data for the most recent 5 years are subject to
+revision.
+
+FOMC calendar (https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm), read 12/4/2026:
+2026 meeting "December 8-9*", * = meeting associated with a Summary of Economic Projections.
