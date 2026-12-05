@@ -4,8 +4,8 @@ lint_post.py - deterministic guardrails for gilboa.blog posts.
 
 Mechanical checks that enforce the form rules in the scoped Copilot post
 instructions so they do not depend on anyone remembering them. This is the
-engine behind the pre-commit hook (.githooks/pre-commit) and the CI gate
-(.github/workflows/publish.yml).
+engine behind the pre-commit hook (.githooks/pre-commit) and the CI gates
+(.github/workflows/publish.yml and .github/workflows/pr-checks.yml).
 
 It enforces FORM, not TRUTH: it can catch a stray `subtitle:` field or an
 em dash, but it cannot tell you whether a chart's labels overlap (use
@@ -257,11 +257,11 @@ def lint_post(qmd_path: Path, strict: bool = True):
 
 
 def discover_published():
-    """All published posts: posts/<slug>/index.qmd, excluding drafts/."""
+    """Published posts: posts/<slug>/index.qmd, excluding drafts and previews."""
     out = []
     posts = REPO_ROOT / "posts"
     for d in sorted(posts.iterdir()):
-        if not d.is_dir() or d.name == "drafts":
+        if not d.is_dir() or d.name in {"drafts", "preview"}:
             continue
         qmd = d / "index.qmd"
         if qmd.exists():

@@ -80,6 +80,18 @@ class AuditRepositoryTests(unittest.TestCase):
         findings = audit_repository(self.root, tracked)
         self.assertIn("invalid-post-slug", {finding.code for finding in findings})
 
+    def test_untracked_preview_copy_is_ignored(self):
+        self.add_post("posts/preview")
+        self.add_post("posts/preview/2026-01-01-test-draft", ("fig-preview-1.png",))
+        self.assertEqual(audit_repository(self.root, set()), [])
+
+    def test_tracked_preview_is_reported(self):
+        tracked = self.add_post("posts/preview/2026-01-01-test-draft", ("fig-preview-1.png",))
+        findings = audit_repository(self.root, tracked)
+        codes = {finding.code for finding in findings}
+        self.assertIn("tracked-preview", codes)
+        self.assertTrue(codes.isdisjoint({"orphan-freeze", "missing-freeze", "invalid-post-slug"}))
+
 
 if __name__ == "__main__":
     unittest.main()

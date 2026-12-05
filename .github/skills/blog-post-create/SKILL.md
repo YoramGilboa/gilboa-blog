@@ -108,21 +108,26 @@ Follow `.github/copilot-instructions.md` **Drafting pace**.
 
 Report H1 `title`, dek `description`, `pagetitle`, tags, sections, chart
 count, key metrics, caveats, final-review status, and rendered HTML path.
-Wait for explicit human approval of that title block before publish.
 
-After approval:
+While the post is still `posts/drafts/YYYY-MM-DD-slug/` with `draft: true`,
+open a draft pull request from `post/YYYY-MM-DD-slug` into `main`. Follow
+`docs/pr-review.md`: automatic checks, the downloadable preview, Copilot
+review, and the blog-editor score. Pass means overall >= 9.5 and every
+component >= 8, with one fix round. Do not merge. Do not push `main`.
+
+Wait for the owner to say publish.
+
+After the owner says publish:
 
 1. remove `draft: true`;
 2. move source and freeze output to published paths;
 3. rerender;
 4. run the repository audit and local release gate;
-5. commit on the post branch;
-6. merge locally into `main`, then `git push origin main`, only when requested
-   (see copilot-instructions Publishing requirements).
-7. After the live post returns 200, update project-root `llms.txt` as part of
-   publish. Follow `.github/copilot-instructions.md` Publishing requirements.
-   Do not ask for a second approval. Do not edit `robots.txt` unless crawl
-   policy changes.
+5. commit on the post branch and push that branch;
+6. merge the pull request into `main` (that merge runs `publish.yml`);
+7. after the live post returns 200, update project-root `llms.txt`. Follow
+   `.github/copilot-instructions.md` Publishing requirements. Do not ask for
+   a second approval. Do not edit `robots.txt` unless crawl policy changes.
 
 ## After Publish Hook
 
@@ -132,4 +137,5 @@ The publish checklist includes `llms.txt`. Use:
 - One-line factual note for the bullet (the print or the core claim)
 
 Add that bullet under Latest, move the oldest Latest item into its topic
-section, commit `llms.txt`, push `main`, and confirm the live file.
+section, and follow Publishing requirements for the `llms.txt` commit.
+Confirm the live file.
