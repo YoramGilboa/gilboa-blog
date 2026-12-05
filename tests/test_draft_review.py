@@ -184,11 +184,11 @@ class DraftChangeTests(unittest.TestCase):
                 found = [path.relative_to(root).as_posix() for path in lint_post.discover_published()]
         self.assertEqual(found, ["posts/2026-01-01-real/index.qmd"])
 
-    def test_project_excludes_preview_from_render_and_git(self):
+    def test_preview_stays_in_the_project_and_out_of_git(self):
         quarto = (ROOT / "_quarto.yml").read_text(encoding="utf-8")
         gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("!posts/drafts/**", quarto)
-        self.assertIn("!posts/preview/**", quarto)
+        self.assertNotIn("!posts/preview/**", quarto)
         self.assertIn("posts/preview/", gitignore)
         self.assertIn("_freeze/posts/preview/", gitignore)
 

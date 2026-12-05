@@ -30,6 +30,11 @@ quarto render "${root}/posts/preview/${slug}/index.qmd" -M draft:false
 html="${root}/_site/posts/preview/${slug}/index.html"
 if [[ ! -f "$html" ]]; then
   echo "Preview page was not written: ${html}" >&2
+  echo "A project render writes that file. A standalone render writes index.html beside the source." >&2
+  exit 1
+fi
+if ! grep -q 'site_libs/' "$html"; then
+  echo "Preview page is missing the site theme: ${html}" >&2
   exit 1
 fi
 
