@@ -7,14 +7,17 @@ project:
   # Rewrite sitemap locs to clean URLs after Quarto emit (see tools/seo_post_render.py).
   post-render:
     - tools/seo_post_render.py
-  # Drafts and local/PR previews are not part of the published site.
-  # posts/drafts/** stays out of the render. website.draft-mode: gone also
-  # drops draft: true pages, so `quarto preview` on the draft path emits nothing.
-  # Preview with tools/preview_draft.sh (copies the draft to posts/preview/draft).
+  # posts/drafts/** stays out of every render. website.draft-mode: gone
+  # makes `quarto preview` on that path emit nothing.
+  # posts/preview/ stays in the project. An explicit
+  # `quarto render posts/preview/<slug>/index.qmd -M draft:false` then writes
+  # `_site/posts/preview/<slug>/index.html` with the site theme. Excluding
+  # that path makes Quarto write a standalone index.html beside the source.
+  # A normal project render still does not publish the article: the copy
+  # keeps draft: true. Preview with tools/preview_draft.sh.
   render:
     - "*.qmd"
     - "!posts/drafts/**"
-    - "!posts/preview/**"
 
 website:
   title: "Yoram Gilboa"
