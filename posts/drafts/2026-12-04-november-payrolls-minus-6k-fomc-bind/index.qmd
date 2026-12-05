@@ -484,8 +484,8 @@ BEA's annual series goes back further, to 1929, and gives the longer view. The d
 ```{python}
 #| echo: true
 #| label: fig-labor-share
-#| fig-cap: "Workers' share of gross domestic income peaked in 1970 and is now near the 1929 level, the lowest year in BEA's annual records."
-#| fig-alt: "Line chart of workers' pay and benefits as a share of gross domestic income. The annual line starts at 49.5 percent in 1929, peaks at 58.4 percent in 1970, and falls to 50.9 percent in 2025. A quarterly line from 2021 ends at 49.6 percent in Q3 2026."
+#| fig-cap: "The annual line peaked in 1970 and is near the 1929 level, the lowest year in BEA's annual records. The quarterly line runs from 2021 through Q3 2026."
+#| fig-alt: "Line chart of workers' pay and benefits as a share of gross domestic income, with an annual line and a quarterly line. The annual line starts at 49.5 percent in 1929, peaks at 58.4 percent in 1970, and falls to 50.9 percent in 2025. The quarterly line runs from 2021 and ends at 49.6 percent in Q3 2026."
 
 ann = annual.iloc[:, 0]
 qtr = gdi.loc["2021Q1":, "workers"]
@@ -507,6 +507,17 @@ ax.annotate(f"{peak.year} peak: {ann.max():.1f}%", xy=(peak + pd.Timedelta(days=
 ax.annotate(f"Q3 2026: {qtr.iloc[-1]:.1f}%", xy=(qtr_idx[-1], qtr.iloc[-1]), xytext=(-12, -22),
             textcoords="offset points", ha="right", fontsize=10.5, fontweight="bold",
             color=COLORS["profits"], bbox=box, zorder=5)
+# Direct series labels. Annual sits under the 1950s line, clear of the
+# 1929 callout and the 1970 peak. Quarterly sits above the recent segment,
+# clear of the Q3 2026 callout.
+ann_year = pd.Timestamp("1955-01-01")
+ax.annotate("Annual", xy=(ann_year + pd.Timedelta(days=182), float(ann.loc[ann_year])),
+            xytext=(0, -36), textcoords="offset points", ha="center", va="top",
+            fontsize=10.5, color=COLORS["workers"], bbox=box, zorder=6)
+q_pos = qtr.index.get_loc("2023Q2")
+ax.annotate("Quarterly", xy=(qtr_idx[q_pos], float(qtr.iloc[q_pos])),
+            xytext=(0, 18), textcoords="offset points", ha="center", va="bottom",
+            fontsize=10.5, color=COLORS["profits"], bbox=box, zorder=6)
 ax.set_ylabel("Percent of gross domestic income")
 ax.xaxis.set_major_locator(mdates.YearLocator(20))
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
