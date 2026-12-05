@@ -66,12 +66,15 @@ named the live URL.
 7. Run `blog-seo-tags` on the draft (`pagetitle:`, `description:`, and
    `categories:`; not the H1 `title:`), then one `blog-chart-review` after
    the charts are stable, then one `blog-final-review`.
-8. After human approval, remove `draft: true`, move the post and freeze cache
-   to published paths, and rerender.
-9. Run the local release gate:
-   - `bash scripts/local_release_gate.sh posts/YYYY-MM-DD-slug/index.qmd`
-10. Commit on the post branch, merge locally into `main`, and push only after
-    the release gate succeeds.
+8. Open a draft pull request into `main` while the post is still under
+   `posts/drafts/`. Follow `docs/pr-review.md` for checks, the preview
+   artifact, Copilot review, and the blog-editor score.
+9. After the owner says publish, remove `draft: true`, move the post and
+   freeze cache to published paths, and rerender.
+10. Run the local release gate, commit on the post branch, and push that
+    branch only:
+    - `bash scripts/local_release_gate.sh posts/YYYY-MM-DD-slug/index.qmd`
+    Do not push `main`. Merging the pull request is what updates `main`.
 
 ## Site and experiment workflow
 
@@ -122,7 +125,8 @@ a fix changes a figure.
 
 In sessions longer than ~15 turns, suggest the user run /compact after post approval and before publishing.
 
-Ready for human review is not published. Publish only after explicit sign-off.
+Ready for human review is not published. Publish only after the owner says
+publish on the pull request. See `docs/pr-review.md`.
 
 ## Path and artifact contract
 
@@ -138,6 +142,8 @@ Ready for human review is not published. Publish only after explicit sign-off.
 - `python tools/lint_post.py --staged` is the pre-commit check.
 - `python tools/lint_post.py --all` is the CI lint gate.
 - `python tools/audit_repository.py` checks repository hygiene.
+- Post pull request review: `.github/instructions/review.instructions.md`
+  and `docs/pr-review.md`.
 - `scripts/check_post.*` runs per-post preflight and rendering.
 - `scripts/local_release_gate.sh` blocks publishing without a passing final
   review artifact.
@@ -163,6 +169,11 @@ On Windows the watcher often serves a stale page or a `Quarto Render Error`
   confirm the new copy. Reject bodies that contain `Quarto Render Error`.
 - When asked to stop preview, kill the process **and** anything still listening
   on 4200.
+
+Drafts are not on that server. The render list excludes `posts/drafts/**`,
+and `website.draft-mode: gone` makes `quarto preview posts/drafts/<slug>/index.qmd`
+emit no page. Use `bash tools/preview_draft.sh <slug>` and open
+`/posts/preview/draft/`. That copy is gitignored and excluded from render.
 
 ## Interaction contracts
 
@@ -207,8 +218,10 @@ Before merging a post into `main`, confirm:
 - draft factory artifacts (`generated/*` reviews, `regen_charts.py`) are not
   required in the published commit.
 
-Publish only after human approval; then undraft, move out of `posts/drafts/`,
-freeze, gate, commit post + freeze only, merge `main`, push, verify Actions.
+Publish only after the owner says publish. Then undraft, move out of
+`posts/drafts/`, freeze, gate, and commit the post plus freeze on the pull
+request branch. Merging that pull request updates `main` and runs
+`publish.yml`. Verify Actions.
 
 After the live post returns 200 with the new H1 and `<title>`, update
 project-root `llms.txt` in the same publish. Do not ask again. Add the post
