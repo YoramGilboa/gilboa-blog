@@ -1,0 +1,122 @@
+name: Draft preview
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      slugs: ${{ steps.drafts.outputs.slugs }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # same pin as publish.yml
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # same pin as publish.yml
+        with:
+          python-version: "3.11"
+
+      - name: List changed drafts
+        id: drafts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          slugs=$(python tools/changed_drafts.py --json-slugs "$BASE_SHA" HEAD)
+          echo "slugs=${slugs}" >> "$GITHUB_OUTPUT"
+          echo "Changed draft slugs: ${slugs}"
+
+  preview:
+    needs: detect
+    if: needs.detect.outputs.slugs != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: ${{ fromJson(needs.detect.outputs.slugs) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # same pin as publish.yml
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # same pin as publish.yml
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Quarto 1.11.9
+        run: bash tools/install_quarto.sh
+
+      - name: Install Source Sans Pro
+        run: bash tools/install_source_sans.sh
+
+      - name: Alias Calibri to Carlito
+        run: bash tools/install_calibri_alias.sh
+
+      - name: Render site and draft
+        env:
+          SLUG: ${{ matrix.slug }}
+          GITHUB_TOKEN: ""
+          GH_TOKEN: ""
+        run: bash tools/render_draft_preview.sh "$SLUG"
+
+      - name: Upload site preview
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: preview-${{ matrix.slug }}
+          path: _site
+          if-no-files-found: error
+          retention-days: 14
+
+  comment:
+    needs: [detect, preview]
+    # Fork pull_request tokens stay read-only, so a comment would 403.
+    # Same-repository pull requests still get the preview comment.
+    if: >-
+      always() &&
+      needs.detect.outputs.slugs != '[]' &&
+      needs.preview.result == 'success' &&
+      github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # same pin as publish.yml
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # same pin as publish.yml
+        with:
+          python-version: "3.11"
+
+      - name: Comment on the pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SLUGS_JSON: ${{ needs.detect.outputs.slugs }}
+        run: python tools/preview_pr_comment.py

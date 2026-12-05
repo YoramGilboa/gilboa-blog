@@ -28,6 +28,24 @@ FORBIDDEN_TRACKED_SUFFIXES = {".log", ".pyc", ".pyo", ".quarto_ipynb"}
 FIGURE_REFERENCE = re.compile(r"figure-html/([^\"'\s)]+\.png)")
 
 
+def _under_posts_preview(relative: str) -> bool:
+    """True for posts/preview and anything nested under it.
+
+    Paths from freeze metadata are relative to _freeze, so a preview freeze
+    is posts/preview/<slug>, not _freeze/posts/preview/<slug>.
+    """
+    norm = relative.replace("\\", "/")
+    return norm == "posts/preview" or norm.startswith("posts/preview/")
+
+
+def _is_tracked_preview(path: str) -> bool:
+    """True when a git path is the preview copy or its freeze cache."""
+    norm = path.replace("\\", "/")
+    return _under_posts_preview(norm) or norm == "_freeze/posts/preview" or norm.startswith(
+        "_freeze/posts/preview/"
+    )
+
+
 @dataclass(frozen=True)
 class Finding:
     code: str
@@ -55,7 +73,11 @@ def source_post_dirs(repo_root: Path) -> set[str]:
     result: set[str] = set()
     posts_root = repo_root / "posts"
     for index_file in posts_root.glob("*/index.qmd"):
-        result.add(index_file.parent.relative_to(repo_root).as_posix())
+        relative = index_file.parent.relative_to(repo_root).as_posix()
+        # posts/preview is a local or CI copy of a draft, never a published post.
+        if _under_posts_preview(relative):
+            continue
+        result.add(relative)
     drafts_root = posts_root / "drafts"
     for index_file in drafts_root.glob("*/index.qmd"):
         if index_file.parent.name != "_template":
@@ -68,7 +90,10 @@ def freeze_post_dirs(repo_root: Path) -> set[str]:
     freeze_root = repo_root / "_freeze"
     for metadata in freeze_root.glob("posts/**/index/execute-results/html.json"):
         freeze_post = metadata.parents[2]
-        result.add(freeze_post.relative_to(freeze_root).as_posix())
+        relative = freeze_post.relative_to(freeze_root).as_posix()
+        if _under_posts_preview(relative):
+            continue
+        result.add(relative)
     return result
 
 
@@ -148,6 +173,15 @@ def audit_repository(
 
     for path in sorted(tracked):
         if not (repo_root / path).exists():
+            continue
+        if _is_tracked_preview(path):
+            findings.append(
+                Finding(
+                    "tracked-preview",
+                    path,
+                    "Preview copies stay untracked. posts/preview and its freeze are not published.",
+                )
+            )
             continue
         parts = set(Path(path).parts)
         suffix = Path(path).suffix.lower()

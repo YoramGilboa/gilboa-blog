@@ -4,6 +4,11 @@
 /.local-archive/
 /.quarto-local/
 
+# Local and CI draft previews (tools/preview_draft.sh, pr-preview.yml).
+# _quarto.yml also excludes posts/preview/** from render. Do not force-add.
+posts/preview/
+_freeze/posts/preview/
+
 # Secrets - never commit local keys. .env.example (no real keys) stays tracked.
 .env
 .env.*
