@@ -130,8 +130,6 @@ cards = [
      COLORS["ink"], f"Year rate {fmt(stats['core_yoy'])}%"),
     ("Shelter, November", f"{fmt_chg(stats['shelter_mom'])}%",
      COLORS["ink"], f"Services less energy {fmt_chg(stats['services_mom'])}%"),
-    ("Funds target range", f"{fmt(stats['target_lower'], 2)} to {fmt(stats['target_upper'], 2)}%",
-     COLORS["rust"], f"Vote {stats['vote_for']} to {stats['vote_against']}"),
     ("End-2027 median funds rate", f"{fmt(stats['sep_funds_2027'])}%",
      COLORS["ink"], f"September median {fmt(stats['prev_funds_2027'])}%"),
 ]
@@ -146,8 +144,20 @@ cards_html = "".join(
 )
 
 HTML(f"""
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 0.9rem; margin: 1.4rem 0 1.1rem 0;">
+<style>
+.stat-cards {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.4rem 0 1.1rem 0;
+}}
+@media (min-width: 768px) {{
+  .stat-cards {{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }}
+}}
+</style>
+<div class="stat-cards">
 {cards_html}
 </div>
 <p style="font-size: 0.74rem; color: #8a8a8a; text-align: center; margin-top: -0.45rem;">
