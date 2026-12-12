@@ -35,10 +35,10 @@ These three YAML fields do different jobs. Do not copy one into the others.
   not the composition of that increase.
 - `description:` is the visible dek under the H1, the homepage card text, and
   the HTML meta / Open Graph description unless `description-meta:` is set.
-  It leads with official prints and spells out "percent". Keep it print-heavy
-  and short enough to survive a search snippet (about 150-160 characters)
-  without dropping those prints. Do not add `subtitle:`. That field
-  duplicates the dek.
+  It leads with official prints and uses `%` with numerals (`2.9%`, not
+  "2.9 percent"). Keep it print-heavy and short enough to survive a search
+  snippet (about 150-160 characters) without dropping those prints. Do not
+  add `subtitle:`. That field duplicates the dek.
 - `pagetitle:` is the browser tab, the Google `<title>`, and `og:title`.
   It includes month, year, the release name, and the key print or prints.
   Aim for 50–65 characters. Cap at 70. Count the characters. It does not
@@ -68,6 +68,26 @@ by hand.
 
 Keep the four-digit year in `pagetitle:`, frontmatter `date:`, URLs, and the
 Quarto published line.
+
+## Percents
+
+Use `%` with a numeral. Spell out the word only when it is not attached to
+a number.
+
+- Use `%` with numerals in body prose, `title:`, `description:`,
+  `pagetitle:`, figure captions, alt text, stat tiles, and tight direct
+  chart labels. No space before the sign: `2.9%`, `-0.1%`,
+  `4.00% to 4.25%`.
+- Spell out `percentage point` or `percentage points` for a difference
+  between two percentages, and `basis points` for a policy-rate step. Never
+  use `%` for that difference. `0.2 point` is the short form already used
+  for a percentage-point change. A contribution in percentage points stays
+  `point`, not `%`.
+- Spell out `percent` when no numeral is attached, and in chart axis titles
+  (`Percent`, `Percentage points`) when the unit sits in the title rather
+  than on every tick.
+- In a table, put the unit in the column header. Use `%` in the cells only
+  when one column mixes units.
 
 ## Year rate and a month change
 

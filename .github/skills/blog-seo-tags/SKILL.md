@@ -57,7 +57,7 @@ Follow posts.instructions.md. Then count the characters.
 
 Follow posts.instructions.md. Then count the characters.
 
-- Lead with official prints and spell out "percent"
+- Lead with official prints and use `%` with numerals (`2.9%`, not "2.9 percent")
 - About 150-160 characters. Do not drop prints to hit the cap
 - This field is the listing card, the line under the H1, and the HTML meta
   description unless `description-meta:` is set
