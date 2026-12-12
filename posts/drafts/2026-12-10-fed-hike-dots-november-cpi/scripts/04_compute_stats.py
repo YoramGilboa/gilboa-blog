@@ -23,6 +23,19 @@ import pandas as pd
 
 POST_DIR = Path(__file__).resolve().parents[1]
 RAW_DIR = POST_DIR / "data" / "raw"
+
+
+def repo_root(start: Path) -> Path:
+    """Find the checkout root from either posts/ or posts/drafts/.
+
+    parents[1] is posts/ while this file lives in a draft, and the repo
+    root after the post is moved up to posts/. Walking to _quarto.yml
+    is the same path from both places.
+    """
+    for folder in (start, *start.parents):
+        if (folder / "_quarto.yml").is_file():
+            return folder
+    raise RuntimeError("Could not find _quarto.yml above the post")
 CLEAN_DIR = POST_DIR / "data" / "clean"
 STATS_DIR = POST_DIR / "stats"
 
@@ -226,6 +239,22 @@ def main() -> None:
     def yoy_step(stem: str) -> float:
         return rh(float(cpi.loc[NOV, f"{stem}_yoy"]) - float(cpi.loc[SEP, f"{stem}_yoy"]), "0.01")
 
+    def window_minus(stem: str, later: int, earlier: int) -> float:
+        """Unrounded two-month change in `later`, minus the same window in `earlier`."""
+        def raw(year: int) -> float:
+            row = two_month[(two_month["stem"] == stem) & (two_month["year"] == year)]
+            if row.empty:
+                raise RuntimeError(f"Missing two-month window {stem} {year}")
+            return float(row["change_pct"].iloc[0])
+        return rh(raw(later) - raw(earlier), "0.01")
+
+    # If late 2025 had matched late 2024, the two-month step would be the
+    # 2026 window minus the 2024 window. These are that counterfactual.
+    cf_core_vs_2024 = window_minus("core", 2026, 2024)
+    cf_shelter_vs_2024 = window_minus("shelter", 2026, 2024)
+    expect("cf_core_vs_2024", cf_core_vs_2024, -0.06)
+    expect("cf_shelter_vs_2024", cf_shelter_vs_2024, -0.09)
+
     shelter_weight = float(table1.loc["Shelter", "weight"])
     rent_weight = float(table1.loc["Rent of primary residence", "weight"])
     oer_weight = float(table1.loc["Owners' equivalent rent of residences(3)", "weight"])
@@ -243,8 +272,10 @@ def main() -> None:
     shelter_pickup = rh(mom("shelter") - rh(float(cpi.loc[OCT, "shelter_mom"]), "0.1"), "0.1")
 
     # Household survey is the December 4 post's locked file, not a new download.
+    # Resolve the repo root so this still works after the draft moves to posts/.
     jobs_path = (
-        POST_DIR.parents[1]
+        repo_root(POST_DIR)
+        / "posts"
         / "2026-12-04-november-payrolls-minus-6k-fomc-bind"
         / "data"
         / "clean"
@@ -306,6 +337,8 @@ def main() -> None:
         "nsa_2m_shelter_2024": window("shelter", 2024),
         "nsa_2m_shelter_2025": window("shelter", 2025),
         "nsa_2m_shelter_2026": window("shelter", 2026),
+        "cf_core_vs_2024": cf_core_vs_2024,
+        "cf_shelter_vs_2024": cf_shelter_vs_2024,
         "core_mom": mom("core"),
         "core_mom_prior": rh(float(cpi.loc[OCT, "core_mom"]), "0.1"),
         "core_mom_sep": rh(float(cpi.loc[SEP, "core_mom"]), "0.1"),
@@ -410,6 +443,7 @@ def main() -> None:
         "sep_funds_2027_range_low": dec_range_low,
         "sep_funds_2027_range_high": dec_range_high,
         "dots_2027_above_sept_high": above_sept_high,
+        "dots_2027_above_sept_high_word": {17: "Seventeen"}[above_sept_high],
         "dot_2027_low_rate": 3.625,
         "dot_2027_low_count": 1,
         "dot_2027_mid_rate": 4.625,
