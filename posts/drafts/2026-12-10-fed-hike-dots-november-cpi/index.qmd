@@ -181,7 +181,7 @@ Source: Bureau of Labor Statistics, [CPI news release](https://www.bls.gov/news.
 
 ## Shelter stayed firm, and lodging jumped
 
-Shelter rose `{python} fmt(stats['shelter_mom'])` percent in `{python} stats['latest_month']` after `{python} fmt(stats['shelter_mom_prior'])` percent in `{python} stats['prior_month']`. Rent of primary residence rose `{python} fmt(stats['rent_mom'])` percent, and owners' equivalent rent rose `{python} fmt(stats['oer_mom'])` percent. Owners' equivalent rent is the rent the index assigns to people who own their homes. Neither of those two rent measures sped up. Lodging away from home rose `{python} fmt(stats['lodging_mom'])` percent after `{python} fmt(stats['lodging_mom_prior'])` percent in `{python} stats['prior_month']`. The extra tenth on shelter this month is that lodging jump.
+Shelter rose `{python} fmt(stats['shelter_mom'])` percent in `{python} stats['latest_month']` after `{python} fmt(stats['shelter_mom_prior'])` percent in `{python} stats['prior_month']`. Rent of primary residence rose `{python} fmt(stats['rent_mom'])` percent, and owners' equivalent rent rose `{python} fmt(stats['oer_mom'])` percent. Owners' equivalent rent is the rent the index assigns to people who own their homes. Neither of those two rent measures sped up. Lodging away from home rose `{python} fmt(stats['lodging_mom'])` percent after `{python} fmt(stats['lodging_mom_prior'])` percent in `{python} stats['prior_month']`. Lodging is the shelter piece that moved. This post does not have lodging's weight, so it does not measure how much of shelter's extra tenth that rise produced.
 
 Services less energy services rose `{python} fmt(stats['services_mom'])` percent, the same pace as `{python} stats['prior_month']`, after `{python} fmt(stats['services_mom_sep'])` percent in `{python} stats['september_month']`. The month did not speed up from October. Over three months the annualized pace was still `{python} fmt(stats['services_ann3'])` percent. Shelter's three-month pace was `{python} fmt(stats['shelter_ann3'])` percent. Core's was `{python} fmt(stats['core_ann3'])` percent.
 
@@ -288,17 +288,15 @@ Source: Federal Reserve, [Summary of Economic Projections, December 9, 2026](htt
 
 ## Conclusion
 
-The week put four official facts next to each other. They are easy to hear as one inflation story. They are not one fact.
+Four readings came out in the same week. Each paragraph names a different object.
 
-Headline CPI fell `{python} fmt(abs(stats['headline_mom']))` percent in `{python} stats['latest_month']`. Energy fell `{python} fmt(abs(stats['energy_mom']))` percent, and gasoline fell `{python} fmt(abs(stats['gasoline_mom']))` percent. Gasoline's contribution and energy's contribution round to the same tenth. Other energy rounds to zero.
+Headline CPI fell because gasoline fell. Core CPI leaves out food and energy, and it rose.
 
-Core CPI rose `{python} fmt(stats['core_mom'])` percent on the month and `{python} fmt(stats['core_yoy'])` percent over the year. Food rose `{python} fmt(stats['food_mom'])` percent. Core CPI leaves out food and energy. It is a different basket from the headline index.
+Shelter rose `{python} fmt(stats['shelter_mom'])` percent. Rent and owners' equivalent rent held their pace, and lodging moved. Services less energy includes shelter. Core CPI does not split shelter into rent and lodging.
 
-Shelter rose `{python} fmt(stats['shelter_mom'])` percent. Services less energy services rose `{python} fmt(stats['services_mom'])` percent. Rent and owners' equivalent rent did not speed up. Lodging away from home did. Services less energy includes shelter. It is not core CPI, and it is not the headline.
+The Committee raised the funds range on `{python} stats['fomc_decision_date']`. The CPI came out `{python} stats['hours_between']` hours and `{python} stats['minutes_between']` minutes later. The end-2027 median funds rate is a path for PCE inflation.
 
-On `{python} stats['fomc_decision_date']` the Committee raised the target range to `{python} fmt(stats['target_lower'], 2)` to `{python} fmt(stats['target_upper'], 2)` percent by a `{python} stats['vote_for']` to `{python} stats['vote_against']` vote. The November CPI came out `{python} stats['hours_between']` hours and `{python} stats['minutes_between']` minutes later. The projections' median end-2027 funds rate is `{python} fmt(stats['sep_funds_2027'])` percent, up from `{python} fmt(stats['prev_funds_2027'])` percent. The longer-run rate is `{python} fmt(stats['sep_funds_longer'])` percent, up from `{python} fmt(stats['prev_funds_longer'])` percent. Those medians are a policy path for PCE inflation, not a restatement of Thursday's CPI.
-
-Payrolls fell `{python} people(stats['payrolls_nov_people'])` in the employer survey. That decline, and the household-survey detail behind the unemployment rate, are the subject of the [December 4 post](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/). The funds path and the payroll change can be true in the same week. One does not measure the other.
+Payrolls fell `{python} people(stats['payrolls_nov_people'])` in the employer survey. The [December 4 post](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/) covers that survey. The payroll change and the funds path are separate objects.
 
 ### What it means for
 

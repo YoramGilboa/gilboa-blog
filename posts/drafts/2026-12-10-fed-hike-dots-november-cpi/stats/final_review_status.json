@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "reviewed_at": "2026-12-12T15:32:37Z",
+  "reviewed_at": "2026-12-12T16:31:10Z",
   "reviewer": "blog-final-review",
-  "notes": "Accuracy: CPI tenths, SEP medians, the 12 to 0 vote, the 18 hour 30 minute gap, EFFR, and the payroll change match summary_stats.json, which was checked against the BLS release, the SEP table, and the New York Fed. The October 2025 gap is left blank and the year-rate figure does not invent a subtraction. Flow: gasoline, shelter, the year-rate window, then the dots. Consistency: headline, core, services less energy, core PCE, and the median CPI are named as different baskets. CPI and PCE are not treated as one index. The payroll decline is linked to the December 4 post and is not re-derived."
+  "notes": "Second review after the lodging sentence and the close were revised. Lodging is named as the shelter piece that moved, and the post no longer assigns it a measured share of the tenth. The close names each object once. Accuracy 9.5, charts 9.5, basket distinctions 9.5, flow 9.5. Overall 9.5. No component below 8."
 }
