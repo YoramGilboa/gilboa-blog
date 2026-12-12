@@ -262,7 +262,7 @@ After 2027 the median steps down to `{python} fmt(stats['sep_funds_2028'])` perc
 
 They wrote that path against PCE, not against the November CPI. Core PCE for 2027 rose from `{python} fmt(stats['prev_core_pce_2027'])` to `{python} fmt(stats['sep_core_pce_2027'])` percent. The longer-run PCE figure is `{python} fmt(stats['inflation_goal'])` percent. Growth was marked up with the rates, real GDP for 2026 from `{python} fmt(stats['prev_gdp_2026'])` to `{python} fmt(stats['sep_gdp_2026'])` percent.
 
-That markup sits beside two labor readings. The statement said job gains have kept pace with the workforce. Payrolls fell `{python} people(stats['payrolls_nov_people'])` in November, released `{python} stats['payroll_release_date']`, `{python} stats['days_payroll_to_fomc']` days before the decision. The [December 4 post](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/) showed the labor force shrank by `{python} people(stats['labor_force_chg_people'])`. Payrolls fell `{python} people(stats['payrolls_nov_people'])` and the labor force shrank by `{python} people(stats['labor_force_chg_people'])`, so both can be true.
+That markup sits beside the statement's jobs line. Payrolls fell `{python} people(stats['payrolls_nov_people'])` in November, released `{python} stats['payroll_release_date']`, `{python} stats['days_payroll_to_fomc']` days before the decision, and the [December 4 post](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/) showed the labor force shrank by `{python} people(stats['labor_force_chg_people'])`, so job gains can keep pace with a workforce that shrank.
 
 In the top panel the gold line is September's median and the navy line is December's. In the bottom panel each bar counts December participants at that end-2027 rate. The rust dashes are the new midpoint, `{python} fmt3(stats['new_midpoint'])` percent. The slate dashes are September's high, `{python} fmt(stats['prev_funds_2027_range_high'])` percent.
 
@@ -284,7 +284,7 @@ Source: Federal Reserve, [Summary of Economic Projections](https://www.federalre
 
 ## Conclusion
 
-The 2027 median, core PCE at `{python} fmt(stats['sep_core_pce_2027'])` percent against a `{python} fmt(stats['inflation_goal'])` percent longer-run figure, was set on `{python} stats['fomc_decision_date']`, before this core year rate of `{python} fmt(stats['core_yoy'])` percent. Gasoline is not in core. The CPI on `{python} stats['next_cpi_date']` tests whether that year rate holds once the late-2025 base rolls off. Gasoline is still up `{python} fmt(stats['gasoline_yoy'])` percent on the year, and energy is up `{python} fmt(stats['energy_yoy'])` percent.
+The 2027 core PCE median, `{python} fmt(stats['sep_core_pce_2027'])` percent against a `{python} fmt(stats['inflation_goal'])` percent longer-run figure, was set on `{python} stats['fomc_decision_date']`, before this core year rate of `{python} fmt(stats['core_yoy'])` percent. Gasoline is not in core. The CPI on `{python} stats['next_cpi_date']` tests whether that year rate holds once the late-2025 base rolls off. Gasoline is still up `{python} fmt(stats['gasoline_yoy'])` percent on the year, and energy is up `{python} fmt(stats['energy_yoy'])` percent.
 
 ### What it means for
 
