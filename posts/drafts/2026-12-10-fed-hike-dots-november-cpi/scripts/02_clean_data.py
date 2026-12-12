@@ -133,13 +133,16 @@ def build_cpi() -> pd.DataFrame:
 
 def parse_table1_rows() -> pd.DataFrame:
     html = read_html("bls_cpi_table1.html")
+    # Labels can contain a footnote link inside the <p>, so capture through
+    # </p> and then drop the tags. A [^<]+ pattern skipped owners' equivalent rent.
     found = re.findall(
-        r'<p class="sub\d+">([^<]+)</p></th>\s*((?:<td[^>]*>.*?</td>\s*)+)',
+        r'<p class="sub\d+">(.*?)</p></th>\s*((?:<td[^>]*>.*?</td>\s*)+)',
         html,
         flags=re.S,
     )
     rows = []
     for label, cells in found:
+        label = re.sub(r"<[^>]+>", "", label)
         label = re.sub(r"\s+", " ", label).strip()
         values = re.findall(r'class="datavalue">([^<]*)', cells)
         if len(values) < 9:
@@ -163,6 +166,16 @@ def parse_table1_rows() -> pd.DataFrame:
         raise RuntimeError("Table 1 parser found no rows")
     frame.to_csv(CLEAN_DIR / "bls_table1.csv")
     return frame
+
+
+def _span(text: str) -> tuple[float, float]:
+    """A SEP range cell is 'low-high' or a single number."""
+    text = text.replace("–", "-").replace("—", "-").strip()
+    if "-" not in text:
+        value = float(text)
+        return value, value
+    low, high = text.split("-", 1)
+    return float(low), float(high)
 
 
 def _num(text: str) -> float:
@@ -194,7 +207,7 @@ def build_contributions(cpi: pd.DataFrame, table1: pd.DataFrame) -> pd.DataFrame
                 "weight": weight,
                 "mom": mom,
                 "contribution_pp": weight / 100.0 * mom,
-                "in_partition": label not in ("Energy", "Shelter"),
+                "in_partition": label not in ("Energy", "Shelter", "Core"),
             }
         )
     frame = pd.DataFrame(rows)
@@ -243,22 +256,29 @@ def build_sep() -> tuple[pd.DataFrame, pd.DataFrame]:
         if key:
             pending = (key, "December")
             values = row[1:6]
+            # Range columns follow five medians and five central-tendency cells.
+            # 2027 is the second range cell.
+            range_2027 = row[12] if len(row) > 12 else ""
         elif label == "September projection" and pending:
             pending = (pending[0], "September")
             values = row[1:6]
+            range_2027 = row[12] if len(row) > 12 else ""
         else:
             continue
         if len(values) < 5:
             raise RuntimeError(f"SEP median row is short: {row}")
         for horizon, value in zip(horizons, values):
-            records.append(
-                {
-                    "meeting": pending[1],
-                    "variable": pending[0],
-                    "horizon": horizon,
-                    "median": float(value) if value not in ("", "-") else float("nan"),
-                }
-            )
+            record = {
+                "meeting": pending[1],
+                "variable": pending[0],
+                "horizon": horizon,
+                "median": float(value) if value not in ("", "-") else float("nan"),
+                "range_low": float("nan"),
+                "range_high": float("nan"),
+            }
+            if pending[0] == "funds" and horizon == "2027" and range_2027:
+                record["range_low"], record["range_high"] = _span(range_2027)
+            records.append(record)
         if pending[1] == "September":
             pending = None
     medians = pd.DataFrame(records)

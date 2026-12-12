@@ -191,9 +191,14 @@ def write_sources(folder: Path, fred_probe: dict) -> None:
         "fred_probe": fred_probe,
         "fred_note": (
             "FRED ids are the republished names of these BLS and Federal Reserve "
-            "series. The graph download did not return a body on this run, so the "
-            "index file is the BLS API response and the funds rate file is the "
-            "New York Fed reference-rate API."
+            "series. "
+            + (
+                "A one-series FRED probe returned data on this run. "
+                if fred_probe.get("status") == "ok"
+                else "The FRED graph download did not return a body on this run. "
+            )
+            + "The component history in the snapshot is the BLS API file. "
+            "The funds rate file is the New York Fed reference-rate API."
         ),
         "fred_to_bls": {fred_id: bls_id for _, fred_id, bls_id in CPI_SERIES},
         "payems": {"fred_id": "PAYEMS", "bls_id": "CES0000000001"},

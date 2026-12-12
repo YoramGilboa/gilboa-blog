@@ -167,6 +167,28 @@ def main() -> None:
         for meeting in ("December", "September")
         for horizon in ("2026", "2027", "2028", "2029", "Longer run")
     }
+    def funds_range(meeting: str) -> tuple[float, float]:
+        row = medians[
+            (medians["meeting"] == meeting)
+            & (medians["variable"] == "funds")
+            & (medians["horizon"] == "2027")
+        ]
+        return float(row["range_low"].iloc[0]), float(row["range_high"].iloc[0])
+
+    dec_range_low, dec_range_high = funds_range("December")
+    sep_range_low, sep_range_high = funds_range("September")
+    expect("dec_2027_range_low", dec_range_low, 3.6)
+    expect("dec_2027_range_high", dec_range_high, 4.9)
+    expect("sep_2027_range_low", sep_range_low, 3.1)
+    expect("sep_2027_range_high", sep_range_high, 4.4)
+    above_sept_high = int(
+        dots.loc[
+            (dots["horizon"] == "2027") & (dots["rate"] > sep_range_high),
+            "participants",
+        ].sum()
+    )
+    expect("dots_above_sept_high", above_sept_high, 17)
+
     expect("funds_2027", funds[("December", "2027")], 4.6)
     expect("funds_2027_sep", funds[("September", "2027")], 4.1)
     expect("funds_longer", funds[("December", "Longer run")], 3.4)
@@ -258,8 +280,10 @@ def main() -> None:
         "core_goods_yoy": yoy("core_goods"),
         "core_ann3": rh(float(cpi.loc[NOV, "core_ann3"]), "0.1"),
         "rent_mom": mom("rent"),
+        "rent_mom_prior": rh(float(cpi.loc[OCT, "rent_mom"]), "0.1"),
         "rent_yoy": yoy("rent"),
         "oer_mom": mom("oer"),
+        "oer_mom_prior": rh(float(cpi.loc[OCT, "oer_mom"]), "0.1"),
         "oer_yoy": yoy("oer"),
         "lodging_mom": float(lodging.group(1)),
         "lodging_mom_prior": float(lodging.group(2)),
@@ -315,6 +339,11 @@ def main() -> None:
         "inflation_goal": grab(medians, "December", "pce", "Longer run"),
         "dot_2026_rate": 4.125,
         "dot_2026_count": 18,
+        "prev_funds_2027_range_low": sep_range_low,
+        "prev_funds_2027_range_high": sep_range_high,
+        "sep_funds_2027_range_low": dec_range_low,
+        "sep_funds_2027_range_high": dec_range_high,
+        "dots_2027_above_sept_high": above_sept_high,
         "dot_2027_low_rate": 3.625,
         "dot_2027_low_count": 1,
         "dot_2027_mid_rate": 4.625,

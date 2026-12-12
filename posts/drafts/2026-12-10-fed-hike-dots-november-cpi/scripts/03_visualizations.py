@@ -144,7 +144,8 @@ def november_split(contributions: pd.DataFrame) -> plt.Figure:
     pad = span * 0.03
     for y, value in zip(positions, values):
         shown = rh(float(value), "0.01")
-        text = f"{shown:+.2f}"
+        # A rounded zero has no direction, so it does not get a plus sign.
+        text = "0.00" if abs(shown) < 0.005 else f"{shown:+.2f}"
         # Put the number just outside the bar so it is not sitting on the fill.
         if value >= 0:
             ax.text(value + pad, y, text, va="center", ha="left", fontsize=12, color=COLORS["text"])
@@ -196,8 +197,8 @@ def shelter_and_goods(cpi: pd.DataFrame) -> plt.Figure:
     shelter = float(window["shelter_mom"].iloc[-1])
     services = float(window["services_mom"].iloc[-1])
     goods = float(window["core_goods_mom"].iloc[-1])
-    ax.text(end, shelter + 0.08, f"  Shelter {rh(shelter, '0.1'):+.1f}", color=COLORS["ink"], fontsize=11, va="bottom")
-    ax.text(end, services - 0.08, f"  Services less energy {rh(services, '0.1'):+.1f}", color=COLORS["green"], fontsize=11, va="top")
+    ax.text(end, shelter + 0.035, f"  Shelter {rh(shelter, '0.1'):+.1f}", color=COLORS["ink"], fontsize=11, va="bottom")
+    ax.text(end, services - 0.035, f"  Services less energy {rh(services, '0.1'):+.1f}", color=COLORS["green"], fontsize=11, va="top")
     ax.text(end, goods, f"  Core goods {rh(goods, '0.1'):+.1f}", color=COLORS["gold"], fontsize=11, va="center")
     span = end - window.index[0]
     ax.set_xlim(window.index[0], end + span * 0.38)
@@ -227,18 +228,32 @@ def year_rates(cpi: pd.DataFrame) -> plt.Figure:
     ]
     fig, ax = plt.subplots(figsize=(8.0, 4.8))
     for column, name, color in series:
-        # NaN at October 2026 breaks the line. That is the missing year rate.
+        # A missing October 2026 value breaks the line. That is the missing year rate.
         ax.plot(window.index, window[column], color=color, linewidth=2.0, zorder=3)
+        if column == "headline_yoy":
+            continue
         last = window[column].iloc[-1]
         ax.scatter(
             [window.index[-1]],
             [last],
-            s=40,
+            s=36,
             color=color,
             zorder=5,
             edgecolors="white",
             linewidth=0.8,
         )
+    # Headline and shelter end on nearly the same point. Draw headline as a
+    # ring after shelter so the rust edge stays visible around the green dot.
+    headline_last = float(window["headline_yoy"].iloc[-1])
+    ax.scatter(
+        [window.index[-1]],
+        [headline_last],
+        s=110,
+        facecolors="none",
+        edgecolors=COLORS["rust"],
+        linewidth=1.8,
+        zorder=6,
+    )
     end = window.index[-1]
     # These four November rates sit in a tight band. Offset the labels from
     # the dots so the words do not land on top of each other.
@@ -299,26 +314,29 @@ def year_rate_window(cpi: pd.DataFrame) -> plt.Figure:
     ax.set_ylim(0, 6.6)
     ax.axis("off")
 
-    def box(x: float, role: str, month: str, adjusted: str, unadjusted: str, edge: str) -> None:
+    def box(x: float, role: str, month: str, adjusted: str, unadjusted: str, edge: str, width: float = 3.5) -> None:
         ax.add_patch(
-            plt.Rectangle((x, 1.7), 3.3, 2.9, facecolor=edge, alpha=0.12, edgecolor=edge, linewidth=1.2)
+            plt.Rectangle((x, 1.7), width, 2.9, facecolor=edge, alpha=0.12, edgecolor=edge, linewidth=1.2)
         )
-        ax.text(x + 1.65, 4.15, role, ha="center", va="center", fontsize=13, color=edge, fontweight="bold")
-        ax.text(x + 1.65, 3.6, month, ha="center", va="center", fontsize=12, color=COLORS["muted"])
-        ax.plot([x + 0.2, x + 3.1], [3.15, 3.15], color=edge, linewidth=0.6, alpha=0.7)
-        ax.text(x + 0.2, 2.65, "Adjusted", ha="left", va="center", fontsize=12, color=COLORS["muted"])
-        ax.text(x + 3.1, 2.65, adjusted, ha="right", va="center", fontsize=12, color=COLORS["muted"])
-        ax.text(x + 0.2, 2.05, "Unadjusted", ha="left", va="center", fontsize=12, color=COLORS["ink"], fontweight="bold")
-        ax.text(x + 3.1, 2.05, unadjusted, ha="right", va="center", fontsize=12, color=COLORS["ink"], fontweight="bold")
+        mid = x + width / 2
+        ax.text(mid, 4.15, role, ha="center", va="center", fontsize=13, color=edge, fontweight="bold")
+        ax.text(mid, 3.6, month, ha="center", va="center", fontsize=12, color=COLORS["muted"])
+        ax.plot([x + 0.15, x + width - 0.15], [3.15, 3.15], color=edge, linewidth=0.6, alpha=0.7)
+        ax.text(x + 0.15, 2.65, "Adjusted month", ha="left", va="center", fontsize=10, color=COLORS["muted"])
+        ax.text(x + width - 0.15, 2.65, adjusted, ha="right", va="center", fontsize=10, color=COLORS["muted"])
+        ax.text(x + 0.15, 2.05, "Unadjusted month", ha="left", va="center", fontsize=10, color=COLORS["ink"], fontweight="bold")
+        ax.text(x + width - 0.15, 2.05, unadjusted, ha="right", va="center", fontsize=10, color=COLORS["ink"], fontweight="bold")
 
     # Left box: the month that would leave a normal twelve-month window.
     # Both readings are blank because October 2025, the prior month, is missing.
-    box(0.2, "Leaves the window", "November 2025", "not published", "not published", COLORS["gold"])
+    # These are monthly changes, not the index. November 2025's index was
+    # published and is the base of the year rate. Its monthly change was not.
+    box(0.15, "Leaves the window", "November 2025", "missing", "missing", COLORS["gold"], width=4.0)
     ax.add_patch(
-        plt.Rectangle((3.7, 1.7), 4.6, 2.9, facecolor=COLORS["slate"], alpha=0.08, edgecolor=COLORS["muted"], linewidth=0.7)
+        plt.Rectangle((4.3, 1.7), 4.05, 2.9, facecolor=COLORS["slate"], alpha=0.08, edgecolor=COLORS["muted"], linewidth=0.7)
     )
     ax.text(
-        6.0,
+        6.3,
         3.15,
         "October 2025 is missing,\nso this step cannot be subtracted",
         ha="center",
@@ -414,6 +432,9 @@ def dot_shift(medians: pd.DataFrame, dots: pd.DataFrame) -> plt.Figure:
     # line here. The two rates are 0.025 apart and their labels collided.
     panel.axvline(4.125, color=COLORS["rust"], linewidth=1.1, linestyle="--", zorder=2)
     panel.text(4.20, 10.4, "New midpoint 4.125", color=COLORS["rust"], fontsize=10, ha="left", va="bottom")
+    # Faint ticks at the empty eighths, so a gap reads as zero participants.
+    panel.set_xticks([3.875, 4.125, 4.375], minor=True)
+    panel.tick_params(axis="x", which="minor", length=5, color=COLORS["muted"])
     panel.set_xticks([3.625, 4.625, 4.875])
     panel.set_xticklabels(["3.625", "4.625", "4.875"])
     panel.set_xlabel("End-2027 funds rate, percent")
