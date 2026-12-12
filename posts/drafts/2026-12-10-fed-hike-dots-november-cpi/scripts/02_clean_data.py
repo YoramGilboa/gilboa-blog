@@ -349,6 +349,33 @@ def build_payems() -> pd.DataFrame:
     return frame
 
 
+def build_two_month(cpi: pd.DataFrame) -> pd.DataFrame:
+    """Unadjusted September-to-November change for 2024, 2025, and 2026.
+
+    October 2025 is missing, so a one-month year-rate step cannot be finished.
+    September and November were published in each of these years, so the
+    two-month window can. The chart and the stats file both read this table.
+    """
+    rows = []
+    for stem in ("headline", "core", "shelter"):
+        column = f"{stem}_nsa"
+        for year in (2024, 2025, 2026):
+            start = float(cpi.loc[pd.Timestamp(f"{year}-09-01"), column])
+            end = float(cpi.loc[pd.Timestamp(f"{year}-11-01"), column])
+            if pd.isna(start) or pd.isna(end):
+                raise RuntimeError(f"{stem} {year} September or November index is missing")
+            rows.append(
+                {
+                    "stem": stem,
+                    "year": year,
+                    "change_pct": (end / start - 1.0) * 100.0,
+                }
+            )
+    frame = pd.DataFrame(rows)
+    frame.to_csv(CLEAN_DIR / "two_month_nsa.csv", index=False)
+    return frame
+
+
 def main() -> None:
     CLEAN_DIR.mkdir(parents=True, exist_ok=True)
     cpi = build_cpi()
@@ -358,6 +385,7 @@ def main() -> None:
     build_effr()
     build_median_cpi()
     pay = build_payems()
+    build_two_month(cpi)
     change = float(pay.loc[NOV, "payems_chg_thousands"])
     print(f"Cleaned CPI through {cpi.index.max().date()}, payroll change {change:.0f} thousand")
 

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
@@ -61,6 +61,8 @@ def main() -> None:
     STATS_DIR.mkdir(parents=True, exist_ok=True)
     cpi = pd.read_csv(CLEAN_DIR / "cpi_monthly.csv", index_col="date", parse_dates=True)
     contributions = pd.read_csv(CLEAN_DIR / "contributions.csv").set_index("component")
+    table1 = pd.read_csv(CLEAN_DIR / "bls_table1.csv").set_index("component")
+    two_month = pd.read_csv(CLEAN_DIR / "two_month_nsa.csv")
     medians = pd.read_csv(CLEAN_DIR / "sep_medians.csv")
     dots = pd.read_csv(CLEAN_DIR / "sep_dots.csv")
     effr = pd.read_csv(CLEAN_DIR / "effr.csv", parse_dates=["date"]).set_index("date")
@@ -213,6 +215,48 @@ def main() -> None:
     med_nov = median_cpi.loc[pd.Timestamp("2026-11-01")]
     med_oct = median_cpi.loc[pd.Timestamp("2026-10-01")]
 
+    def window(stem: str, year: int) -> float:
+        row = two_month[(two_month["stem"] == stem) & (two_month["year"] == year)]
+        if row.empty:
+            raise RuntimeError(f"Missing two-month window {stem} {year}")
+        rounded = rh(float(row["change_pct"].iloc[0]), "0.01")
+        # A change inside half a hundredth is flat. Do not print negative zero.
+        return 0.0 if abs(rounded) < 0.005 else rounded
+
+    def yoy_step(stem: str) -> float:
+        return rh(float(cpi.loc[NOV, f"{stem}_yoy"]) - float(cpi.loc[SEP, f"{stem}_yoy"]), "0.01")
+
+    shelter_weight = float(table1.loc["Shelter", "weight"])
+    rent_weight = float(table1.loc["Rent of primary residence", "weight"])
+    oer_weight = float(table1.loc["Owners' equivalent rent of residences(3)", "weight"])
+    rent_oer_weight = rent_weight + oer_weight
+    residual_weight = shelter_weight - rent_oer_weight
+    if residual_weight <= 0:
+        raise RuntimeError("Shelter residual weight is not positive")
+    rent_oer_share = rh(rent_oer_weight / shelter_weight * 100.0, "0.1")
+    residual_share = rh(residual_weight / shelter_weight * 100.0, "0.1")
+    lodging_now = float(lodging.group(1))
+    lodging_prior = float(lodging.group(2))
+    # Lodging's weight is at most the shelter residual. At that cap, this is
+    # how many points of the shelter index the published lodging month can be.
+    lodging_cap = rh(residual_weight / shelter_weight * lodging_now, "0.01")
+    shelter_pickup = rh(mom("shelter") - rh(float(cpi.loc[OCT, "shelter_mom"]), "0.1"), "0.1")
+
+    # Household survey is the December 4 post's locked file, not a new download.
+    jobs_path = (
+        POST_DIR.parents[1]
+        / "2026-12-04-november-payrolls-minus-6k-fomc-bind"
+        / "data"
+        / "clean"
+        / "monthly.csv"
+    )
+    jobs = pd.read_csv(jobs_path, parse_dates=["date"]).set_index("date")
+    labor_force_chg_people = int(round(float(jobs.loc[NOV, "labor_force_chg"]) * 1000))
+    expect("labor_force_chg", labor_force_chg_people, -178000)
+    days_payroll_to_fomc = (date(2026, 12, 9) - date(2026, 12, 4)).days
+    expect("days_payroll_to_fomc", days_payroll_to_fomc, 5)
+    expect("prev_pce_2026", grab(medians, "September", "pce", "2026"), 3.7)
+
     stats = {
         "latest_month": month_label(NOV),
         "prior_month": month_label(OCT),
@@ -249,6 +293,19 @@ def main() -> None:
         "headline_nsa_mom_hundredths": rh(float(cpi.loc[NOV, "headline_nsa_mom"]), "0.01"),
         "headline_yoy_hundredths": rh(float(cpi.loc[NOV, "headline_yoy"]), "0.01"),
         "headline_sep_yoy": rh(float(cpi.loc[SEP, "headline_yoy"]), "0.1"),
+        "headline_sep_yoy_hundredths": rh(float(cpi.loc[SEP, "headline_yoy"]), "0.01"),
+        "yoy_step_headline": yoy_step("headline"),
+        "yoy_step_core": yoy_step("core"),
+        "yoy_step_shelter": yoy_step("shelter"),
+        "nsa_2m_headline_2024": window("headline", 2024),
+        "nsa_2m_headline_2025": window("headline", 2025),
+        "nsa_2m_headline_2026": window("headline", 2026),
+        "nsa_2m_core_2024": window("core", 2024),
+        "nsa_2m_core_2025": window("core", 2025),
+        "nsa_2m_core_2026": window("core", 2026),
+        "nsa_2m_shelter_2024": window("shelter", 2024),
+        "nsa_2m_shelter_2025": window("shelter", 2025),
+        "nsa_2m_shelter_2026": window("shelter", 2026),
         "core_mom": mom("core"),
         "core_mom_prior": rh(float(cpi.loc[OCT, "core_mom"]), "0.1"),
         "core_mom_sep": rh(float(cpi.loc[SEP, "core_mom"]), "0.1"),
@@ -285,8 +342,16 @@ def main() -> None:
         "oer_mom": mom("oer"),
         "oer_mom_prior": rh(float(cpi.loc[OCT, "oer_mom"]), "0.1"),
         "oer_yoy": yoy("oer"),
-        "lodging_mom": float(lodging.group(1)),
-        "lodging_mom_prior": float(lodging.group(2)),
+        "lodging_mom": lodging_now,
+        "lodging_mom_prior": lodging_prior,
+        "shelter_weight": shelter_weight,
+        "rent_weight": rent_weight,
+        "oer_weight": oer_weight,
+        "rent_oer_share_of_shelter": rent_oer_share,
+        "shelter_residual_weight": rh(residual_weight, "0.01"),
+        "shelter_residual_share": residual_share,
+        "lodging_cap_shelter_pp": lodging_cap,
+        "shelter_mom_pickup": shelter_pickup,
         "contrib_gasoline": contrib("Gasoline"),
         "contrib_other_energy": contrib("Other energy"),
         "contrib_core_goods": contrib("Core goods"),
@@ -322,6 +387,7 @@ def main() -> None:
             "0.1",
         ),
         "sep_pce_2026": grab(medians, "December", "pce", "2026"),
+        "prev_pce_2026": grab(medians, "September", "pce", "2026"),
         "sep_pce_2027": grab(medians, "December", "pce", "2027"),
         "prev_pce_2027": grab(medians, "September", "pce", "2027"),
         "sep_gdp_2026": grab(medians, "December", "gdp", "2026"),
@@ -353,6 +419,8 @@ def main() -> None:
         "dot_2027_median_eighth": median_eighth,
         "hikes_from_midpoint": steps,
         "payrolls_nov_people": int(round(payroll_change_thousands * 1000)),
+        "labor_force_chg_people": labor_force_chg_people,
+        "days_payroll_to_fomc": days_payroll_to_fomc,
         "median_cpi_ann_nov": rh(float(med_nov["ann_percent"]), "0.1"),
         "median_cpi_ann_oct": rh(float(med_oct["ann_percent"]), "0.1"),
         "median_cpi_month_nov": rh(float(med_nov["month_percent"]), "0.01"),
@@ -380,7 +448,9 @@ def main() -> None:
                 "",
                 "October 2025 CPI is missing for the all-items index and for core, "
                 "food, energy, shelter, and services. Gasoline has an October 2025 level. "
-                "Charts leave the missing year-rate month blank. They do not connect across it.",
+                "Charts leave the missing year-rate month blank. They do not connect across it. "
+                "September and November index levels were published, so the unadjusted "
+                "September-to-November window is computed for 2024, 2025, and 2026.",
                 "",
                 "Contributions are October relative importance times the unrounded "
                 "seasonally adjusted month change. Other energy is energy minus gasoline. "

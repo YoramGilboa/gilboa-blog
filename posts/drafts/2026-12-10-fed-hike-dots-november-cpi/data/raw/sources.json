@@ -53,11 +53,11 @@
     "bls_cpi_indexes.csv": "10ee54dc0d18b800456631a0f22a1b01cffb46924079848e7bc8a04d7a0eb5e5",
     "bls_payems.csv": "8d72e2269e13a25753f19f4f78d974af49fd6cbbebc65b9e3048b5b846cf2023",
     "nyfed_effr.json": "dd585e0d61f9432b5ce07d4aa640b42a7b31aedd17ded253a3dae22890fa3fc5",
-    "cleveland_median_cpi.csv": "c5b83166df66742d3e8dfc4d508bf4c6daa44a4192fad1bdcd0800d924a07ce2",
+    "cleveland_median_cpi.csv": "5dbd2e69c5bc3d05c2da7db7bee65209b65086007f51cf1e482b56442533aef1",
     "bls_cpi_news_release.html": "c831c8a061839f609b571c688cbd267491a23b4f3b5e30a3ad16f4e9abd1353d",
     "bls_cpi_table1.html": "64212e14ce6ceb7fd2ea47a6281b3a52812fa1e2aec50eb972ef7c3791b2d1b2",
-    "fomc_statement.html": "4684674f6a3c63bf75047bd6c10ad18d0fe4c3a2d6c1f5cf9de31415b434a1d1",
-    "fomc_implementation.html": "9eba381381c0d49e2ef583d7ed0bb44ad3593830bd0da19c40a5297a1ef0d64d",
-    "fomc_sep.html": "bd1776edc9a8688039a33711770b5e886c04701eef55b8f5b4921f9f2a4285d6"
+    "fomc_statement.html": "57d4c77685ec61a55e65c7efb49cc050e207eb0352968cae52313e93f424bc9a",
+    "fomc_implementation.html": "73d80b4fd64d7aef04ad2dbc0ef8a68bc4c700030ecb1772aba2ff6e18a72a60",
+    "fomc_sep.html": "d8b579bcb73ea11d1da5a209b86bfadc161113a238f984df0fd1fad6a9c2fb53"
   }
 }

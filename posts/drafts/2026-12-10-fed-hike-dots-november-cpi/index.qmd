@@ -1,6 +1,6 @@
 ---
-title: "Gasoline Pulled November CPI Down. The Fed Lifted the 2027 Rate Path."
-pagetitle: "Nov 2026 CPI -0.1%, core +0.2%, Dec FOMC 4.00-4.25%"
+title: "Gasoline Was November's Whole CPI Drop. The Fed's 2027 Dots Had Already Moved Up."
+pagetitle: "Nov 2026 CPI -0.1%, core +0.2%; Fed hikes to 4.00 to 4.25%"
 date: "2026-12-10"
 draft: true
 author: Yoram Gilboa
@@ -49,6 +49,7 @@ cpi = pd.read_csv(CLEAN_DIR / "cpi_monthly.csv", index_col="date", parse_dates=T
 contributions = pd.read_csv(CLEAN_DIR / "contributions.csv")
 medians = pd.read_csv(CLEAN_DIR / "sep_medians.csv")
 dots = pd.read_csv(CLEAN_DIR / "sep_dots.csv")
+windows = pd.read_csv(CLEAN_DIR / "two_month_nsa.csv")
 
 # Chart drawing, including the notes on labels and gaps, lives in
 # scripts/03_visualizations.py. These cells call that file.
@@ -90,7 +91,7 @@ def people(n):
     return f"{abs(int(n)):,}"
 ```
 
-A down CPI print, `{python} stats['hours_between']` hours and `{python} stats['minutes_between']` minutes after a hike, looks like the Fed went too far. The basket says otherwise. Gasoline's contribution equals the entire energy drag. Rent did not speed up. The headline year rate is the same `{python} fmt(stats['headline_yoy'])` percent it was in `{python} stats['september_month']`. And `{python} stats['dots_2027_above_sept_high']` of `{python} stats['dot_2026_count']` participants now place the end of 2027 above September's high, the week payrolls fell `{python} people(stats['payrolls_nov_people'])`.
+Gasoline was November's whole CPI decline. Under it, rent held its pace, and core's year rate rose from `{python} fmt(stats['core_sep_yoy'])` percent to `{python} fmt(stats['core_yoy'])` percent, mostly because late 2025 was a weak base. The Fed had already moved: `{python} stats['dots_2027_above_sept_high']` of `{python} stats['dot_2026_count']` participants now place the end of 2027 above September's highest projection.
 
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
@@ -108,7 +109,7 @@ Data come from the [Bureau of Labor Statistics](https://www.bls.gov/news.release
 ::: {.callout-note collapse="true"}
 ## Note on data
 
-October 2025 CPI was not published, so a year rate that needs that month is blank. Charts do not connect across the blank. Contributions are an October weight times the unrounded seasonally adjusted month change. The five bars in the first chart are a split of the all-items basket, and other energy is energy's contribution minus gasoline's. Core CPI drops food and energy. Core PCE, the index in the Fed's projections, is a different basket. The Cleveland Fed median CPI is the middle component change, not core CPI. Dot-plot rates are rounded to the nearest eighth of a point. The printed medians are rounded to one decimal. November payrolls are preliminary.
+October 2025 CPI was not published, so a one-month year-rate step that needs that month is blank. Charts do not connect across the blank. September and November index levels were published, and the two-month windows use those levels for 2024, 2025, and 2026. Contributions are an October weight times the unrounded seasonally adjusted month change. The five bars in the first chart are a split of the all-items basket, and other energy is energy's contribution minus gasoline's. Core CPI drops food and energy. Core PCE, the index in the Fed's projections, is a different basket. The Cleveland Fed median CPI is the middle component change, not core CPI. Dot-plot rates are rounded to the nearest eighth of a point. The printed medians are rounded to one decimal. November payrolls are preliminary. The labor-force change cited below is the figure from the December 4 post.
 :::
 
 ```{python}
@@ -158,9 +159,9 @@ HTML(f"""
 
 ## Why the drop misleads
 
-The headline fell `{python} fmt(abs(stats['headline_mom']))` percent because of weights, not because the basket cooled. Multiply each seasonally adjusted month change by its October spending share. Gasoline is `{python} fmt_chg(stats['contrib_gasoline'], 2)` point. All of energy is `{python} fmt_chg(stats['contrib_energy'], 2)` point. What is left of energy, once gasoline is removed, rounds to `{python} fmt2(stats['contrib_other_energy'])` point. Food still adds `{python} fmt2(stats['contrib_food'])` point. Core goods subtract `{python} fmt2(abs(stats['contrib_core_goods']))` point. Services less energy add `{python} fmt2(stats['contrib_services'])` point. Those five pieces sum to `{python} fmt_chg(stats['contrib_partition_sum'])` point, the headline itself.
+The headline fell `{python} fmt(abs(stats['headline_mom']))` percent because gasoline fell `{python} fmt(abs(stats['gasoline_mom']))` percent, and gasoline alone is the whole energy drag. Multiply each seasonally adjusted month change by its October spending share. Gasoline is `{python} fmt_chg(stats['contrib_gasoline'], 2)` point. All of energy is `{python} fmt_chg(stats['contrib_energy'], 2)` point. What is left of energy, once gasoline is removed, rounds to `{python} fmt2(stats['contrib_other_energy'])` point. Food still adds `{python} fmt2(stats['contrib_food'])` point. Core goods subtract `{python} fmt2(abs(stats['contrib_core_goods']))` point. Services less energy add `{python} fmt2(stats['contrib_services'])` point. Those five pieces sum to `{python} fmt_chg(stats['contrib_partition_sum'])` point, the headline itself. Core still added `{python} fmt2(stats['contrib_core'])` point.
 
-So a reader who stops at "prices fell" has the sign of one line and the wrong story. Gasoline fell `{python} fmt(abs(stats['gasoline_mom']))` percent, `{python} fmt(abs(stats['gasoline_nsa_mom']))` percent before seasonal adjustment, after rising `{python} fmt(stats['gasoline_mom_prior'])` percent in `{python} stats['prior_month']`. Food rose `{python} fmt(stats['food_mom'])` percent on the month and `{python} fmt(stats['food_yoy'])` percent over the year. The services bar is large enough to matter, and shelter is inside it.
+The rest of the basket did cool, modestly. Core's month slowed from `{python} fmt(stats['core_mom_prior'])` percent to `{python} fmt(stats['core_mom'])` percent. Core goods turned down. The Cleveland Fed median, the middle component change written as an annual rate, eased from `{python} fmt(stats['median_cpi_ann_oct'])` percent to `{python} fmt(stats['median_cpi_ann_nov'])` percent. That median keeps food and energy. The headline's sign is gasoline, and gasoline is still up `{python} fmt(stats['gasoline_yoy'])` percent from a year earlier. Energy is up `{python} fmt(stats['energy_yoy'])` percent. That gap is why the headline year rate, `{python} fmt(stats['headline_yoy'])` percent, sits above core's `{python} fmt(stats['core_yoy'])` percent. Food rose `{python} fmt(stats['food_mom'])` percent on the month and `{python} fmt(stats['food_yoy'])` percent over the year. The services bar is large enough to matter, and shelter is inside it.
 
 ```{python}
 #| echo: true
@@ -181,18 +182,18 @@ Source: Bureau of Labor Statistics, [CPI news release](https://www.bls.gov/news.
 
 ## Rent held. Lodging jumped.
 
-Shelter's extra tenth is easy to misread as a new rent cycle. It is not, at the published tenth. Rent of a primary residence was `{python} fmt(stats['rent_mom'])` percent in `{python} stats['latest_month']` and `{python} fmt(stats['rent_mom_prior'])` percent in `{python} stats['prior_month']`. Owners' equivalent rent, what the index charges an owner for living in their own house, was `{python} fmt(stats['oer_mom'])` percent and `{python} fmt(stats['oer_mom_prior'])` percent in those two months. Lodging away from home rose `{python} fmt(stats['lodging_mom'])` percent after `{python} fmt(stats['lodging_mom_prior'])` percent. Lodging is the shelter piece that moved. This post does not have its weight, so the tenth cannot be allocated. What can be said is that the rent measures, most of shelter, did not accelerate. Shelter as a whole still rose `{python} fmt(stats['shelter_mom'])` percent after `{python} fmt(stats['shelter_mom_prior'])` percent.
+Shelter's extra tenth is easy to misread as a new rent cycle. Rent of a primary residence was `{python} fmt(stats['rent_mom'])` percent in `{python} stats['latest_month']` and `{python} fmt(stats['rent_mom_prior'])` percent in `{python} stats['prior_month']`. Owners' equivalent rent, what the index charges an owner for living in their own house, was `{python} fmt(stats['oer_mom'])` percent and `{python} fmt(stats['oer_mom_prior'])` percent in those two months. Together they are `{python} fmt(stats['rent_oer_share_of_shelter'])` percent of shelter. The other `{python} fmt(stats['shelter_residual_share'])` percent, `{python} fmt2(stats['shelter_residual_weight'])` points of the CPI, is the most lodging can weigh. Lodging away from home rose `{python} fmt(stats['lodging_mom'])` percent after `{python} fmt(stats['lodging_mom_prior'])` percent. At that cap, this month's lodging rise is `{python} fmt2(stats['lodging_cap_shelter_pp'])` point of the shelter index. Shelter's month picked up `{python} fmt(stats['shelter_mom_pickup'])` point, from `{python} fmt(stats['shelter_mom_prior'])` percent to `{python} fmt(stats['shelter_mom'])` percent. The cap is larger than that pickup. The rent measures did not accelerate.
 
-Nor did the wider services basket suddenly heat up. Services less energy rose `{python} fmt(stats['services_mom'])` percent, the same as `{python} stats['prior_month']`, after `{python} fmt(stats['services_mom_sep'])` percent in `{python} stats['september_month']`. The latest month slowed from September. The last three months still annualize to `{python} fmt(stats['services_ann3'])` percent, shelter to `{python} fmt(stats['shelter_ann3'])` percent, core to `{python} fmt(stats['core_ann3'])` percent. A lodging pop does not retire a services pace more than twice the `{python} fmt(stats['inflation_goal'])` percent longer-run PCE figure in the Fed's own table.
+Services less energy rose `{python} fmt(stats['services_mom'])` percent, the same as `{python} stats['prior_month']`, after `{python} fmt(stats['services_mom_sep'])` percent in `{python} stats['september_month']`. The latest month slowed from September. The last three months still annualize to `{python} fmt(stats['services_ann3'])` percent, above the `{python} fmt(stats['services_yoy'])` percent year rate. Shelter's three-month pace is `{python} fmt(stats['shelter_ann3'])` percent, above its `{python} fmt(stats['shelter_yoy'])` percent year rate. Core's three-month pace is `{python} fmt(stats['core_ann3'])` percent.
 
-Over the year, shelter is up `{python} fmt(stats['shelter_yoy'])` percent and services less energy `{python} fmt(stats['services_yoy'])` percent. Rent is up `{python} fmt(stats['rent_yoy'])` percent and owners' equivalent rent `{python} fmt(stats['oer_yoy'])` percent. Core goods, the part that actually cooled, fell `{python} fmt(abs(stats['core_goods_mom']))` percent on the month and are up `{python} fmt(stats['core_goods_yoy'])` percent on the year. The Cleveland Fed median, the middle component change written as an annual rate, ran at `{python} fmt(stats['median_cpi_ann_nov'])` percent after `{python} fmt(stats['median_cpi_ann_oct'])` percent. That median keeps food and energy. Core CPI drops them. Both cuts refuse the idea that November was a broad decline.
+Over the year, shelter is up `{python} fmt(stats['shelter_yoy'])` percent and services less energy `{python} fmt(stats['services_yoy'])` percent. Rent is up `{python} fmt(stats['rent_yoy'])` percent and owners' equivalent rent `{python} fmt(stats['oer_yoy'])` percent. Core goods fell `{python} fmt(abs(stats['core_goods_mom']))` percent on the month and are up `{python} fmt(stats['core_goods_yoy'])` percent on the year.
 
 In the chart the navy line is shelter, the green line is services less energy, and the gold line is core goods. Rent and owners' equivalent rent are not on it.
 
 ```{python}
 #| echo: true
 #| label: fig-shelter-services
-#| fig-cap: "Shelter's month picked up a tenth while services less energy held at the prior month's pace. Core goods turned down."
+#| fig-cap: "Shelter's month moved up while services less energy held the prior month's pace. Core goods turned down."
 #| fig-alt: "Three lines of month changes from January 26 through November 26. Shelter and services less energy end above zero. Core goods ends below zero."
 
 # One idea: the basket under the headline, with energy left off.
@@ -205,28 +206,29 @@ charts.shelter_and_goods(cpi)
 Source: Bureau of Labor Statistics via the BLS public API. Seasonally adjusted indexes CUSR0000SAH1, CUSR0000SASLE, and CUSR0000SACL1E. Rent and owners' equivalent rent, cited in the text, are CUSR0000SEHA and CUSR0000SEHC.
 :::
 
-## The year rate did not fall
+## The year rate barely moved, and the core rise is mostly the base
 
-Gasoline changed the month and left the year alone. Headline inflation was `{python} fmt(stats['headline_sep_yoy'])` percent in `{python} stats['september_month']` and `{python} fmt(stats['headline_yoy'])` percent in `{python} stats['latest_month']`. A year rate compares a month with the same month a year earlier, and it moves by approximately the new month's change minus the change that drops out of the window. The month that would drop out is `{python} stats['dropout_month']`. Its change was not published, because `{python} stats['gap_month']` is missing. The `{python} stats['dropout_month']` index was published, which is why a year rate exists at all. @fig-year-rate-window therefore shows this November's two monthly readings and leaves `{python} stats['dropout_month']`'s monthly changes blank. There is nothing to subtract.
+A year rate compares a month with the same month a year earlier. From one month to the next it changes by approximately the new month's price change minus the change that drops out of the window. The month that would drop out is `{python} stats['dropout_month']`. Its change was not published, because `{python} stats['gap_month']` is missing. September 2025 and November 2025 were published, so the two-month step can be measured. @fig-base-effect is that step.
 
-Those two readings are not the same number. The adjusted month, the one in the headline, fell `{python} fmt(abs(stats['headline_mom']))` percent. The unadjusted month, the one a year rate uses, fell `{python} fmt(abs(stats['headline_nsa_mom_hundredths']), 2)` percent, printed in the release as `{python} fmt(abs(stats['headline_nsa_mom']))`. The year rate before rounding to a tenth is `{python} fmt2(stats['headline_yoy_hundredths'])` percent.
+The headline year rate eased from `{python} fmt2(stats['headline_sep_yoy_hundredths'])` percent in `{python} stats['september_month']` to `{python} fmt2(stats['headline_yoy_hundredths'])` percent in `{python} stats['latest_month']`, a step of `{python} fmt2(abs(stats['yoy_step_headline']))` point. Both months print as `{python} fmt(stats['headline_yoy'])` at one decimal. Unadjusted, headline prices fell `{python} fmt2(abs(stats['nsa_2m_headline_2025']))` percent from September to November 2025 and `{python} fmt2(abs(stats['nsa_2m_headline_2026']))` percent over the same months of 2026.
 
-Core uses the same window and is missing the same month. Where a core year rate can be published, it is higher: `{python} fmt(stats['core_sep_yoy'])` percent in `{python} stats['september_month']`, `{python} fmt(stats['core_yoy'])` percent in `{python} stats['latest_month']` (`{python} fmt2(stats['core_yoy_hundredths'])` at two decimals). `{python} stats['gap_yoy_month']` is blank, so that gap is not one step. The adjusted core month was `{python} fmt(stats['core_mom'])` percent after `{python} fmt(stats['core_mom_prior'])` percent in `{python} stats['prior_month']`, `{python} fmt(stats['core_mom_sep'])` percent in `{python} stats['september_month']`, and `{python} fmt(stats['core_mom_aug'])` percent in `{python} stats['august_month']`. The gasoline month did not pull the year down. The core year, where it can be compared, went up.
+Core's year rate rose from `{python} fmt(stats['core_sep_yoy'])` percent to `{python} fmt(stats['core_yoy'])` percent. The hundredths step is `{python} fmt2(stats['yoy_step_core'])` point. The two-month windows are a `{python} fmt2(abs(stats['nsa_2m_core_2025']))` percent decline in late 2025 and a `{python} fmt2(stats['nsa_2m_core_2026'])` percent rise in late 2026, against a `{python} fmt2(stats['nsa_2m_core_2024'])` percent rise in late 2024. Late 2026 sits below late 2024. The rise in the year rate is the weak 2025 base dropping out.
+
+Shelter was `{python} fmt2(stats['nsa_2m_shelter_2025'])` percent over that 2025 window and rose `{python} fmt2(stats['nsa_2m_shelter_2026'])` percent in 2026, against `{python} fmt2(stats['nsa_2m_shelter_2024'])` percent in 2024. The year rate rose `{python} fmt2(stats['yoy_step_shelter'])` point. Late 2026 shelter sits below late 2024. A flat 2025 window is what dropped out.
 
 ```{python}
 #| echo: true
-#| label: fig-year-rate-window
-#| fig-cap: "Headline CPI monthly changes. November 26 shows the adjusted month and the unadjusted month. November 2025's monthly changes are missing because October 2025 was not published. The November 2025 index was published, and the year rate uses it. Core CPI is missing the same monthly change."
-#| fig-alt: "Two boxes of monthly changes. The left box, November 2025, says the monthly changes are missing. The right box, November 26, shows an adjusted month and an unadjusted month."
+#| label: fig-base-effect
+#| fig-cap: "Unadjusted price change from September to November. The 2025 bars are the base leaving the year-rate window. The 2026 bars are the two months that replace it."
+#| fig-alt: "Grouped bars for headline, core, and shelter. Each group has a 2025 bar and a 2026 bar. Headline is below zero in both years. Core and shelter are below or on zero in 2025 and above zero in 2026."
 
-# Headline only. The unadjusted row is the one a year rate uses.
-# The left box stays blank on purpose. See year_rate_window in
-# scripts/03_visualizations.py.
-charts.year_rate_window(cpi)
+# Two years, three baskets. 2024 is in the prose. See two_month_base
+# in scripts/03_visualizations.py for the zero label and the legend.
+charts.two_month_base(windows)
 ```
 
 ::: {.figure-source}
-Source: Bureau of Labor Statistics via the BLS public API. Adjusted row: CPIAUCSL. Unadjusted row: CPIAUCNS. Core, which follows the same missing month, uses CPILFESL and CPILFENS.
+Source: Bureau of Labor Statistics via the BLS public API. Unadjusted indexes CPIAUCNS, CPILFENS, and CUUR0000SAH1. Each bar is the November index divided by the September index, minus one.
 :::
 
 In the next figure the rust line is the headline year rate, the navy line is core, the green line is shelter, and the gold line is services less energy. The rust ring around the November shelter dot is the headline point, drawn that way because the two end on top of each other. The break at `{python} stats['gap_yoy_month']` is a missing year rate. Gasoline is not on this figure.
@@ -246,25 +248,27 @@ charts.year_rates(cpi)
 Source: Bureau of Labor Statistics via the BLS public API. Year rates use unadjusted indexes: CPIAUCNS, CPILFENS, CUUR0000SAH1, and CUUR0000SASLE.
 :::
 
-## Seventeen dots cleared September's high
+## The 2027 dots moved above September's range
 
-The 2026 dots are not the news. All `{python} stats['dot_2026_count']` participants already sit at `{python} fmt3(stats['dot_2026_rate'])` percent, the midpoint of the range the Committee set `{python} stats['vote_for']` to `{python} stats['vote_against']`, up `{python} stats['hike_bp']` basis points to `{python} fmt(stats['target_lower'], 2)` to `{python} fmt(stats['target_upper'], 2)` percent. The table prints that median as `{python} fmt(stats['sep_funds_2026'])` percent, the same as September's `{python} fmt(stats['prev_funds_2026'])`. By the CPI's morning the rate banks paid was `{python} fmt2(stats['effr_dec10'])` percent, inside the new range, and the rate on reserve balances was `{python} fmt2(stats['iorb'])` percent. The hike was done before anyone saw November prices. The statement that day said inflation remains elevated and that job gains have kept pace with the workforce.
+The CPI arrived `{python} stats['hours_between']` hours and `{python} stats['minutes_between']` minutes after the decision, on `{python} stats['cpi_release_date']`. The 2027 path had already been marked up.
 
-What changed is the risk around 2027, and it changed in the mass of the dots, not in a single median. `{python} stats['dot_2027_mid_count']` participants are at `{python} fmt3(stats['dot_2027_mid_rate'])` percent, `{python} stats['dot_2027_high_count']` are at `{python} fmt3(stats['dot_2027_high_rate'])` percent, and `{python} stats['dot_2027_low_count']` is at `{python} fmt3(stats['dot_2027_low_rate'])` percent. The middle dot is `{python} fmt3(stats['dot_2027_median_eighth'])` percent, printed as `{python} fmt(stats['sep_funds_2027'])`, `{python} fmt(stats['funds_shift_2027'])` point above September's `{python} fmt(stats['prev_funds_2027'])`. From the new midpoint, that is `{python} stats['hikes_from_midpoint']` more quarter-point steps, with the larger group one step past it. September's whole 2027 range ran from `{python} fmt(stats['prev_funds_2027_range_low'])` to `{python} fmt(stats['prev_funds_2027_range_high'])` percent. `{python} stats['dots_2027_above_sept_high']` of `{python} stats['dot_2026_count']` December participants are above that old ceiling. The dovish case is one dot. The balance of risk in the plot is another year of higher rates.
+All `{python} stats['dot_2026_count']` participants sit at `{python} fmt3(stats['dot_2026_rate'])` percent for the end of 2026, the midpoint of the range `{python} fmt(stats['target_lower'], 2)` to `{python} fmt(stats['target_upper'], 2)` percent. The table prints that median as `{python} fmt(stats['sep_funds_2026'])` percent, the same as September's `{python} fmt(stats['prev_funds_2026'])`. The statement that day said inflation remains elevated, and that job gains have kept pace with the workforce.
 
-The medians then ease, to `{python} fmt(stats['sep_funds_2028'])` percent in 2028 (from `{python} fmt(stats['prev_funds_2028'])`) and `{python} fmt(stats['sep_funds_2029'])` percent in 2029 (unchanged from `{python} fmt(stats['prev_funds_2029'])`). The longer-run rate rose from `{python} fmt(stats['prev_funds_longer'])` to `{python} fmt(stats['sep_funds_longer'])` percent. A higher peak and a higher floor, then a step down. The median is the middle of `{python} stats['dot_2026_count']` separate projections. The Committee did not vote to adopt it.
+What moved is 2027, and it moved in the mass of the dots. At `{python} fmt3(stats['dot_2027_mid_rate'])` percent sit `{python} stats['dot_2027_mid_count']` participants, and `{python} stats['dot_2027_high_count']` participants sit one step higher, at `{python} fmt3(stats['dot_2027_high_rate'])` percent. A single participant sits at `{python} fmt3(stats['dot_2027_low_rate'])` percent. The middle of the `{python} stats['dot_2026_count']` is `{python} fmt3(stats['dot_2027_median_eighth'])` percent, printed as `{python} fmt(stats['sep_funds_2027'])`, `{python} fmt(stats['funds_shift_2027'])` point above September's `{python} fmt(stats['prev_funds_2027'])`. From the new midpoint, that is `{python} stats['hikes_from_midpoint']` more quarter-point steps, with `{python} stats['dot_2027_high_count']` participants one step past it. September's 2027 range ran from `{python} fmt(stats['prev_funds_2027_range_low'])` to `{python} fmt(stats['prev_funds_2027_range_high'])` percent. `{python} stats['dots_2027_above_sept_high']` of `{python} stats['dot_2026_count']` December participants are above that high. The weight of the dots is another year of higher rates.
 
-They wrote that path against PCE, not against Thursday's CPI. Core PCE for 2027 rose from `{python} fmt(stats['prev_core_pce_2027'])` to `{python} fmt(stats['sep_core_pce_2027'])` percent, while the 2026 core PCE median slipped from `{python} fmt(stats['prev_core_pce_2026'])` to `{python} fmt(stats['sep_core_pce_2026'])` and headline PCE for 2026 stays at `{python} fmt(stats['sep_pce_2026'])`. Growth was marked up with the rates, real GDP for 2026 from `{python} fmt(stats['prev_gdp_2026'])` to `{python} fmt(stats['sep_gdp_2026'])` percent. Unemployment stays at `{python} fmt(stats['sep_unrate_2026'])` percent for 2026 and edges from `{python} fmt(stats['prev_unrate_2027'])` to `{python} fmt(stats['sep_unrate_2027'])` for 2027. The longer-run PCE figure is `{python} fmt(stats['inflation_goal'])` percent.
+After 2027 the median steps down to `{python} fmt(stats['sep_funds_2028'])` percent in 2028, still above September's `{python} fmt(stats['prev_funds_2028'])` percent, and to `{python} fmt(stats['sep_funds_2029'])` percent in 2029, unchanged from `{python} fmt(stats['prev_funds_2029'])` percent. The longer run rose to `{python} fmt(stats['sep_funds_longer'])` percent from `{python} fmt(stats['prev_funds_longer'])`. The median is the middle of `{python} stats['dot_2026_count']` separate projections. The Committee did not vote to adopt it.
 
-That growth markup sits next to a weak employer survey. Payrolls fell `{python} people(stats['payrolls_nov_people'])` in November, released `{python} stats['payroll_release_date']`. The [December 4 post](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/) already showed why the unemployment rate fell anyway: people left the labor force. Participants marked 2026 growth up `{python} fmt(stats['gdp_shift_2026'])` point and left the 2026 unemployment median unchanged, while the statement said job gains had kept pace. The employer count that week had not.
+They wrote that path against PCE, not against the November CPI. Core PCE for 2027 rose from `{python} fmt(stats['prev_core_pce_2027'])` to `{python} fmt(stats['sep_core_pce_2027'])` percent. The longer-run PCE figure is `{python} fmt(stats['inflation_goal'])` percent. Growth was marked up with the rates, real GDP for 2026 from `{python} fmt(stats['prev_gdp_2026'])` to `{python} fmt(stats['sep_gdp_2026'])` percent.
 
-In the top panel the gold line is September's median and the navy line is December's. In the bottom panel each bar counts December participants at that end-2027 rate. The dashed line is the new midpoint, `{python} fmt3(stats['new_midpoint'])` percent. September's median is only on top.
+That growth markup sits next to a shrinking workforce. Payrolls fell `{python} people(stats['payrolls_nov_people'])` in November. The release was `{python} stats['payroll_release_date']`, `{python} stats['days_payroll_to_fomc']` days before the decision. The [December 4 post](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/) showed the labor force shrank by `{python} people(stats['labor_force_chg_people'])`. Job gains kept pace with the workforce because the workforce shrank. Participants still marked 2026 growth up `{python} fmt(stats['gdp_shift_2026'])` point.
+
+In the top panel the gold line is September's median and the navy line is December's. In the bottom panel each bar counts December participants at that end-2027 rate. The rust dashes are the new midpoint, `{python} fmt3(stats['new_midpoint'])` percent. The slate dashes are September's high, `{python} fmt(stats['prev_funds_2027_range_high'])` percent.
 
 ```{python}
 #| echo: true
 #| label: fig-dot-shift
-#| fig-cap: "The top panel is the median funds path in September and in December. The 2027 median rises by half a point. The bottom panel counts December participants at each end-2027 rate, with the new midpoint marked."
-#| fig-alt: "Two panels. The top has two lines of median funds rates from 2026 through the longer run. The lines meet in 2026 and in 2029 and separate in 2027. The bottom has three bars of participant counts and a dashed line at the new midpoint."
+#| fig-cap: "The top panel compares the September and December median funds paths. The bottom panel counts December participants at each end-2027 rate. One dashed line is the new midpoint. The other is September's range high."
+#| fig-alt: "Two panels. The top has two lines of median funds rates from 2026 through the longer run. The lines meet in 2026 and in 2029 and separate in 2027. The bottom has three bars of participant counts, a rust dashed line at the new midpoint, and a slate dashed line at September's high."
 
 # Medians are one-decimal prints. The bottom bars are eighths.
 # The horizontal spot of a label is only there so words do not cover the line.
@@ -278,26 +282,22 @@ Source: Federal Reserve, [Summary of Economic Projections](https://www.federalre
 
 ## Conclusion
 
-A negative headline does not walk back this hike. Gasoline was the month. Rent was not. The year rate did not fall, and where core's year rate can be compared it is higher. `{python} stats['dots_2027_above_sept_high']` of `{python} stats['dot_2026_count']` participants are above September's end-2027 ceiling, in the week payrolls fell `{python} people(stats['payrolls_nov_people'])`.
+The next CPI, on `{python} stats['next_cpi_date']`, is what would have to change the 2027 path. Participants marked core PCE for 2027 up to `{python} fmt(stats['sep_core_pce_2027'])` percent, against a `{python} fmt(stats['inflation_goal'])` percent longer-run figure, before they saw a core year rate of `{python} fmt(stats['core_yoy'])` percent that rose mostly because late 2025 was weak. A later print pulls that median down only if core's year rate gives that rise back. Gasoline's month will not do it. Gasoline is still up `{python} fmt(stats['gasoline_yoy'])` percent on the year, and energy is up `{python} fmt(stats['energy_yoy'])` percent.
 
 ### What it means for
 
-**The Fed.** The statement was written without this CPI. The CPI did not hand them a broad cooling. Core CPI is `{python} fmt(stats['core_yoy'])` percent over the year, shelter `{python} fmt(stats['shelter_yoy'])` percent, and their own 2027 core PCE median is `{python} fmt(stats['sep_core_pce_2027'])` percent against a `{python} fmt(stats['inflation_goal'])` percent longer-run figure.
+**The Fed.** The statement was written before the November CPI. November was not a broad cooling, and the rise in core's year rate is the base. Core goods and the median did ease. The jobs sentence, that gains kept pace with the workforce, sits next to the smaller labor force in the December 4 post.
 
-**Markets.** The median move understates the shift. `{python} stats['dots_2027_above_sept_high']` participants cleared September's `{python} fmt(stats['prev_funds_2027_range_high'])` percent high. The center of the new cluster is `{python} stats['hikes_from_midpoint']` quarter-point steps above the new midpoint, `{python} stats['dot_2027_high_count']` participants are one step higher, and the case for an early reversal is `{python} stats['dot_2027_low_count']` dot. The longer-run rate rose `{python} fmt(stats['funds_shift_longer'])` point, to `{python} fmt(stats['sep_funds_longer'])` percent, while 2026 growth was marked up `{python} fmt(stats['gdp_shift_2026'])` point.
+**Markets.** The median understates the cluster. The group one step past the middle eighth is `{python} stats['dot_2027_high_count']` participants, and the low rate is a single participant, at `{python} fmt3(stats['dot_2027_low_rate'])` percent. The longer-run rate rose `{python} fmt(stats['funds_shift_longer'])` point, to `{python} fmt(stats['sep_funds_longer'])` percent, and 2026 growth was marked up `{python} fmt(stats['gdp_shift_2026'])` point.
 
-**Households.** The relief in the month was gasoline prices, down `{python} fmt(abs(stats['gasoline_mom']))` percent. Food rose `{python} fmt(stats['food_mom'])` percent on the month and `{python} fmt(stats['food_yoy'])` percent over the year. Shelter is up `{python} fmt(stats['shelter_yoy'])` percent over the year, and the rent measures did not join the headline's decline.
+**Households.** Gasoline prices fell `{python} fmt(abs(stats['gasoline_mom']))` percent on the month and are still up `{python} fmt(stats['gasoline_yoy'])` percent from a year earlier. Energy is up `{python} fmt(stats['energy_yoy'])` percent on the year. Food rose `{python} fmt(stats['food_mom'])` percent on the month and `{python} fmt(stats['food_yoy'])` percent over the year. Shelter is up `{python} fmt(stats['shelter_yoy'])` percent over the year, and the rent measures did not join the headline's decline.
 
 ### Limitations
 
-- October 2025 CPI was not published. October 26 year rates, and the November 2025 month change a year-rate step would subtract, are blank.
+- A one-month year-rate step that subtracts the `{python} stats['dropout_month']` monthly change cannot be completed, because `{python} stats['gap_month']` was not published. The two-month comparison uses September and November indexes that were published.
 - Contributions use October weights times unrounded month changes. They are an accounting split. They are not a separate official table of contributions.
-- Core CPI and core PCE are different baskets. The projections are about PCE. Thursday's report is the CPI.
-- The Cleveland Fed median is a different object from both. A median month can move when core does not, and the reverse.
-- SEP medians are rounded to one decimal. The dots are eighths. The printed 2027 median and the median eighth are the same participants, rounded differently.
-- The effective funds rate is a market rate. It is not the target range.
-- November payrolls are preliminary and will be revised. This post does not re-estimate the household survey.
-- Nothing here says the gasoline drop caused the hike, or that the hike caused the CPI. The hike was decided the previous afternoon.
+- November payrolls are preliminary and will be revised. The labor-force change is the figure in the December 4 post. This post does not re-estimate the household survey.
+- Nothing here says the gasoline drop caused the hike, or that the hike caused the CPI. The hike was decided on `{python} stats['fomc_decision_date']`.
 
 ## Methodology & Data
 
