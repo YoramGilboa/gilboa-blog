@@ -1,0 +1,63 @@
+{
+  "fetched_at": "2026-12-12T15:21:23Z",
+  "fred_probe": {
+    "status": "ok",
+    "bytes": 64,
+    "starts": "observation_date,CPIAUCSL\n2026-10-01,337.476\n2026-11-01,337.196\n"
+  },
+  "fred_note": "FRED ids are the republished names of these BLS and Federal Reserve series. A one-series probe of CPIAUCSL returned November 2026 at the same index as the BLS API. The component history in this snapshot is the BLS API file, which carries every series in one table. The funds rate is the New York Fed reference-rate file, the source of FRED series EFFR, DFEDTARL, and DFEDTARU.",
+  "fred_to_bls": {
+    "CPIAUCSL": "CUSR0000SA0",
+    "CPIAUCNS": "CUUR0000SA0",
+    "CPILFESL": "CUSR0000SA0L1E",
+    "CPILFENS": "CUUR0000SA0L1E",
+    "CPIENGSL": "CUSR0000SA0E",
+    "CPIENGNS": "CUUR0000SA0E",
+    "CPIUFDSL": "CUSR0000SAF1",
+    "CPIUFDNS": "CUUR0000SAF1",
+    "CUSR0000SETB01": "CUSR0000SETB01",
+    "CUUR0000SETB01": "CUUR0000SETB01",
+    "CUSR0000SAH1": "CUSR0000SAH1",
+    "CUUR0000SAH1": "CUUR0000SAH1",
+    "CUSR0000SASLE": "CUSR0000SASLE",
+    "CUUR0000SASLE": "CUUR0000SASLE",
+    "CUSR0000SACL1E": "CUSR0000SACL1E",
+    "CUUR0000SACL1E": "CUUR0000SACL1E",
+    "CUSR0000SEHA": "CUSR0000SEHA",
+    "CUUR0000SEHA": "CUUR0000SEHA",
+    "CUSR0000SEHC": "CUSR0000SEHC",
+    "CUUR0000SEHC": "CUUR0000SEHC"
+  },
+  "payems": {
+    "fred_id": "PAYEMS",
+    "bls_id": "CES0000000001"
+  },
+  "effr": {
+    "fred_id": "EFFR",
+    "target_lower_fred_id": "DFEDTARL",
+    "target_upper_fred_id": "DFEDTARU",
+    "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/20.json"
+  },
+  "median_cpi": {
+    "fred_id": "MEDCPIM158SFRBCLE",
+    "url": "https://www.clevelandfed.org/-/media/files/webcharts/mediancpi/mcpi_revised.csv"
+  },
+  "documents": {
+    "bls_cpi_news_release.html": "https://www.bls.gov/news.release/cpi.nr0.htm",
+    "bls_cpi_table1.html": "https://www.bls.gov/news.release/cpi.t01.htm",
+    "fomc_statement.html": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+    "fomc_implementation.html": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm",
+    "fomc_sep.html": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm"
+  },
+  "snapshot_sha256": {
+    "bls_cpi_indexes.csv": "10ee54dc0d18b800456631a0f22a1b01cffb46924079848e7bc8a04d7a0eb5e5",
+    "bls_payems.csv": "8d72e2269e13a25753f19f4f78d974af49fd6cbbebc65b9e3048b5b846cf2023",
+    "nyfed_effr.json": "dd585e0d61f9432b5ce07d4aa640b42a7b31aedd17ded253a3dae22890fa3fc5",
+    "cleveland_median_cpi.csv": "c5b83166df66742d3e8dfc4d508bf4c6daa44a4192fad1bdcd0800d924a07ce2",
+    "bls_cpi_news_release.html": "c831c8a061839f609b571c688cbd267491a23b4f3b5e30a3ad16f4e9abd1353d",
+    "bls_cpi_table1.html": "64212e14ce6ceb7fd2ea47a6281b3a52812fa1e2aec50eb972ef7c3791b2d1b2",
+    "fomc_statement.html": "4684674f6a3c63bf75047bd6c10ad18d0fe4c3a2d6c1f5cf9de31415b434a1d1",
+    "fomc_implementation.html": "9eba381381c0d49e2ef583d7ed0bb44ad3593830bd0da19c40a5297a1ef0d64d",
+    "fomc_sep.html": "bd1776edc9a8688039a33711770b5e886c04701eef55b8f5b4921f9f2a4285d6"
+  }
+}
