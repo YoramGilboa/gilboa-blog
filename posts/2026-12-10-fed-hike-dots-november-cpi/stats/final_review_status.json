@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "reviewed_at": "2026-12-12T20:04:54Z",
+  "reviewer": "blog-final-review",
+  "notes": "Owner approved publication. The post is out of drafts. Accuracy: prose numbers come from summary_stats.json. The headline year rate eases from 3.74% to 3.68%. Had late 2025 matched late 2024, core's step would have slipped 0.06 point instead of rising 0.32. No em dashes or en dashes.",
+  "title_block": {
+    "title": "Gasoline Was November's Whole CPI Drop. The Fed's 2027 Dots Had Already Moved Up.",
+    "description": "November CPI fell 0.1% as gasoline fell 8.6%. Core rose 0.2%. The Fed's end-2027 funds median went from 4.1% to 4.6%.",
+    "pagetitle": "Nov 2026 CPI -0.1%, core +0.2%; Fed hikes to 4.00 to 4.25%",
+    "categories": ["economics", "inflation", "federal reserve", "fomc", "data visualization"]
+  }
+}

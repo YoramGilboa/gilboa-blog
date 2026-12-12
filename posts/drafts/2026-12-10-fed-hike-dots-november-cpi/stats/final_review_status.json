@@ -1,6 +1,0 @@
-{
-  "status": "REVISED",
-  "reviewed_at": "2026-12-12T18:15:52Z",
-  "reviewer": "editor-pass-3-fixes",
-  "notes": "Pass 2 scored 9.22. This revision applies the two remaining Medium items and the five Low items. The core counterfactual is the 2026 two-month window minus the 2024 window, a slip of 0.06 point, instead of the 0.32 point rise. The close no longer predicts how the Committee would react. The labor-force path resolves the repo root from _quarto.yml. Local pipeline, lint, audit, and Quarto preflight passed. The next editor pass has not scored this commit."
-}

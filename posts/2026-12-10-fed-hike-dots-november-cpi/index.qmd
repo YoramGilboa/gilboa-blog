@@ -2,7 +2,6 @@
 title: "Gasoline Was November's Whole CPI Drop. The Fed's 2027 Dots Had Already Moved Up."
 pagetitle: "Nov 2026 CPI -0.1%, core +0.2%; Fed hikes to 4.00 to 4.25%"
 date: "2026-12-10"
-draft: true
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, fomc, data visualization]
 description: "November CPI fell 0.1% as gasoline fell 8.6%. Core rose 0.2%. The Fed's end-2027 funds median went from 4.1% to 4.6%."
