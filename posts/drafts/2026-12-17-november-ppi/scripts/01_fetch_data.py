@@ -238,15 +238,65 @@ def refresh() -> None:
     print("Wrote refresh side copy to", REFRESH_DIR)
 
 
-def lock() -> None:
-    if not (REFRESH_DIR / "sources.json").exists():
-        raise SystemExit("Nothing to lock. Run --refresh first.")
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+def validate_refresh_dir(refresh_dir: Path) -> dict:
+    """Check the refresh folder against its own manifest. Copy nothing.
+
+    An interrupted --refresh can leave a new file next to an old manifest.
+    Locking must refuse that mix before any committed snapshot is replaced.
+    """
+    manifest_path = refresh_dir / "sources.json"
+    if not manifest_path.is_file():
+        raise RuntimeError(f"Nothing to lock. {manifest_path} is missing. Run --refresh first.")
+    try:
+        document = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"{manifest_path} cannot be read as JSON.") from exc
+    recorded = document.get("snapshot_sha256") if isinstance(document, dict) else None
+    if not isinstance(recorded, dict):
+        raise RuntimeError(f"{manifest_path} is missing snapshot_sha256.")
+    if "fetched_at" not in document or not isinstance(document["fetched_at"], str) or not document["fetched_at"]:
+        raise RuntimeError(f"{manifest_path} is missing fetched_at.")
+    expected = set(SNAPSHOT_FILES)
+    found = set(recorded)
+    if found != expected:
+        missing = sorted(expected - found)
+        extra = sorted(found - expected)
+        raise RuntimeError(
+            "Refresh manifest file set does not match the snapshot list. "
+            f"Missing {missing}. Unexpected {extra}."
+        )
+    present = {path.name for path in refresh_dir.iterdir() if path.is_file()}
+    allowed = expected | {"sources.json"}
+    if present != allowed:
+        missing = sorted(allowed - present)
+        extra = sorted(present - allowed)
+        raise RuntimeError(
+            "Refresh directory file set does not match the manifest. "
+            f"Missing {missing}. Unexpected {extra}. Refusing to lock a mixed snapshot."
+        )
     for name in SNAPSHOT_FILES:
-        shutil.copyfile(REFRESH_DIR / name, RAW_DIR / name)
-    probe = json.loads((REFRESH_DIR / "sources.json").read_text(encoding="utf-8"))["fred_probe"]
-    write_sources(RAW_DIR, probe)
+        digest = file_sha256(refresh_dir / name)
+        if digest != recorded[name]:
+            raise RuntimeError(
+                f"Refresh file {name} does not match the manifest hash. "
+                "Refusing to lock a mixed snapshot."
+            )
+    return document
+
+
+def promote_snapshot(refresh_dir: Path, raw_dir: Path) -> dict:
+    """Copy a validated refresh folder. The manifest, including fetched_at, is kept."""
+    document = validate_refresh_dir(refresh_dir)
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    for name in (*SNAPSHOT_FILES, "sources.json"):
+        shutil.copyfile(refresh_dir / name, raw_dir / name)
+    return document
+
+
+def lock() -> None:
+    document = promote_snapshot(REFRESH_DIR, RAW_DIR)
     print("Locked refresh side copy as the committed snapshot")
+    print("fetched_at", document["fetched_at"])
 
 
 def verify() -> None:

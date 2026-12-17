@@ -47,7 +47,7 @@ with open(STATS_DIR / "summary_stats.json", encoding="utf-8") as handle:
 monthly = pd.read_csv(CLEAN_DIR / "monthly.csv", index_col="date", parse_dates=True)
 
 _spec = importlib.util.spec_from_file_location(
-    "post_charts", POST_DIR / "scripts" / "03_visualizations.py"
+    "post_charts", POST_DIR / "scripts" / "04_visualizations.py"
 )
 charts = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(charts)
@@ -86,12 +86,12 @@ Final demand, the Producer Price Index for goods and services sold as finished o
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
 
-The Python for each chart is in this post, and the notes on what each mark is doing are in `scripts/03_visualizations.py`. From the post folder, run:
+The Python for each chart is in this post, and the notes on what each mark is doing are in `scripts/04_visualizations.py`. From the post folder, run:
 
 - `scripts/01_fetch_data.py` checks the committed snapshots. `--refresh` downloads the BLS indexes, the PPI news release, the BEA release schedule, and the BLS series titles. `--lock` promotes that download.
 - `scripts/02_clean_data.py` computes month changes and year rates. It leaves the missing October 2025 core-goods CPI blank.
-- `scripts/03_visualizations.py` draws the charts.
-- `scripts/04_compute_stats.py` writes every number in the text and stops if a rounded index change disagrees with the news release.
+- `scripts/03_compute_stats.py` writes every number in the text and stops if a rounded index change disagrees with the news release.
+- `scripts/04_visualizations.py` draws the charts from those stats.
 
 Data come from the [Bureau of Labor Statistics PPI release](https://www.bls.gov/news.release/archives/ppi_12152026.htm) and the [BEA release schedule](https://www.bea.gov/news/schedule). The pump comparison uses the CPI gasoline index from the same BLS API.
 :::
@@ -154,7 +154,7 @@ HTML(f"""
 <div class="stat-cards">
 {cards_html}
 </div>
-<p style="font-size: 0.74rem; color: #8a8a8a; text-align: center; margin-top: -0.45rem;">
+<p style="font-size: 0.74rem; color: #6b6b6b; text-align: center; margin-top: -0.45rem;">
   Latest data used: {stats['latest_month']} PPI, pump prices from the same month |
   Sources: BLS, BEA schedule for the next PCE release
 </p>

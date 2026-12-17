@@ -1,7 +1,8 @@
 """
-04_compute_stats.py
+03_compute_stats.py
 ===================
-STEP 4 of the data pipeline.
+STEP 3 of the data pipeline. Run after 02_clean_data.py and before
+04_visualizations.py.
 
 Writes stats/summary_stats.json. The post reads every cited number from
 that file. Dates a reader sees are US month/day strings built here.

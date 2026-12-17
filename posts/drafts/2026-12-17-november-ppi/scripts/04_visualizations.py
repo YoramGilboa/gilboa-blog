@@ -1,10 +1,12 @@
 """
-03_visualizations.py
+04_visualizations.py
 ====================
-STEP 3 of the data pipeline.
+STEP 4 of the data pipeline. Run after 03_compute_stats.py.
 
 This file draws every chart. index.qmd calls the same functions, so the
 picture in the post and the PNG under images/ are one drawing, not two.
+Do not run this step until stats/summary_stats.json exists. The saved
+PNGs use that file for endpoint labels.
 
 Quarto captions carry the takeaway sentence. Nothing in the image repeats
 that sentence as a title. Endpoint labels use the rounded prints in
@@ -301,9 +303,12 @@ def pce_sources(stats: dict) -> plt.Figure:
 def main() -> None:
     import json
 
+    stats_path = POST_DIR / "stats" / "summary_stats.json"
+    if not stats_path.is_file():
+        raise SystemExit("stats/summary_stats.json is missing. Run scripts/03_compute_stats.py first.")
     configure()
     monthly = pd.read_csv(CLEAN_DIR / "monthly.csv", index_col="date", parse_dates=True)
-    stats = json.loads((POST_DIR / "stats" / "summary_stats.json").read_text(encoding="utf-8"))
+    stats = json.loads(stats_path.read_text(encoding="utf-8"))
     gate_pump_margin(monthly, stats)
     assemblies(monthly, stats)
     headline_and_core(monthly, stats)
