@@ -7,7 +7,6 @@ categories: [economics, inflation, energy, federal reserve, data visualization]
 description: "Refinery gasoline fell 15.6% and the pump fell 8.6%. Fuel margins rose 27.4%. Final demand fell 0.1%. Ex-trade core PPI rose 0.4% and is up 4.9% over the year."
 image: images/gate-pump-margin.png
 image-alt: "Three lines of month changes. Refinery gasoline and pump gasoline end below zero, with the refinery lower. Fuel retailer margins end above zero."
-draft: true
 title-block-banner: true
 toc: true
 toc-location: right
@@ -15,6 +14,7 @@ code-fold: true
 code-summary: "Show code"
 body-classes: compact-charts
 css:
+  - ../../styles.css
   - mobile-figures.css
 format:
   html:

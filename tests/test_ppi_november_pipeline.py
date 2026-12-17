@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-POST = ROOT / "posts" / "drafts" / "2026-12-17-november-ppi"
+POST = ROOT / "posts" / "2026-12-17-november-ppi"
 SCRIPTS = POST / "scripts"
 
 
