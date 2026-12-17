@@ -21,14 +21,15 @@ series, and includes methodology and limitations.
 
 ## Latest
 
+- [Refinery Gasoline Fell 15.6%. The Pump Fell 8.6%.](https://gilboa.blog/posts/2026-12-17-november-ppi/): Refinery gasoline fell 15.6% and the pump fell 8.6%. Fuel margins rose 27.4%. Final demand fell 0.1%. Ex-trade core PPI rose 0.4% and is up 4.9% over the year
 - [Gasoline Was November's Whole CPI Drop. The Fed's 2027 Dots Had Already Moved Up.](https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/): November CPI fell 0.1% as gasoline fell 8.6%. Core rose 0.2%. The Fed's end-2027 funds median went from 4.1% to 4.6%
 - [Hiring Stalled and Pay Trails Prices. Workers' Share of Income Is at a Quarterly Low.](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/): November payrolls fell 6,000 and the unemployment rate fell to 4.0 percent. Hourly pay rose 3.0 percent over 12 months, below October's 3.3 percent core PCE
 - [Q3 2026 GDP Second Estimate: Revised to 4.3% from 3.4%, Private Demand 5.8%](https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/): Real GDP revised to 4.3% from 3.4%. Private domestic final sales 5.8%. Software contribution rose from 0.23 pp to 0.51 pp on a lower software price index
 - [The Fed Discussed AI Inflation Pressure and Financing Risk](https://gilboa.blog/posts/2026-11-21-october-prices-ai-listing/): The Fed held rates at 3.75 to 4 percent. October minutes discussed AI inflation and financing risks. The 10-year yield was 5.04 percent at Anthropic's debut. Its November 20 close was 8.5 percent below the previous day's close but 7.1 percent above the IPO price. Timing does not establish causation
-- [October Prices Rose, but the Annual CPI Comparison Is Missing](https://gilboa.blog/posts/2026-11-14-october-cpi-ppi-missing-annual/): October CPI rose 0.4 percent and core rose 0.3 percent. There is no official 12-month CPI rate. PPI final demand rose 6.5 percent over the year
 
 ## Inflation
 
+- [October Prices Rose, but the Annual CPI Comparison Is Missing](https://gilboa.blog/posts/2026-11-14-october-cpi-ppi-missing-annual/): October CPI rose 0.4 percent and core rose 0.3 percent. There is no official 12-month CPI rate. PPI final demand rose 6.5 percent over the year
 - [Energy Raised September CPI and PPI. Core Stayed Firmer.](https://gilboa.blog/posts/2026-10-18-september-cpi-ppi-energy-core/): CPI rose 0.6 percent in September, with gasoline more than half of the month. PPI final demand rose 1.3 percent. Core was 0.3 percent on the month and 2.6 percent over the year
 - [The Lower Core PCE Path Is a New Ruler](https://gilboa.blog/posts/2026-10-10-august-pce-q2-third-print/): July core moved from 3.3 to 3.0 percent on a new price ruler; August core is 3.0 percent; Q2 GDP revised from 1.5 to 2.2 percent
 - [What Wednesday's PCE has to do after the hike](https://gilboa.blog/posts/2026-09-26-august-pce-setup-q2-third/): Setup for August PCE, the Q2 GDP third estimate, and the 2026 annual update. July core PCE 3.3 percent; Q2 GDP 1.5 percent
