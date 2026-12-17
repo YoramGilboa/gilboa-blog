@@ -1,0 +1,130 @@
+"""Pipeline order and snapshot lock for the November 2026 PPI draft."""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+POST = ROOT / "posts" / "2026-12-17-november-ppi"
+SCRIPTS = POST / "scripts"
+
+
+def load_fetch():
+    spec = importlib.util.spec_from_file_location(
+        "ppi_fetch", SCRIPTS / "01_fetch_data.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_refresh(folder: Path, fetch, fetched_at: str, mutate: str | None = None) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    bodies = {}
+    for name in fetch.SNAPSHOT_FILES:
+        bodies[name] = f"{name}-bytes\n".encode()
+        (folder / name).write_bytes(bodies[name])
+    document = {
+        "fetched_at": fetched_at,
+        "snapshot_sha256": {name: sha256(folder / name) for name in fetch.SNAPSHOT_FILES},
+        "fred_probe": {"status": "unavailable"},
+    }
+    (folder / "sources.json").write_text(json.dumps(document), encoding="utf-8")
+    if mutate == "replace-csv":
+        (folder / "bls_indexes.csv").write_bytes(b"different-csv\n")
+    elif mutate == "extra-file":
+        (folder / "leftover.csv").write_bytes(b"old\n")
+    elif mutate == "drop-file":
+        (folder / "bea_schedule.html").unlink()
+
+
+class NovemberPpiPipelineTests(unittest.TestCase):
+    def test_stats_script_runs_before_charts(self):
+        names = sorted(
+            path.name
+            for path in SCRIPTS.glob("*.py")
+            if path.name[:2].isdigit()
+        )
+        self.assertEqual(
+            names,
+            [
+                "01_fetch_data.py",
+                "02_clean_data.py",
+                "03_compute_stats.py",
+                "04_visualizations.py",
+            ],
+        )
+        callout = (POST / "index.qmd").read_text(encoding="utf-8")
+        bullets = [
+            line
+            for line in callout.splitlines()
+            if line.startswith("- `scripts/")
+        ]
+        self.assertEqual(
+            [line.split("`")[1] for line in bullets],
+            [
+                "scripts/01_fetch_data.py",
+                "scripts/02_clean_data.py",
+                "scripts/03_compute_stats.py",
+                "scripts/04_visualizations.py",
+            ],
+        )
+
+    def test_lock_rejects_a_mixed_snapshot_before_copying(self):
+        fetch = load_fetch()
+        with tempfile.TemporaryDirectory() as tmp:
+            refresh = Path(tmp) / "refresh"
+            raw = Path(tmp) / "raw"
+            write_refresh(refresh, fetch, "2026-12-15T13:30:00Z", mutate="replace-csv")
+            with self.assertRaises(RuntimeError) as caught:
+                fetch.promote_snapshot(refresh, raw)
+            self.assertIn("mixed snapshot", str(caught.exception))
+            self.assertFalse(raw.exists())
+
+    def test_lock_rejects_an_extra_refresh_file(self):
+        fetch = load_fetch()
+        with tempfile.TemporaryDirectory() as tmp:
+            refresh = Path(tmp) / "refresh"
+            raw = Path(tmp) / "raw"
+            raw.mkdir()
+            (raw / "sentinel.txt").write_text("keep", encoding="utf-8")
+            write_refresh(refresh, fetch, "2026-12-15T13:30:00Z", mutate="extra-file")
+            with self.assertRaises(RuntimeError) as caught:
+                fetch.promote_snapshot(refresh, raw)
+            self.assertIn("file set", str(caught.exception))
+            self.assertEqual((raw / "sentinel.txt").read_text(encoding="utf-8"), "keep")
+            self.assertFalse((raw / "sources.json").exists())
+
+    def test_lock_keeps_the_refresh_fetched_at(self):
+        fetch = load_fetch()
+        with tempfile.TemporaryDirectory() as tmp:
+            refresh = Path(tmp) / "refresh"
+            raw = Path(tmp) / "raw"
+            write_refresh(refresh, fetch, "2026-12-15T13:30:00Z")
+            document = fetch.promote_snapshot(refresh, raw)
+            locked = json.loads((raw / "sources.json").read_text(encoding="utf-8"))
+            self.assertEqual(document["fetched_at"], "2026-12-15T13:30:00Z")
+            self.assertEqual(locked["fetched_at"], "2026-12-15T13:30:00Z")
+            self.assertEqual(
+                locked["snapshot_sha256"]["bls_indexes.csv"],
+                sha256(raw / "bls_indexes.csv"),
+            )
+
+    def test_source_line_contrast(self):
+        text = (POST / "index.qmd").read_text(encoding="utf-8")
+        self.assertIn("font-size: 0.74rem; color: #6b6b6b;", text)
+        self.assertNotIn("#8a8a8a", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

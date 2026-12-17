@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "reviewed_at": "2026-12-17T17:20:00Z",
+  "reviewer": "blog-final-review",
+  "notes": "Third fix round after the 9.10 review at 76897be. Step 04 finds the published CPI post by walking to _quarto.yml, and that step passes from posts/drafts and from posts/<slug>. Households no longer assign the whole pump gap to margins. The assemblies caveat is one sentence. The year-rate table still scrolls at 400px, with a sideways-scroll note."
+}

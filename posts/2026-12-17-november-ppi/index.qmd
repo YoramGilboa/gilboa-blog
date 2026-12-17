@@ -1,0 +1,324 @@
+---
+title: "Refinery Gasoline Fell 15.6%. The Pump Fell 8.6%."
+pagetitle: "November 2026 PPI: gasoline -15.6%, core +0.4%, 4.9% y/y"
+date: "2026-12-17"
+author: Yoram Gilboa
+categories: [economics, inflation, energy, federal reserve, data visualization]
+description: "Refinery gasoline fell 15.6% and the pump fell 8.6%. Fuel margins rose 27.4%. Final demand fell 0.1%. Ex-trade core PPI rose 0.4% and is up 4.9% over the year."
+image: images/gate-pump-margin.png
+image-alt: "Three lines of month changes. Refinery gasoline and pump gasoline end below zero, with the refinery lower. Fuel retailer margins end above zero."
+title-block-banner: true
+toc: true
+toc-location: right
+code-fold: true
+code-summary: "Show code"
+body-classes: compact-charts
+css:
+  - ../../styles.css
+  - mobile-figures.css
+format:
+  html:
+    title-prefix: ""
+---
+
+```{python}
+#| echo: false
+#| warning: false
+
+import importlib.util
+import json
+import warnings
+from pathlib import Path
+
+import pandas as pd
+from IPython.display import HTML
+
+warnings.filterwarnings("ignore", category=UserWarning)
+
+POST_DIR = Path(".").resolve()
+CLEAN_DIR = POST_DIR / "data" / "clean"
+IMG_DIR = POST_DIR / "images"
+STATS_DIR = POST_DIR / "stats"
+IMG_DIR.mkdir(parents=True, exist_ok=True)
+
+with open(STATS_DIR / "summary_stats.json", encoding="utf-8") as handle:
+    stats = json.load(handle)
+
+monthly = pd.read_csv(CLEAN_DIR / "monthly.csv", index_col="date", parse_dates=True)
+
+_spec = importlib.util.spec_from_file_location(
+    "post_charts", POST_DIR / "scripts" / "04_visualizations.py"
+)
+charts = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(charts)
+charts.configure()
+COLORS = charts.COLORS
+
+
+def fmt(n, digits=1):
+    """Format a level. Floats default to one decimal."""
+    if isinstance(n, float):
+        return f"{n:.{digits}f}"
+    return f"{n:,}"
+
+
+def fmt2(n):
+    """Two-decimal display for rates that match at one decimal."""
+    return f"{n:.2f}"
+
+
+def fmt_chg(n, digits=1):
+    """Signed change with a + prefix."""
+    if isinstance(n, float):
+        return f"{n:+.{digits}f}"
+    return f"{n:+,}"
+
+
+def fmt_chg2(n):
+    """Signed hundredths."""
+    return f"{n:+.2f}"
+```
+
+Refinery gasoline fell `{python} fmt(abs(stats['gasoline_mom']))`% in `{python} stats['latest_month']`. The price at the pump fell `{python} fmt(abs(stats['pump_mom']))`%. Fuel retailer margins, the spread between what a station pays and what it charges, rose `{python} fmt(stats['margin_mom'])`% in the same month.
+
+Final demand, the Producer Price Index for goods and services sold as finished output, still fell `{python} fmt(abs(stats['headline_mom']))`%. The index that drops foods, energy, and trade margins rose `{python} fmt(stats['core_mom'])`% for a second month and is up `{python} fmt(stats['core_yoy'])`% over the year. Goods less foods and energy rose `{python} fmt(stats['core_goods_mom'])`%, and one line in that basket, printed circuit assemblies, rose `{python} fmt(stats['assemblies_mom'])`%.
+
+::: {.callout-note collapse="true"}
+## Reproducing this analysis
+
+The Python for each chart is in this post, and the notes on what each mark is doing are in `scripts/04_visualizations.py`. From the post folder, run:
+
+- `scripts/01_fetch_data.py` checks the committed snapshots. `--refresh` downloads the BLS indexes, the PPI news release, the BEA release schedule, and the BLS series titles. `--lock` promotes that download.
+- `scripts/02_clean_data.py` computes month changes and year rates. It leaves the missing October 2025 core-goods CPI blank.
+- `scripts/03_compute_stats.py` writes every number in the text and stops if a rounded index change disagrees with the news release.
+- `scripts/04_visualizations.py` draws the charts from those stats.
+
+Data come from the [Bureau of Labor Statistics PPI release](https://www.bls.gov/news.release/archives/ppi_12152026.htm) and the [BEA release schedule](https://www.bea.gov/news/schedule). The pump comparison uses the CPI gasoline index from the same BLS API.
+:::
+
+::: {.callout-note collapse="true"}
+## Note on data
+
+A trade index measures the change in a retail or wholesale margin. It is not the purchaser price. The pump series is the Consumer Price Index for gasoline, a different basket, and it includes taxes. The ratio of the two gasoline declines is not a share of the dollar drop. This post does not separate that tax from the margin.
+
+BLS attributed more than `{python} stats['goods_share_floor']`% of the goods decline to gasoline and more than `{python} stats['services_share_floor']`% of the services increase to fuel retailing margins. Those are the release's floors, not weights recomputed from the relative-importance table.
+
+The assemblies index is not seasonally adjusted. The release cites that same index under final demand and again under intermediate demand. That is one index in two aggregations. Airline passenger services are shown both with and without seasonal adjustment, because the two moves have opposite signs. Securities brokerage is not seasonally adjusted. Portfolio management is on the chart as context. Chapter 5 of the NIPA handbook ties PCE air transportation to a producer price index for passenger air transportation and ties securities commissions to producer price indexes for brokerage. Year rates use unadjusted indexes. Recent index levels are preliminary for four months. October 2025 core goods in the CPI were not published. The November comparison does not need that month. Nothing here is a forecast of core PCE. The producer core and core PCE are different baskets.
+:::
+
+```{python}
+#| echo: false
+
+card_style = ("background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; "
+              "padding: 1.05rem 0.95rem; display: flex; flex-direction: column; "
+              "align-items: center; min-height: 132px;")
+label_style = ("font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; "
+               "min-height: 2.5rem; display: flex; align-items: center; text-align: center;")
+value_style = "font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1;"
+sub_style = "font-size: 0.74rem; color: #6b6b6b; text-align: center;"
+
+cards = [
+    ("Refinery gasoline, November", f"{fmt_chg(stats['gasoline_mom'])}%",
+     COLORS["rust"], f"Pump {fmt_chg(stats['pump_mom'])}%"),
+    ("Fuel margins, November", f"{fmt_chg(stats['margin_mom'])}%",
+     COLORS["ink"], f"Year rate {fmt(stats['margin_yoy'])}%"),
+    ("Final demand, November", f"{fmt_chg(stats['headline_mom'])}%",
+     COLORS["rust"], f"Year rate {fmt(stats['headline_yoy'])}%"),
+    ("Core ex foods, energy, trade", f"{fmt_chg(stats['core_mom'])}%",
+     COLORS["ink"], f"Year rate {fmt(stats['core_yoy'])}%"),
+]
+
+cards_html = "".join(
+    f'<div style="{card_style}">'
+    f'<div style="{label_style}">{title}</div>'
+    f'<div style="{value_style} color: {color};">{value}</div>'
+    f'<div style="{sub_style}">{sub}</div>'
+    f"</div>"
+    for title, value, color, sub in cards
+)
+
+HTML(f"""
+<style>
+.stat-cards {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.4rem 0 1.1rem 0;
+}}
+@media (min-width: 768px) {{
+  .stat-cards {{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }}
+}}
+</style>
+<div class="stat-cards">
+{cards_html}
+</div>
+<p style="font-size: 0.74rem; color: #6b6b6b; text-align: center; margin-top: -0.45rem;">
+  Latest data used: {stats['latest_month']} PPI, pump prices from the same month |
+  Sources: BLS, BEA schedule for the next PCE release
+</p>
+""")
+```
+
+## The pump fell by less than the refinery
+
+BLS traced more than `{python} stats['goods_share_floor']`% of the November drop in final demand goods to gasoline. Goods fell `{python} fmt(abs(stats['goods_mom']))`%. Energy fell `{python} fmt(abs(stats['energy_mom']))`%. The same release traced more than `{python} stats['services_share_floor']`% of the rise in final demand services to fuel and lubricant retailing. Services rose `{python} fmt(stats['services_mom'])`%.
+
+One product is in both of those sentences. The goods index records the price at the refinery gate. The services index records the retailer spread. A wider spread is not, by itself, a higher price at the pump.
+
+The pump series is the Consumer Price Index for gasoline. It includes taxes, and it is not the producer index with a different label. A percent drop at the refinery would not show up one for one at the pump even if the spread were unchanged, because a tax charged per gallon does not fall when the wholesale price falls. The `{python} fmt(stats['pump_share_of_gate'])`% ratio in the next sentence compares the two published percent declines.
+
+The pump's seasonally adjusted decline was `{python} fmt(stats['pump_share_of_gate'])`% as large as the refinery decline. The pump fell by `{python} fmt(stats['pump_gap_pp'])` percentage points less.
+
+The margin move is a rebound, not a one-month shock. The margin index fell `{python} fmt(abs(stats['margin_mom_sep']))`% in `{python} stats['september_month']` while refinery gasoline rose `{python} fmt(stats['gasoline_mom_sep'])`%, then rose `{python} fmt(stats['margin_mom_prior'])`% in `{python} stats['prior_month']` and `{python} fmt(stats['margin_mom'])`% in `{python} stats['latest_month']`.
+
+The monthly drop does not undo the year. Over the year the margin index is up `{python} fmt(stats['margin_yoy'])`%, refinery gasoline is up `{python} fmt(stats['gasoline_yoy'])`%, and pump gasoline is up `{python} fmt(stats['pump_yoy'])`%.
+
+The [consumer price post](https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/) from `{python} stats['prior_cpi_post_date']` covered the consumer basket. This comparison stops at the refinery, the pump, and the spread. Next is goods less foods and energy, where one line jumped.
+
+In the chart the rust line is refinery gasoline, the gold line is pump gasoline, and the green line is fuel retailer margins. All three are seasonally adjusted changes from the prior month, from `{python} stats['chart_start_month']` through `{python} stats['latest_month']`.
+
+```{python}
+#| echo: true
+#| label: fig-gate-pump
+#| fig-cap: "Refinery gasoline and the pump moved apart in November, and retailer margins rose for a second month after falling through September."
+#| fig-alt: "Three lines of month changes. Refinery gasoline and pump gasoline end below zero, with the refinery lower. Fuel retailer margins end above zero."
+
+charts.gate_pump_margin(monthly, stats)
+```
+
+::: {.figure-source}
+Source: Bureau of Labor Statistics, [November 2026 PPI news release](https://www.bls.gov/news.release/archives/ppi_12152026.htm), via the BLS public API. Seasonally adjusted indexes WPS0571 (refinery gasoline), CUSR0000SETB01 (CPI gasoline), and WPS58F (fuels and lubricants retailing).
+:::
+
+## Circuit assemblies jumped inside a narrow index
+
+The `{python} fmt(stats['core_goods_mom'])`% rise in goods less foods and energy came with one striking detail: printed circuit assemblies rose `{python} fmt(stats['assemblies_mom'])`%. A calm goods reading can still hide a much larger move in one narrow line. The average is quiet. The line is not. The index is printed circuit assemblies, loaded boards, modules, and consumer external modems, not a price for graphics processors or for the servers they go into.
+
+BLS does not seasonally adjust the assemblies index. It rose `{python} fmt(stats['assemblies_mom'])`% from `{python} stats['prior_month']` to `{python} stats['latest_month']`. `{python} stats['prior_month']` itself was up `{python} fmt(stats['assemblies_mom_prior'])`%. The largest month of 2026 was `{python} stats['assemblies_peak_month']`, at `{python} fmt(stats['assemblies_peak_mom'])`%. From a year earlier the index is up `{python} fmt(stats['assemblies_yoy'])`%.
+
+Electronic components and accessories, the category that contains this line, rose `{python} fmt(stats['components_sa_mom'])`% on the month after seasonal adjustment and `{python} fmt(stats['components_nsa_mom'])`% unadjusted. Over the year the category is up `{python} fmt(stats['components_yoy'])`%. The narrow index did more of the moving than the category around it.
+
+The release names that `{python} fmt(stats['assemblies_mom'])`% rise in the final-demand goods detail and again under processed goods for intermediate demand. It is one commodity index counted in two aggregations, not two price increases. Goods less foods and energy rose `{python} fmt(stats['core_goods_mom'])`% in the same month. The assemblies jump is large in its own index. It is not the month's broader goods print.
+
+In the chart the rust bars are the assemblies index and the navy line is electronic components and accessories. Both are unadjusted month changes, from `{python} stats['chart_start_month']` through `{python} stats['latest_month']`, so the seasonal factor is not what separates them.
+
+```{python}
+#| echo: true
+#| label: fig-assemblies
+#| fig-cap: "Assemblies rose again in November, after a larger month earlier in the year. The broader components category moved by less."
+#| fig-alt: "Bars for the assemblies index and a line for electronic components, both unadjusted month changes. The November bar is tall. The components line ends much lower."
+
+charts.assemblies(monthly, stats)
+```
+
+::: {.figure-source}
+Source: Bureau of Labor Statistics via the BLS public API. Not seasonally adjusted indexes WPU11786199 (printed circuit assemblies) and WPU1178 (electronic components and accessories). The published `{python} fmt(stats['components_sa_mom'])`% category print uses the seasonally adjusted index WPS1178.
+:::
+
+## Headline fell while the core rose again
+
+Final demand fell `{python} fmt(abs(stats['headline_mom']))`% in `{python} stats['latest_month']` after rising `{python} fmt(stats['headline_mom_prior'])`% in `{python} stats['prior_month']`, as goods fell `{python} fmt(abs(stats['goods_mom']))`% and services rose `{python} fmt(stats['services_mom'])`%. Goods less foods and energy rose `{python} fmt(stats['core_goods_mom'])`%, and trade margins, where the fuel-margin rebound sits, rose `{python} fmt(stats['trade_mom'])`%.
+
+A year rate compares a month with the same month a year earlier. From one month to the next it changes by approximately the new month's price change minus the change that drops out of the window. The final-demand year rate eased from `{python} fmt(stats['headline_yoy_prior'])`% to `{python} fmt(stats['headline_yoy'])`%, a step of `{python} fmt(abs(stats['yoy_step_headline']))` point. Unadjusted, final demand prices fell `{python} fmt2(abs(stats['headline_nsa_mom']))`% in `{python} stats['latest_month']`, and the `{python} stats['dropout_month']` change that left the window was a rise of `{python} fmt2(stats['headline_nsa_dropout'])`%. The other year rates in this post are calculated the same way.
+
+The index that also drops trade rose `{python} fmt(stats['core_mom'])`% in `{python} stats['latest_month']` and `{python} fmt(stats['core_mom_prior'])`% in `{python} stats['prior_month']`. At one decimal those months match, which is the sense in which the release calls them the same. At hundredths, `{python} stats['prior_month']` was `{python} fmt2(stats['core_mom_prior_hundredths'])`% and `{python} stats['latest_month']` was `{python} fmt2(stats['core_mom_hundredths'])`%. The year rate rose from `{python} fmt(stats['core_yoy_prior'])`% to `{python} fmt(stats['core_yoy'])`%, a step of `{python} fmt(stats['yoy_step_core'])` point. Unadjusted, that index rose `{python} fmt2(stats['core_nsa_mom'])`% in `{python} stats['latest_month']`, and the `{python} stats['dropout_month']` change that left the window was `{python} fmt2(stats['core_nsa_dropout'])`%.
+
+An index that drops foods and energy but keeps trade margins also printed `{python} fmt(stats['ex_food_energy_mom'])`% on the month and `{python} fmt(stats['ex_food_energy_yoy'])`% on the year. At hundredths the month was `{python} fmt2(stats['ex_food_energy_mom_hundredths'])`% and the year rate was `{python} fmt2(stats['ex_food_energy_yoy_hundredths'])`%, against `{python} fmt2(stats['core_mom_hundredths'])`% and `{python} fmt2(stats['core_yoy_hundredths'])`% for the index that also drops trade. The fuel-margin rebound is inside the first of those and outside the second. The one-decimal prints hide that.
+
+Consumer commodities less food and energy fell `{python} fmt(abs(stats['cpi_core_goods_mom']))`% in `{python} stats['latest_month']`. Producer goods less foods and energy rose `{python} fmt(stats['core_goods_mom'])`%. Those baskets are not the same, and the [consumer price post](https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/) from `{python} stats['prior_cpi_post_date']` is where the consumer side is laid out.
+
+In both panels the rust line is final demand and the navy line is final demand less foods, energy, and trade services. The top panel is the seasonally adjusted month change. The bottom panel is the unadjusted year rate.
+
+```{python}
+#| echo: true
+#| label: fig-headline-core
+#| fig-cap: "Final demand's month swung below zero while the core that drops foods, energy, and trade stayed near its prior pace. The year rate eased for final demand and edged up for that core."
+#| fig-alt: "Two panels. The top shows month changes, with final demand ending just below zero and the core just above. The bottom shows year rates, with final demand ending above the core."
+
+charts.headline_and_core(monthly, stats)
+```
+
+::: {.figure-source}
+Source: Bureau of Labor Statistics via the BLS public API. Seasonally adjusted month changes use WPSFD4 and WPSFD49116. Unadjusted year rates use WPUFD4 and WPUFD49116. The index that keeps trade margins, cited in the text, is WPSFD49104 and WPUFD49104.
+:::
+
+<p class="table-scroll-note">Scroll sideways for all columns.</p>
+
+::: {.table-scroll}
+
+| Series | November 2025 month, percent | November 26 month change, percent | October 26 year rate, percent | November 26 year rate, percent |
+|---|---:|---:|---:|---:|
+| Final demand | `{python} fmt_chg2(stats['headline_nsa_dropout'])` | `{python} fmt_chg2(stats['headline_nsa_mom'])` | `{python} fmt(stats['headline_yoy_prior'])` | `{python} fmt(stats['headline_yoy'])` |
+| Less foods, energy, and trade | `{python} fmt_chg2(stats['core_nsa_dropout'])` | `{python} fmt_chg2(stats['core_nsa_mom'])` | `{python} fmt(stats['core_yoy_prior'])` | `{python} fmt(stats['core_yoy'])` |
+
+:::
+
+Unadjusted month changes are the window that moves the year rate. The year-rate columns are the published one-decimal rates.
+
+## What this release says before the PCE report
+
+The [BEA release schedule](https://www.bea.gov/news/schedule) lists Personal Income and Outlays for `{python} stats['latest_month']` at `{python} stats['pce_release_time']` on `{python} stats['pce_release_date']`. That release includes the price index for personal consumption expenditures. Core PCE drops food and energy. It is the basket the Federal Reserve watches against its inflation goal. It is not the producer index in the previous section.
+
+The refinery decline and the pump decline are energy. They can move headline PCE. They do not enter core PCE. The fuel margin is the retailer spread inside the pump price. Core PCE does not add that margin again on top of gasoline.
+
+Two source indexes in this release do map into services inside that core: airline passenger services and securities brokerage. Airline passenger services rose `{python} fmt(stats['airline_sa_mom'])`% seasonally adjusted and fell `{python} fmt(abs(stats['airline_nsa_mom']))`% unadjusted. The year rate, from the unadjusted index, is `{python} fmt(stats['airline_yoy'])`%. BEA applies its own seasonal factors to PCE. The adjusted `{python} fmt(stats['airline_sa_mom'])`% is not a finished PCE airfare print.
+
+Securities brokerage, dealing, and investment advice is not seasonally adjusted. It rose `{python} fmt(stats['broker_mom'])`% on the month and `{python} fmt(stats['broker_yoy'])`% on the year. Portfolio management, also unadjusted, fell `{python} fmt(abs(stats['portfolio_mom']))`% on the month and is up `{python} fmt(stats['portfolio_yoy'])`% on the year. Those portfolio figures are context. Chapter 5 of the NIPA handbook is the source list for the two lines that map into PCE.
+
+This post does not turn those moves into a core PCE number. November weights are not in the PPI release. The producer index that rose `{python} fmt(stats['core_mom'])`% and is up `{python} fmt(stats['core_yoy'])`% prices domestic producers and drops trade margins. Core PCE prices what households buy, including imports, and the retail spread is already inside the purchaser price. The indexes can move together. They are not the same index.
+
+The top bar is airline passenger services with seasonal adjustment. The bar under it is the same index without that adjustment. Brokerage is not seasonally adjusted. Portfolio management is on the chart as context, and it is not seasonally adjusted. Gasoline is not on the chart.
+
+```{python}
+#| echo: true
+#| label: fig-pce-sources
+#| fig-cap: "Airline fares rose after seasonal adjustment and fell without it. Brokerage rose. Portfolio management is drawn as context. The bars are source indexes, not a core PCE print."
+#| fig-alt: "Four horizontal bars. Airline with seasonal adjustment and brokerage extend right of zero. Airline without adjustment and portfolio management sit just left of zero."
+
+charts.pce_sources(stats)
+```
+
+::: {.figure-source}
+Source: Bureau of Labor Statistics, [November 2026 PPI news release](https://www.bls.gov/news.release/archives/ppi_12152026.htm), via the BLS public API. WPS3022 is seasonally adjusted airline passenger services. WPU3022 is the unadjusted index. WPU401 is securities brokerage, dealing, and investment advice. WPU402 is portfolio management. The release date for PCE is the [BEA schedule](https://www.bea.gov/news/schedule).
+:::
+
+## Conclusion
+
+The fuel move is one product recorded twice, once as a lower refinery price and once as a wider retail spread. That is why the pump can fall by less than the refinery, and why final demand can fall while the index that drops foods, energy, and trade keeps rising. The calm goods print inside that core is an average. The assemblies line is the part that jumped, and the release counts that same index in final demand and in intermediate demand.
+
+### What it means for
+
+**The Fed.** Wait for the PCE report on `{python} stats['pce_release_date']` before reading this headline as progress on the inflation goal. Energy will not enter that core, and the fuel margin will not be added a second time on top of the pump price. The producer lines that can enter are airline fares and brokerage. The airfare input changes sign once seasonal adjustment is removed, and BEA will apply its own factors. Portfolio management is context, not one of those lines.
+
+**Markets.** Do not treat the goods-less-foods-and-energy print as a hardware cooldown. `{python} stats['assemblies_peak_month']` was a larger assemblies month than `{python} stats['latest_month']`, so `{python} stats['latest_month']` was not the first jump this year. The ex-trade core's hundredths moved from `{python} fmt2(stats['core_mom_prior_hundredths'])`% to `{python} fmt2(stats['core_mom_hundredths'])`%. An energy-led headline does not reset that path.
+
+**Households.** The price at the station is the pump, and the pump fell by less than the refinery. Retailer margins widened, and taxes, which this post does not separate, also keep the pump percent drop smaller.
+
+## Methodology & Data
+
+| Series | What it measures | Source |
+|---|---|---|
+| WPSFD4, WPUFD4 | Final demand. Adjusted month, unadjusted year rate. | [BLS PPI release](https://www.bls.gov/news.release/archives/ppi_12152026.htm) |
+| WPSFD41, WPSFD411, WPSFD412, WPSFD413 | Goods, foods, energy, and goods less foods and energy. Adjusted months. | [BLS](https://www.bls.gov/news.release/archives/ppi_12152026.htm) |
+| WPSFD42, WPSFD423, WPSFD422, WPSFD421 | Services, trade, transportation and warehousing, and other services. Adjusted months. | [BLS](https://www.bls.gov/news.release/archives/ppi_12152026.htm) |
+| WPSFD49116, WPUFD49116 | Final demand less foods, energy, and trade services. | [BLS](https://www.bls.gov/news.release/archives/ppi_12152026.htm) |
+| WPSFD49104, WPUFD49104 | Final demand less foods and energy. Trade margins stay in. | [BLS](https://www.bls.gov/news.release/archives/ppi_12152026.htm) |
+| WPS0571, WPU0571 | Gasoline at the producer level. The adjusted index is the `{python} fmt(stats['gasoline_mom'])`% print. | [BLS](https://www.bls.gov/news.release/archives/ppi_12152026.htm) |
+| WPS58F, WPU58F | Fuels and lubricants retailing, a margin index. | [BLS](https://www.bls.gov/news.release/archives/ppi_12152026.htm) |
+| CUSR0000SETB01, CUUR0000SETB01 | CPI gasoline, the pump. Adjusted month, unadjusted year rate. | [BLS CPI](https://www.bls.gov/news.release/cpi.nr0.htm) |
+| CUSR0000SACL1E | CPI commodities less food and energy. | [BLS CPI](https://www.bls.gov/news.release/cpi.nr0.htm) |
+| WPU11786199 | Printed circuit assemblies, loaded boards, modules, and consumer external modems. Not seasonally adjusted. | [BLS](https://data.bls.gov/timeseries/WPU11786199) |
+| WPS1178, WPU1178 | Electronic components and accessories. Adjusted month and unadjusted month. The year rate is unadjusted. | [BLS](https://data.bls.gov/timeseries/WPU1178) |
+| WPS3022, WPU3022 | Airline passenger services, adjusted and unadjusted. | [BLS](https://data.bls.gov/timeseries/WPS3022) |
+| WPU401 | Securities brokerage, dealing, and investment advice. Not seasonally adjusted. A PCE source in the NIPA handbook. | [BLS](https://data.bls.gov/timeseries/WPU401) |
+| WPU402 | Portfolio management. Not seasonally adjusted. Shown as context, not used here as a PCE source. | [BLS](https://data.bls.gov/timeseries/WPU402) |
+| NIPA Handbook, Chapter 5 | PCE source data for air transportation and securities commissions. | [BEA](https://www.bea.gov/resources/methodologies/nipa-handbook/pdf/chapter-05.pdf) |
+| BEA schedule | Date and clock for Personal Income and Outlays, `{python} stats['latest_month']`. | [BEA](https://www.bea.gov/news/schedule) |
+
+: Series used in this post. Month changes that the release seasonally adjusts are computed from the WPS index. Year rates are computed from the WPU index. The history here is the BLS file.
+
+---
+
+*Data current as of `{python} stats['data_current_as_of']`. `{python} stats['release_note']`*
