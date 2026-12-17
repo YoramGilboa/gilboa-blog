@@ -4,7 +4,7 @@ pagetitle: "November 2026 PPI: gasoline -15.6%, core +0.4%, 4.9% y/y"
 date: "2026-12-17"
 author: Yoram Gilboa
 categories: [economics, inflation, energy, federal reserve, data visualization]
-description: "Refinery gasoline fell 15.6% and the pump fell 8.6%. Fuel margins rose 27.4%. Final demand fell 0.1%. Ex-trade core PPI rose 0.4% and is up 4.9% over the year."
+description: "November producer prices dipped 0.1% on cheaper fuel, while station margins jumped 27.4% and ex-trade core PPI rose 0.4%, leaving the annual core rate at 4.9%."
 image: images/gate-pump-margin.png
 image-alt: "Three lines of month changes. Refinery gasoline and pump gasoline end below zero, with the refinery lower. Fuel retailer margins end above zero."
 title-block-banner: true
@@ -79,9 +79,9 @@ def fmt_chg2(n):
     return f"{n:+.2f}"
 ```
 
-Refinery gasoline fell `{python} fmt(abs(stats['gasoline_mom']))`% in `{python} stats['latest_month']`. The price at the pump fell `{python} fmt(abs(stats['pump_mom']))`%. Fuel retailer margins, the spread between what a station pays and what it charges, rose `{python} fmt(stats['margin_mom'])`% in the same month.
+November's Producer Price Index looked calm on the surface only because one commodity pulled both sides of the report at once. A sharp drop at the refinery gate dragged final demand goods lower, while fuel retailers widened their spreads, lifting services. Strip out foods, energy, and trade margins, and underlying producer inflation stayed firm for a second straight month.
 
-Final demand, the Producer Price Index for goods and services sold as finished output, still fell `{python} fmt(abs(stats['headline_mom']))`%. The index that drops foods, energy, and trade margins rose `{python} fmt(stats['core_mom'])`% for a second month and is up `{python} fmt(stats['core_yoy'])`% over the year. Goods less foods and energy rose `{python} fmt(stats['core_goods_mom'])`%, and one line in that basket, printed circuit assemblies, rose `{python} fmt(stats['assemblies_mom'])`%.
+That split matters heading into the `{python} stats['pce_release_date']` Personal Consumption Expenditures release. Inside core goods, a `{python} fmt(stats['assemblies_mom'])`% surge in printed circuit assemblies showed how much narrow hardware pressure is still sitting under a quiet headline. And among the producer lines that feed directly into core PCE, airline fares rose after seasonal adjustment and securities brokerage rose.
 
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
