@@ -202,9 +202,21 @@ def parse_bea(html: str) -> tuple[str, str, str]:
     return us_date(parsed), "8:30 a.m.", f"{parsed.strftime('%B')} {parsed.day}"
 
 
+def repo_root(start: Path) -> Path:
+    """Directory that contains _quarto.yml, from a draft or a published post."""
+    for folder in (start, *start.parents):
+        if (folder / "_quarto.yml").is_file():
+            return folder
+    raise RuntimeError(f"Could not find _quarto.yml above {start}")
+
+
 def prior_cpi_labels() -> dict[str, str]:
-    """Date of the published November CPI post, read from its front matter."""
-    qmd = POST_DIR.parents[1] / "2026-12-10-fed-hike-dots-november-cpi" / "index.qmd"
+    """Date of the published November CPI post, read from its front matter.
+
+    Walk to the repo root first. A fixed parents[1] path only works while
+    this post sits in posts/drafts/.
+    """
+    qmd = repo_root(POST_DIR) / "posts" / "2026-12-10-fed-hike-dots-november-cpi" / "index.qmd"
     if not qmd.is_file():
         raise RuntimeError(f"Published CPI post is missing: {qmd}")
     match = re.search(r'^date:\s*"(\d{4}-\d{2}-\d{2})"', qmd.read_text(encoding="utf-8"), re.M)

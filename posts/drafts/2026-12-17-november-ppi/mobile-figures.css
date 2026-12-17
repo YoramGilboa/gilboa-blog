@@ -14,12 +14,25 @@
 
 }
 
+.table-scroll-note {
+  display: none;
+  margin: 0 0 0.35rem 0;
+  font-size: 0.85rem;
+  color: #5c6b7a;
+}
+
 .table-scroll {
   max-width: 100%;
   overflow-x: auto;
 }
 
+@media (max-width: 767px) {
+  .table-scroll-note {
+    display: block;
+  }
+}
+
 .table-scroll table {
-  min-width: 40rem;
+  width: 100%;
   margin-bottom: 0.4rem;
 }

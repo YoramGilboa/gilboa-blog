@@ -2,5 +2,5 @@
   "status": "PASS",
   "reviewed_at": "2026-12-17T17:20:00Z",
   "reviewer": "blog-final-review",
-  "notes": "One fix round after the independent review scored 8.91 at d7b335b. Portfolio management is context. Airline passenger services and securities brokerage are the PCE source lines, with the NIPA Handbook chapter 5 link in Methodology. The assemblies section opens from the 0.4% core-goods rise. The wire list in the core section is one sentence. Margin months and year rates are two paragraphs. Dates come from stats. The year-rate table scrolls at 400px. Limitations are in the Note on data. The FRED WPSFD4 note is in the pipeline log. Description is 159 characters and names the ex-trade core."
+  "notes": "Third fix round after the 9.10 review at 76897be. Step 04 finds the published CPI post by walking to _quarto.yml, and that step passes from posts/drafts and from posts/<slug>. Households no longer assign the whole pump gap to margins. The assemblies caveat is one sentence. The year-rate table still scrolls at 400px, with a sideways-scroll note."
 }

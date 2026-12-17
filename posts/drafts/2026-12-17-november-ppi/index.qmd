@@ -81,7 +81,7 @@ def fmt_chg2(n):
 
 Refinery gasoline fell `{python} fmt(abs(stats['gasoline_mom']))`% in `{python} stats['latest_month']`. The price at the pump fell `{python} fmt(abs(stats['pump_mom']))`%. Fuel retailer margins, the spread between what a station pays and what it charges, rose `{python} fmt(stats['margin_mom'])`% in the same month.
 
-Final demand, the Producer Price Index for goods and services sold as finished output, still fell `{python} fmt(abs(stats['headline_mom']))`%. The index that drops foods, energy, and trade margins rose `{python} fmt(stats['core_mom'])`% for a second month and is up `{python} fmt(stats['core_yoy'])`% over the year. Goods less foods and energy rose `{python} fmt(stats['core_goods_mom'])`% inside that split, and one line in that basket, printed circuit assemblies, rose `{python} fmt(stats['assemblies_mom'])`%.
+Final demand, the Producer Price Index for goods and services sold as finished output, still fell `{python} fmt(abs(stats['headline_mom']))`%. The index that drops foods, energy, and trade margins rose `{python} fmt(stats['core_mom'])`% for a second month and is up `{python} fmt(stats['core_yoy'])`% over the year. Goods less foods and energy rose `{python} fmt(stats['core_goods_mom'])`%, and one line in that basket, printed circuit assemblies, rose `{python} fmt(stats['assemblies_mom'])`%.
 
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
@@ -175,7 +175,7 @@ The margin move is a rebound, not a one-month shock. The margin index fell `{pyt
 
 The monthly drop does not undo the year. Over the year the margin index is up `{python} fmt(stats['margin_yoy'])`%, refinery gasoline is up `{python} fmt(stats['gasoline_yoy'])`%, and pump gasoline is up `{python} fmt(stats['pump_yoy'])`%.
 
-The [consumer price post](https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/) from `{python} stats['prior_cpi_post_date']` covered the consumer basket. This comparison stops at the refinery, the pump, and the spread. The goods basket with energy removed is the next question, and one line inside it did not cool.
+The [consumer price post](https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/) from `{python} stats['prior_cpi_post_date']` covered the consumer basket. This comparison stops at the refinery, the pump, and the spread. Next is goods less foods and energy, where one line jumped.
 
 In the chart the rust line is refinery gasoline, the gold line is pump gasoline, and the green line is fuel retailer margins. All three are seasonally adjusted changes from the prior month, from `{python} stats['chart_start_month']` through `{python} stats['latest_month']`.
 
@@ -194,7 +194,7 @@ Source: Bureau of Labor Statistics, [November 2026 PPI news release](https://www
 
 ## Circuit assemblies jumped inside a narrow index
 
-The `{python} fmt(stats['core_goods_mom'])`% rise in goods less foods and energy came with one striking detail: printed circuit assemblies rose `{python} fmt(stats['assemblies_mom'])`%. That is why a calm goods reading can hide a much larger move in the hardware that goes into servers and networking equipment. The average is quiet. The line is not. It is not a price for graphics processors or for the servers they go into.
+The `{python} fmt(stats['core_goods_mom'])`% rise in goods less foods and energy came with one striking detail: printed circuit assemblies rose `{python} fmt(stats['assemblies_mom'])`%. A calm goods reading can still hide a much larger move in one narrow line. The average is quiet. The line is not. The index is printed circuit assemblies, loaded boards, modules, and consumer external modems, not a price for graphics processors or for the servers they go into.
 
 BLS does not seasonally adjust the assemblies index. It rose `{python} fmt(stats['assemblies_mom'])`% from `{python} stats['prior_month']` to `{python} stats['latest_month']`. `{python} stats['prior_month']` itself was up `{python} fmt(stats['assemblies_mom_prior'])`%. The largest month of 2026 was `{python} stats['assemblies_peak_month']`, at `{python} fmt(stats['assemblies_peak_mom'])`%. From a year earlier the index is up `{python} fmt(stats['assemblies_yoy'])`%.
 
@@ -244,6 +244,8 @@ charts.headline_and_core(monthly, stats)
 Source: Bureau of Labor Statistics via the BLS public API. Seasonally adjusted month changes use WPSFD4 and WPSFD49116. Unadjusted year rates use WPUFD4 and WPUFD49116. The index that keeps trade margins, cited in the text, is WPSFD49104 and WPUFD49104.
 :::
 
+<p class="table-scroll-note">Scroll sideways for all columns.</p>
+
 ::: {.table-scroll}
 
 | Series | November 2025 month, percent | November 26 month change, percent | October 26 year rate, percent | November 26 year rate, percent |
@@ -290,9 +292,9 @@ The fuel move is one product recorded twice, once as a lower refinery price and 
 
 **The Fed.** Wait for the PCE report on `{python} stats['pce_release_date']` before reading this headline as progress on the inflation goal. Energy will not enter that core, and the fuel margin will not be added a second time on top of the pump price. The producer lines that can enter are airline fares and brokerage. The airfare input changes sign once seasonal adjustment is removed, and BEA will apply its own factors. Portfolio management is context, not one of those lines.
 
-**Markets.** Do not treat the goods-less-foods-and-energy print as a hardware cooldown. `{python} stats['assemblies_peak_month']` was a larger assemblies month than `{python} stats['latest_month']`, so the pressure was already in the year. The ex-trade core's hundredths moved from `{python} fmt2(stats['core_mom_prior_hundredths'])`% to `{python} fmt2(stats['core_mom_hundredths'])`%. An energy-led headline does not reset that path.
+**Markets.** Do not treat the goods-less-foods-and-energy print as a hardware cooldown. `{python} stats['assemblies_peak_month']` was a larger assemblies month than `{python} stats['latest_month']`, so `{python} stats['latest_month']` was not the first jump this year. The ex-trade core's hundredths moved from `{python} fmt2(stats['core_mom_prior_hundredths'])`% to `{python} fmt2(stats['core_mom_hundredths'])`%. An energy-led headline does not reset that path.
 
-**Households.** The price at the station is the pump, and the station kept part of the refinery decline by widening the spread on the way down. The year is still a high-price year at the gate and at the pump.
+**Households.** The price at the station is the pump, and the pump fell by less than the refinery. Retailer margins widened, and taxes, which this post does not separate, also keep the pump percent drop smaller.
 
 ## Methodology & Data
 
