@@ -12,9 +12,14 @@
     height: auto;
   }
 
-  body.compact-charts #quarto-document-content table {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-  }
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  min-width: 40rem;
+  margin-bottom: 0.4rem;
 }

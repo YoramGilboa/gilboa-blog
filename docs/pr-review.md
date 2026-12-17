@@ -17,7 +17,11 @@ push that runs `.github/workflows/publish.yml`. Do not push `main` yourself.
    fails, fix the named items once and ask for one new score. Do not keep
    rescoring.
 6. When the owner says publish, remove `draft: true`, move the folder to
-   `posts/<slug>/`, refresh `_freeze/`, and push the same branch.
+   `posts/<slug>/`, refresh `_freeze/`, and push the same branch. A draft
+   that listed `../../../styles.css` was counting on the extra `drafts/`
+   folder. The site project already includes `styles.css`. Drop that
+   relative path, or rewrite it to `../../styles.css`, before the move.
+   `mobile-figures.css` sits next to the post and does not change.
 7. Merge the pull request. `publish.yml` deploys `main` to `gh-pages`.
 
 The checklist in `.github/pull_request_template.md` matches these steps.

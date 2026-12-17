@@ -173,7 +173,7 @@ def parse_release(html: str) -> dict:
     return parsed
 
 
-def parse_bea(html: str) -> tuple[str, str]:
+def parse_bea(html: str) -> tuple[str, str, str]:
     """The November 2026 personal income row on the BEA schedule.
 
     The date cell in that row does not repeat the year. The title in the
@@ -199,7 +199,22 @@ def parse_bea(html: str) -> tuple[str, str]:
     clock = raw_time.lower().replace(" ", "")
     if clock != "8:30am":
         raise RuntimeError(f"Unexpected BEA clock: {raw_time}")
-    return us_date(parsed), "8:30 a.m."
+    return us_date(parsed), "8:30 a.m.", f"{parsed.strftime('%B')} {parsed.day}"
+
+
+def prior_cpi_labels() -> dict[str, str]:
+    """Date of the published November CPI post, read from its front matter."""
+    qmd = POST_DIR.parents[1] / "2026-12-10-fed-hike-dots-november-cpi" / "index.qmd"
+    if not qmd.is_file():
+        raise RuntimeError(f"Published CPI post is missing: {qmd}")
+    match = re.search(r'^date:\s*"(\d{4}-\d{2}-\d{2})"', qmd.read_text(encoding="utf-8"), re.M)
+    if not match:
+        raise RuntimeError(f"{qmd} has no date field")
+    stamp = datetime.strptime(match.group(1), "%Y-%m-%d")
+    return {
+        "prior_cpi_post_date": us_date(stamp),
+        "prior_cpi_post_label": f"{stamp.strftime('%B')} {stamp.day}",
+    }
 
 
 def check_print(name: str, computed: float, published: float) -> None:
@@ -229,7 +244,8 @@ def main() -> None:
         require_title(titles, bls_id, phrase)
 
     parsed = parse_release(html)
-    pce_date, pce_time = parse_bea(bea_html)
+    pce_date, pce_time, pce_label = parse_bea(bea_html)
+    prior_cpi = prior_cpi_labels()
 
     # Adjusted prints use the seasonally adjusted index. Brokerage and
     # portfolio management carry footnote 2, so their published month
@@ -302,6 +318,9 @@ def main() -> None:
         "release_time": "8:30 a.m. ET",
         "pce_release_date": pce_date,
         "pce_release_time": pce_time,
+        "pce_release_label": pce_label,
+        "prior_cpi_post_date": prior_cpi["prior_cpi_post_date"],
+        "prior_cpi_post_label": prior_cpi["prior_cpi_post_label"],
         "data_current_as_of": us_date(fetched),
         "release_note": (
             f"November 2026 producer prices were released at 8:30 a.m. ET on {us_date(release_on)}. "
@@ -391,6 +410,7 @@ def main() -> None:
         f"Assemblies series {titles['WPU11786199']}.",
         f"Airline series {titles['WPS3022']}.",
         f"FRED probe: {sources.get('fred_probe', {}).get('status')}.",
+        "A FRED download of WPSFD4 did not return a file when this snapshot was locked. The history in the post is the BLS file.",
         "",
     ]
     (LOG_DIR / "pipeline_log.md").write_text("\n".join(log), encoding="utf-8")

@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "reviewed_at": "2026-12-17T14:54:00Z",
+  "reviewed_at": "2026-12-17T17:20:00Z",
   "reviewer": "blog-final-review",
-  "notes": "Editor score 9.6. Accuracy 9.7, flow 9.5, consistency 9.6, charts 9.5, SEO 9.5. No component below 8.0. Every published one-decimal print matches the rounded BLS index. The pump ratio is labeled as a ratio of percent declines, not a dollar share. The two cores that both print 0.4% and 4.9% are split at hundredths. Airline adjusted and unadjusted moves have opposite signs and are drawn as separate bars. Assemblies are one commodity index, not a GPU price, and February 26 is the larger month. H1, dek, and pagetitle stay distinct. Chart labels were checked on the page at desktop width and at 400px. The components label sits clear of the November bar."
+  "notes": "One fix round after the independent review scored 8.91 at d7b335b. Portfolio management is context. Airline passenger services and securities brokerage are the PCE source lines, with the NIPA Handbook chapter 5 link in Methodology. The assemblies section opens from the 0.4% core-goods rise. The wire list in the core section is one sentence. Margin months and year rates are two paragraphs. Dates come from stats. The year-rate table scrolls at 400px. Limitations are in the Note on data. The FRED WPSFD4 note is in the pipeline log. Description is 159 characters and names the ex-trade core."
 }
