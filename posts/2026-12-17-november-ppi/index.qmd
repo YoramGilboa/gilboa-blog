@@ -79,9 +79,9 @@ def fmt_chg2(n):
     return f"{n:+.2f}"
 ```
 
-November's Producer Price Index looked calm on the surface only because one commodity pulled both sides of the report at once. A sharp drop at the refinery gate dragged final demand goods lower, while fuel retailers recaptured part of that gap in wider spreads, lifting services. Strip out foods, energy, and trade margins, and underlying producer inflation stayed firm for a second straight month.
+November's Producer Price Index looked calm on the surface only because one commodity pulled both sides of the report at once. A sharp drop at the refinery gate dragged final demand goods lower, while fuel retailers widened their spreads, lifting services. Strip out foods, energy, and trade margins, and underlying producer inflation stayed firm for a second straight month.
 
-That split matters heading into the `{python} stats['pce_release_date']` Personal Consumption Expenditures release. Inside core goods, a `{python} fmt(stats['assemblies_mom'])`% surge in printed circuit assemblies showed how much narrow hardware pressure is still sitting under a quiet headline. And among the producer lines that feed directly into core PCE, airline fares and securities brokerage both moved higher.
+That split matters heading into the `{python} stats['pce_release_date']` Personal Consumption Expenditures release. Inside core goods, a `{python} fmt(stats['assemblies_mom'])`% surge in printed circuit assemblies showed how much narrow hardware pressure is still sitting under a quiet headline. And among the producer lines that feed directly into core PCE, airline fares rose after seasonal adjustment and securities brokerage rose.
 
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
