@@ -1,0 +1,163 @@
+{
+  "fetched_at": "2026-12-17T12:34:23Z",
+  "release_url": "https://www.bls.gov/news.release/archives/ppi_12152026.htm",
+  "bea_schedule_url": "https://www.bea.gov/news/schedule",
+  "bls_api": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "fred_probe": {
+    "status": "unavailable",
+    "detail": "HTTPError: HTTP Error 404: Not Found"
+  },
+  "fred_note": "Commodity series ids are the ids FRED uses for those BLS indexes. The history in this snapshot is the BLS API file. The FRED graph download did not return a body on this run.",
+  "series": [
+    {
+      "name": "headline_sa",
+      "bls_id": "WPSFD4",
+      "adjustment": "sa"
+    },
+    {
+      "name": "headline_nsa",
+      "bls_id": "WPUFD4",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "goods_sa",
+      "bls_id": "WPSFD41",
+      "adjustment": "sa"
+    },
+    {
+      "name": "foods_sa",
+      "bls_id": "WPSFD411",
+      "adjustment": "sa"
+    },
+    {
+      "name": "energy_sa",
+      "bls_id": "WPSFD412",
+      "adjustment": "sa"
+    },
+    {
+      "name": "core_goods_sa",
+      "bls_id": "WPSFD413",
+      "adjustment": "sa"
+    },
+    {
+      "name": "services_sa",
+      "bls_id": "WPSFD42",
+      "adjustment": "sa"
+    },
+    {
+      "name": "trade_sa",
+      "bls_id": "WPSFD423",
+      "adjustment": "sa"
+    },
+    {
+      "name": "transport_sa",
+      "bls_id": "WPSFD422",
+      "adjustment": "sa"
+    },
+    {
+      "name": "other_services_sa",
+      "bls_id": "WPSFD421",
+      "adjustment": "sa"
+    },
+    {
+      "name": "core_sa",
+      "bls_id": "WPSFD49116",
+      "adjustment": "sa"
+    },
+    {
+      "name": "core_nsa",
+      "bls_id": "WPUFD49116",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "ex_food_energy_sa",
+      "bls_id": "WPSFD49104",
+      "adjustment": "sa"
+    },
+    {
+      "name": "ex_food_energy_nsa",
+      "bls_id": "WPUFD49104",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "gasoline_sa",
+      "bls_id": "WPS0571",
+      "adjustment": "sa"
+    },
+    {
+      "name": "gasoline_nsa",
+      "bls_id": "WPU0571",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "margin_sa",
+      "bls_id": "WPS58F",
+      "adjustment": "sa"
+    },
+    {
+      "name": "margin_nsa",
+      "bls_id": "WPU58F",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "airline_sa",
+      "bls_id": "WPS3022",
+      "adjustment": "sa"
+    },
+    {
+      "name": "airline_nsa",
+      "bls_id": "WPU3022",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "broker_nsa",
+      "bls_id": "WPU401",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "portfolio_nsa",
+      "bls_id": "WPU402",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "assemblies_nsa",
+      "bls_id": "WPU11786199",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "components_sa",
+      "bls_id": "WPS1178",
+      "adjustment": "sa"
+    },
+    {
+      "name": "components_nsa",
+      "bls_id": "WPU1178",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "pump_sa",
+      "bls_id": "CUSR0000SETB01",
+      "adjustment": "sa"
+    },
+    {
+      "name": "pump_nsa",
+      "bls_id": "CUUR0000SETB01",
+      "adjustment": "nsa"
+    },
+    {
+      "name": "cpi_core_goods_sa",
+      "bls_id": "CUSR0000SACL1E",
+      "adjustment": "sa"
+    }
+  ],
+  "documents": {
+    "bls_ppi_release.html": "https://www.bls.gov/news.release/archives/ppi_12152026.htm",
+    "bea_schedule.html": "https://www.bea.gov/news/schedule"
+  },
+  "snapshot_sha256": {
+    "bls_indexes.csv": "1865c5eade38861dcc0e973fdd3e27c2a0ff2bbecefa71dff8cd8e8cb28edfcc",
+    "bls_series_titles.json": "06c5b188f08b148b833ba8b0432af3e02395eb31cbddfdfdf5c7cb81801c3f64",
+    "bls_ppi_release.html": "73fba3f7249838289f9ba0471c76c7db4c38223df4d469fea187a5cde64ebc3e",
+    "bea_schedule.html": "5be14e8e4588b832d5b8edfac73dcd2adc511d9f0a1d4521dacbedaa2423b3bc"
+  }
+}
