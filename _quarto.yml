@@ -7,6 +7,7 @@ project:
   # Rewrite sitemap locs to clean URLs after Quarto emit (see tools/seo_post_render.py).
   post-render:
     - tools/seo_post_render.py
+    - tools/expand_fig_alt.py
   # posts/drafts/** stays out of every render. website.draft-mode: gone
   # makes `quarto preview` on that path emit nothing.
   # posts/preview/ stays in the project. An explicit

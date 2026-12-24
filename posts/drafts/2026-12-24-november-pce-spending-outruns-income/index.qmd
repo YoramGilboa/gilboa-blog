@@ -4,7 +4,7 @@ pagetitle: "November 2026 PCE: real spending up 2.5%, saving rate 4.2%"
 date: "2026-12-24"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, data visualization]
-description: "Household purchases ran ahead of market income through November. Ongoing transfers and a lower saving rate covered the twelve-month gap between the two."
+description: "November real PCE climbed 2.5% as non-transfer income rose 0.9%. Ongoing transfers and a saving rate down to 4.2% from 4.9% bridged the twelve-month gap."
 image: images/funding-bars.png
 image-alt: "Horizontal bars of the twelve-month change in consumer spending. Wages are the longest bar. Other market income, government social benefits, interest income, and lower saving follow. Interest and transfer payments are a small negative bar."
 title-block-banner: true
@@ -186,7 +186,7 @@ In the chart the rust line is real PCE, the navy line is real disposable income,
 #| echo: true
 #| label: fig-real-gap
 #| fig-cap: "Over the year through November, real consumer spending grew faster than real disposable income, and faster still than real income excluding transfers."
-#| fig-alt: "Three lines of twelve-month rates. Real PCE ends above real disposable income. Real income excluding transfers ends lowest of the three."
+#| fig-alt: "{python} stats['real_gap_fig_alt']"
 
 charts.real_gap(monthly, stats)
 ```
@@ -203,7 +203,7 @@ Rearranged this way, the accounts split the `{python} money(stats['pce_12m_dol']
 
 The bars add up to the PCE increase, apart from `{python} fmt(stats['funding_residual_dol'])` billion of rounding in the published tenths. Wages are the largest single piece, yet benefits and lower saving together still supplied `{python} money(stats['gov_benefits_12m_dol'] + stats['saving_support_12m_dol'])` billion.
 
-In percentage terms, wages rose `{python} fmt(stats['wages_yoy'])`% over the year, interest income `{python} fmt(stats['interest_income_yoy'])`%, and government social benefits `{python} fmt(stats['gov_benefits_yoy'])`%. Personal income rose `{python} fmt(stats['pi_yoy'])`% and disposable income `{python} fmt(stats['dpi_yoy'])`%. Spending still grew faster than income, which is the same thing as the decline in saving.
+In percentage terms, wages rose `{python} fmt(stats['wages_yoy'])`% over the year, interest income `{python} fmt(stats['interest_income_yoy'])`%, and government social benefits `{python} fmt(stats['gov_benefits_yoy'])`%. Personal income rose `{python} fmt(stats['pi_yoy'])`% and disposable income `{python} fmt(stats['dpi_yoy'])`%. The accounts measure personal saving on its own: it fell `{python} money(stats['saving_12m_dol'])` billion over the same twelve months.
 
 Each bar is a twelve-month change in billions of dollars at an annual rate. Other market income is shown net of taxes and contributions, lower saving is the decline in personal saving, and the last bar is the rise in interest payments and personal transfer payments.
 
@@ -211,7 +211,7 @@ Each bar is a twelve-month change in billions of dollars at an annual rate. Othe
 #| echo: true
 #| label: fig-funding
 #| fig-cap: "Wages funded the largest share of the twelve-month rise in consumer spending. Benefits, interest income, other market income, and lower saving supplied the rest, after a small rise in interest and transfer payments."
-#| fig-alt: "Horizontal bars of twelve-month dollar changes. Wages are the longest positive bar. Interest and transfer payments are a short bar to the left of zero."
+#| fig-alt: "{python} stats['funding_fig_alt']"
 
 charts.funding_bars(stats)
 ```
@@ -252,7 +252,7 @@ The rust bars show other social benefits and the navy bars show Medicare benefit
 #| echo: true
 #| label: fig-rebate-path
 #| fig-cap: "Other social benefits jumped in October and fell in November. Medicare benefits rose by similar amounts in both months. BEA placed the one-time rebate payments in October, without publishing a dollar figure."
-#| fig-alt: "Paired bars for month changes in 2026. Other social benefits spike in October and drop in November. Medicare bars stay near the same positive height each month."
+#| fig-alt: "{python} stats['rebate_fig_alt']"
 
 charts.rebate_path(monthly, stats)
 ```
@@ -273,7 +273,7 @@ The line traces the saving rate, with `{python} stats['year_ago_month']` and `{p
 #| echo: true
 #| label: fig-saving-rate
 #| fig-cap: "The saving rate ended November below its year-earlier level, after a dip through September and a partial rebound in October. October's first published rate was later revised."
-#| fig-alt: "A line of the personal saving rate from January 2024 through November 26. The line ends lower than the November 2025 point. An open circle marks October 26."
+#| fig-alt: "{python} stats['saving_fig_alt']"
 
 charts.saving_rate(monthly, stats)
 ```
@@ -284,7 +284,7 @@ Source: BEA via FRED, `PSAVERT`. The October first print is from the [`{python} 
 
 ## Conclusion
 
-Real spending rose faster than real income excluding transfers, and the income accounts show where the difference came from. Current-dollar PCE rose `{python} money(stats['pce_12m_dol'])` billion over the year. Of that increase, wages supplied `{python} money(stats['wages_12m_dol'])` billion, government social benefits `{python} money(stats['gov_benefits_12m_dol'])` billion, lower saving `{python} money(stats['saving_support_12m_dol'])` billion, and interest income `{python} money(stats['interest_12m_dol'])` billion. October's one-time rebate payments were recorded in other social benefits and reversed in November, so they shift the monthly timing within a twelve-month rise in benefits, and BEA does not publish them as a dollar line.
+Real spending rose faster than real income excluding transfers, and the income accounts show where the difference came from. Current-dollar PCE rose `{python} money(stats['pce_12m_dol'])` billion over the year. Of that increase, wages supplied `{python} money(stats['wages_12m_dol'])` billion, government social benefits `{python} money(stats['gov_benefits_12m_dol'])` billion, lower saving `{python} money(stats['saving_support_12m_dol'])` billion, and interest income `{python} money(stats['interest_12m_dol'])` billion. October's one-time rebate payments were recorded in other social benefits and reversed in November. That is a monthly timing swing inside the benefits line. The twelve-month rise in benefits is the funding piece, and BEA does not publish the rebate as a dollar line.
 
 In rates, real PCE is up `{python} fmt(stats['real_pce_yoy'])`% over twelve months and real personal income excluding transfers is up `{python} fmt(stats['real_ex_transfer_yoy'])`%, while the saving rate fell from `{python} fmt(stats['saving_rate_year_ago'])`% to `{python} fmt(stats['saving_rate'])`%. The identity ties the three together: purchases that market income did not cover were paid for by transfers and by saving less.
 

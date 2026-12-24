@@ -1,6 +1,12 @@
 /* This draft only. The site stylesheet forces chart images to 800px
    below 768px, which hides the latest point until the reader scrolls.
    Scale these figures to the column instead. */
+
+/* Source lines inherit #94a3b8 from the site stylesheet. Darken them
+   so the 0.72rem text meets WCAG AA on white. */
+body.compact-charts #quarto-document-content .figure-source {
+  color: #5b6472;
+}
 @media (max-width: 767px) {
   body.compact-charts #quarto-document-content .quarto-figure figure {
     overflow-x: visible;

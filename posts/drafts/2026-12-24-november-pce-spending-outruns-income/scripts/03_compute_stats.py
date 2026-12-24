@@ -309,6 +309,24 @@ def main() -> None:
         "year_ago_month": month_label(NOV_2025),
         "january_month": month_label(pd.Timestamp("2026-01-01")),
         "chart_start_month": month_label(pd.Timestamp("2024-01-01")),
+        "real_gap_fig_alt": (
+            "Three lines of twelve-month rates from "
+            f"{month_label(pd.Timestamp('2024-01-01'))} through {month_label(NOV)}. "
+            "Real PCE ends above real disposable income. "
+            "Real income excluding transfers ends lowest of the three."
+        ),
+        "funding_fig_alt": (
+            "Horizontal bars of twelve-month dollar changes from "
+            f"{month_label(NOV_2025)} to {month_label(NOV)}. "
+            "Wages are the longest positive bar. "
+            "Interest and transfer payments are a short bar to the left of zero."
+        ),
+        "rebate_fig_alt": (
+            "Paired bars for month changes from "
+            f"{month_label(pd.Timestamp('2026-01-01'))} through {month_label(NOV)}. "
+            f"Other social benefits spike in {month_label(OCT)} and drop in {month_label(NOV)}. "
+            "Medicare bars stay near the same positive height each month."
+        ),
         "saving_fig_alt": (
             "A line of the personal saving rate from "
             f"{month_label(pd.Timestamp('2024-01-01'))} through {month_label(NOV)}. "

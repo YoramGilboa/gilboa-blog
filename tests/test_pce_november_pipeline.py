@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,6 +30,25 @@ def load_fetch():
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def relative_luminance(hex_color: str) -> float:
+    value = hex_color.lstrip("#")
+    channels = [int(value[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+
+    def linear(channel: float) -> float:
+        if channel <= 0.04045:
+            return channel / 12.92
+        return ((channel + 0.055) / 1.055) ** 2.4
+
+    red, green, blue = (linear(channel) for channel in channels)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast_ratio(foreground: str, background: str) -> float:
+    lighter = max(relative_luminance(foreground), relative_luminance(background))
+    darker = min(relative_luminance(foreground), relative_luminance(background))
+    return (lighter + 0.05) / (darker + 0.05)
 
 
 def write_refresh(folder: Path, fetch, fetched_at: str, mutate: str | None = None) -> None:
@@ -126,6 +146,16 @@ class NovemberPcePipelineTests(unittest.TestCase):
         self.assertIn("font-size: 0.74rem; color: #6b6b6b;", text)
         self.assertNotIn("#8a8a8a", text)
 
+    def test_figure_source_contrast_on_white(self):
+        css = (POST / "mobile-figures.css").read_text(encoding="utf-8")
+        match = re.search(
+            r"\.figure-source\s*\{[^}]*color:\s*(#[0-9a-fA-F]{6})",
+            css,
+        )
+        self.assertIsNotNone(match, "mobile-figures.css must set .figure-source color")
+        ratio = contrast_ratio(match.group(1), "#ffffff")
+        self.assertGreaterEqual(ratio, 4.5)
+
     def test_refresh_without_key_requires_fred_api_key(self):
         fetch = load_fetch()
         old = __import__("os").environ.pop("FRED_API_KEY", None)
@@ -154,8 +184,24 @@ class NovemberPcePipelineTests(unittest.TestCase):
         self.assertEqual(stats["saving_rate"], 4.2)
         self.assertEqual(stats["saving_rate_year_ago"], 4.9)
         self.assertEqual(stats["transfers_nov_dol"], -18.9)
-        self.assertIn(stats["saving_fig_alt"], text)
+        self.assertIn("stats['saving_fig_alt']", text)
         self.assertEqual(stats["october_release_date"], "11/25/26")
+
+    def test_fig_alt_has_no_hardcoded_calendar_dates(self):
+        text = (POST / "index.qmd").read_text(encoding="utf-8")
+        fig_alt_lines = [
+            line for line in text.splitlines() if line.lstrip().startswith("#| fig-alt:")
+        ]
+        self.assertEqual(len(fig_alt_lines), 4)
+        month = re.compile(
+            r"\b(January|February|March|April|May|June|July|August|"
+            r"September|October|November|December)\b"
+        )
+        year = re.compile(r"\b(?:19|20)\d{2}\b|\b26\b")
+        for line in fig_alt_lines:
+            self.assertIsNone(month.search(line), line)
+            self.assertIsNone(year.search(line), line)
+            self.assertIn("stats[", line)
 
 
 if __name__ == "__main__":
