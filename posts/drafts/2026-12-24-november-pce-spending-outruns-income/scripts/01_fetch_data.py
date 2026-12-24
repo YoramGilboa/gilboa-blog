@@ -12,8 +12,11 @@ data/raw/sources.json against its SHA-256. Later scripts read data/raw/,
 never the refresh folder.
 
 Monthly income, outlay, and price series come from FRED, which republishes
-the BEA NIPA estimates. If FRED_API_KEY is set, the download uses fredapi.
-If the key is absent, the download uses FRED's public CSV endpoint.
+the BEA NIPA estimates. A vintage-pinned --refresh requires FRED_API_KEY
+and requests realtime_start and realtime_end equal to the 2026-12-23
+release date. The public CSV endpoint is not vintage-aware, so --refresh
+fails without a key. The default verify command checks the committed
+snapshot and does not need a key.
 The November and October 2026 BEA releases and the November historical
 comparison workbook are saved as documents. The CMS FAQ URL is recorded
 because the BEA release links it. The FAQ page itself is not stored.
@@ -39,6 +42,7 @@ RAW_DIR = POST_DIR / "data" / "raw"
 REFRESH_DIR = RAW_DIR / "refresh"
 
 USER_AGENT = "Mozilla/5.0 (compatible; gilboa-blog/1.0; +https://gilboa.blog)"
+ANALYSIS_VINTAGE = "2026-12-23"
 
 # Friendly name, FRED id. Monthly NIPA dollars are seasonally adjusted
 # annual rates. Real series are chained 2017 dollars, also annual rates.
@@ -113,7 +117,11 @@ def fetch_bytes(url: str, timeout: int) -> bytes:
 def fetch_fred_api(series_id: str, api_key: str) -> pd.Series:
     from fredapi import Fred
 
-    series = Fred(api_key=api_key).get_series(series_id)
+    series = Fred(api_key=api_key).get_series(
+        series_id,
+        realtime_start=ANALYSIS_VINTAGE,
+        realtime_end=ANALYSIS_VINTAGE,
+    )
     series.index = pd.to_datetime(series.index)
     series = pd.to_numeric(series, errors="coerce").dropna().sort_index()
     series.name = series_id
@@ -138,13 +146,15 @@ def fetch_fred_csv(series_id: str) -> pd.Series:
 
 def fetch_fred_monthly() -> tuple[pd.DataFrame, str]:
     api_key = os.environ.get("FRED_API_KEY", "").strip()
-    source = "fredapi" if api_key else "fredgraph.csv"
+    if not api_key:
+        raise RuntimeError(
+            "Vintage-pinned --refresh requires FRED_API_KEY. "
+            "The default command verifies the committed snapshot without a key."
+        )
+    source = "fredapi"
     columns = {}
     for friendly, series_id in SERIES:
-        if api_key:
-            series = fetch_fred_api(series_id, api_key)
-        else:
-            series = fetch_fred_csv(series_id)
+        series = fetch_fred_api(series_id, api_key)
         columns[friendly] = series
         print(f"  {series_id} ({friendly}): {len(series)} rows, last {series.index[-1].date()}")
     wide = pd.DataFrame(columns).sort_index()
@@ -166,6 +176,7 @@ def write_sources(folder: Path, fred_source: str) -> None:
         "hist_url": DOCUMENTS["bea_pio_nov2026_hist.xlsx"],
         "cms_faq_url": CMS_FAQ_URL,
         "fred_source": fred_source,
+        "fred_vintage": ANALYSIS_VINTAGE,
         "fred_csv_endpoint": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=<SERIES_ID>",
         "series": [{"name": name, "fred_id": series_id} for name, series_id in SERIES],
         "documents": DOCUMENTS,

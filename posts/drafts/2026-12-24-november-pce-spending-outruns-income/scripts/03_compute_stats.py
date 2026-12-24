@@ -171,10 +171,20 @@ def parse_october(html: str) -> dict:
     pi = re.search(r"Personal income increased \$([0-9.]+) billion \(([0-9.]+) percent", text)
     if not pi:
         raise RuntimeError("October release is missing the personal income print")
+    embargo = re.search(
+        r"8:30 a\.m\. EST, Wednesday, ([A-Za-z]+ \d{1,2}, \d{4})",
+        text,
+    )
+    if not embargo:
+        raise RuntimeError("October release is missing the embargo date")
+    released = datetime.strptime(embargo.group(1), "%B %d, %Y")
     return {
         "saving_rate": float(rate.group(1)),
         "pi_dol": float(pi.group(1)),
         "pi_mom": float(pi.group(2)),
+        "release_on": released,
+        "release_date": us_date(released),
+        "release_label": f"{released.strftime('%B')} {released.day}",
     }
 
 
@@ -299,12 +309,19 @@ def main() -> None:
         "year_ago_month": month_label(NOV_2025),
         "january_month": month_label(pd.Timestamp("2026-01-01")),
         "chart_start_month": month_label(pd.Timestamp("2024-01-01")),
+        "saving_fig_alt": (
+            "A line of the personal saving rate from "
+            f"{month_label(pd.Timestamp('2024-01-01'))} through {month_label(NOV)}. "
+            f"The line ends lower than the {month_label(NOV_2025)} point. "
+            f"An open circle marks {month_label(OCT)}."
+        ),
         "release_date": us_date(release_on),
         "release_time": "8:30 a.m. ET",
-        "october_release_date": "11/25/26",
+        "october_release_date": october_release["release_date"],
+        "october_release_label": october_release["release_label"],
         "data_current_as_of": us_date(fetched),
         "release_note": (
-            f"November 2026 personal income and outlays were released at 8:30 a.m. ET on {us_date(release_on)}. "
+            f"{month_label(NOV)} personal income and outlays were released at 8:30 a.m. ET on {us_date(release_on)}. "
             "BEA updated estimates for July through October. The personal saving rate is frequently revised."
         ),
         "real_pce_yoy": real_pce_yoy,
@@ -380,7 +397,8 @@ def main() -> None:
         "medicare_oct_dol": rh(at(monthly, "medicare_mom_dol", OCT), "0.1"),
         "medicare_nov_dol": rh(at(monthly, "medicare_mom_dol", NOV), "0.1"),
         "transfers_oct_dol": rh(at(monthly, "transfers_mom_dol", OCT), "0.1"),
-        "transfers_nov_dol": rh(at(monthly, "transfer_payments_mom_dol", NOV), "0.1"),
+        "transfers_nov_dol": rh(at(monthly, "transfers_mom_dol", NOV), "0.1"),
+        "transfer_payments_nov_dol": rh(at(monthly, "transfer_payments_mom_dol", NOV), "0.1"),
         "pctr_nov_dol": rh(at(monthly, "transfers_mom_dol", NOV), "0.1"),
         "october_release_pi_dol": october_release["pi_dol"],
         "october_release_pi_mom": october_release["pi_mom"],
@@ -399,7 +417,7 @@ def main() -> None:
         "November dollar changes and published month and year rates matched the BEA release within rounding.",
         "The 12-month change in PCE equals the income identity: wages, interest income, government social benefits, other market income net of taxes and contributions, lower saving, and the change in interest payments and personal transfer payments.",
         "BEA names one-time October payments associated with the Medicare Improvement Fund premium rebate and does not publish a dollar amount. The historical comparison workbook does not mention the rebate. The FAQ linked from the release is the CMS page.",
-        f"October saving rate in the October 25 release was {october_release['saving_rate']}%. The current snapshot has {save_oct_now}%.",
+        f"October saving rate in the {october_release['release_label']} release was {october_release['saving_rate']}%. The current snapshot has {save_oct_now}%.",
         f"FRED source: {sources.get('fred_source')}.",
         "",
     ]

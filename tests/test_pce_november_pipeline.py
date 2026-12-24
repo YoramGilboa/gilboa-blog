@@ -126,6 +126,24 @@ class NovemberPcePipelineTests(unittest.TestCase):
         self.assertIn("font-size: 0.74rem; color: #6b6b6b;", text)
         self.assertNotIn("#8a8a8a", text)
 
+    def test_refresh_without_key_requires_fred_api_key(self):
+        fetch = load_fetch()
+        old = __import__("os").environ.pop("FRED_API_KEY", None)
+        try:
+            with self.assertRaises(RuntimeError) as caught:
+                fetch.fetch_fred_monthly()
+            self.assertIn("FRED_API_KEY", str(caught.exception))
+        finally:
+            if old is not None:
+                __import__("os").environ["FRED_API_KEY"] = old
+
+    def test_api_fetch_pins_the_release_vintage(self):
+        fetch = load_fetch()
+        self.assertEqual(fetch.ANALYSIS_VINTAGE, "2026-12-23")
+        source = (SCRIPTS / "01_fetch_data.py").read_text(encoding="utf-8")
+        self.assertIn("realtime_start=ANALYSIS_VINTAGE", source)
+        self.assertIn("realtime_end=ANALYSIS_VINTAGE", source)
+
     def test_draft_flag_and_headline_stats(self):
         text = (POST / "index.qmd").read_text(encoding="utf-8")
         if POST == DRAFT:
@@ -135,6 +153,9 @@ class NovemberPcePipelineTests(unittest.TestCase):
         self.assertEqual(stats["real_ex_transfer_yoy"], 0.9)
         self.assertEqual(stats["saving_rate"], 4.2)
         self.assertEqual(stats["saving_rate_year_ago"], 4.9)
+        self.assertEqual(stats["transfers_nov_dol"], -18.9)
+        self.assertIn(stats["saving_fig_alt"], text)
+        self.assertEqual(stats["october_release_date"], "11/25/26")
 
 
 if __name__ == "__main__":

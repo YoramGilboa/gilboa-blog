@@ -4,7 +4,7 @@ pagetitle: "November 2026 PCE: real spending up 2.5%, saving rate 4.2%"
 date: "2026-12-24"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, data visualization]
-description: "Household purchases ran ahead of market income through November. Transfers, including the October Medicare rebate, and a lower saving rate covered the gap."
+description: "Purchases ran ahead of market income through November. Wages, interest income, ongoing transfers, and a lower saving rate covered the twelve-month gap."
 image: images/funding-bars.png
 image-alt: "Horizontal bars of the twelve-month change in consumer spending. Wages are the longest bar. Other market income, government social benefits, interest income, and lower saving follow. Interest and transfer payments are a small negative bar."
 title-block-banner: true
@@ -104,7 +104,7 @@ The Python for each chart is in this post, and the notes on what each mark is do
 - `scripts/03_compute_stats.py` writes every number in the text and stops if a published BEA print disagrees with the snapshot.
 - `scripts/04_visualizations.py` draws the charts from those stats.
 
-Data come from the [BEA Personal Income and Outlays release for November 2026](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) and from FRED series that republish those NIPA estimates.
+Data come from the [BEA Personal Income and Outlays release for `{python} stats['latest_month']`](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) and from FRED series that republish those NIPA estimates.
 :::
 
 ::: {.callout-note collapse="true"}
@@ -192,7 +192,7 @@ charts.real_gap(monthly, stats)
 ```
 
 ::: {.figure-source}
-Source: BEA via FRED. `PCEC96` (real PCE), `DSPIC96` (real disposable personal income), and `W875RX1` (real personal income excluding current transfer receipts). November 2026 Personal Income and Outlays, released `{python} stats['release_date']`.
+Source: BEA via FRED. `PCEC96` (real PCE), `DSPIC96` (real disposable personal income), and `W875RX1` (real personal income excluding current transfer receipts). `{python} stats['latest_month']` Personal Income and Outlays, released `{python} stats['release_date']`.
 :::
 
 ## The dollar identity that funded the spending increase
@@ -252,13 +252,13 @@ The rust bars show other social benefits and the navy bars show Medicare benefit
 #| echo: true
 #| label: fig-rebate-path
 #| fig-cap: "Other social benefits jumped in October and fell in November. Medicare benefits rose by similar amounts in both months. BEA placed the one-time rebate payments in October, without publishing a dollar figure."
-#| fig-alt: "Paired bars for 2026 month changes. Other social benefits spike in October and drop in November. Medicare bars stay near the same positive height each month."
+#| fig-alt: "Paired bars for month changes in 2026. Other social benefits spike in October and drop in November. Medicare bars stay near the same positive height each month."
 
 charts.rebate_path(monthly, stats)
 ```
 
 ::: {.figure-source}
-Source: BEA via FRED. `W827RC1` (other government social benefits) and `W824RC1` (Medicare benefits). BEA's description of the October payments is in the [November 2026 release](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) and the [October 2026 release](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026).
+Source: BEA via FRED. `W827RC1` (other government social benefits) and `W824RC1` (Medicare benefits). BEA's description of the October payments is in the [`{python} stats['latest_month']` release](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) and the [`{python} stats['prior_month']` release](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026).
 :::
 
 ## The saving rate fell, and it is often revised
@@ -279,7 +279,7 @@ charts.saving_rate(monthly, stats)
 ```
 
 ::: {.figure-source}
-Source: BEA via FRED, `PSAVERT`. The October first print is from the [October 2026 Personal Income and Outlays release](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026). The current October and November rates are this vintage.
+Source: BEA via FRED, `PSAVERT`. The October first print is from the [`{python} stats['prior_month']` Personal Income and Outlays release](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026). The current October and November rates are this vintage.
 :::
 
 ## Conclusion
@@ -294,7 +294,7 @@ In rates, real PCE is up `{python} fmt(stats['real_pce_yoy'])`% over twelve mont
 
 **Markets.** November's `{python} fmt(stats['real_pce_mom'])`% gain in real PCE should not be read as proof that income has caught up, since real income excluding transfers is still up only `{python} fmt(stats['real_ex_transfer_yoy'])`% over the year. The October income jump was also flattered by one-time benefits that November reversed.
 
-**Households.** Pay is up over the year and remains the largest source of funding, but it did not keep pace with purchases. Transfers, including a one-time October payment that BEA does not size in dollars, and a lower saving rate made up part of the difference.
+**Households.** Pay is up over the year and remains the largest source of funding, but it did not keep pace with purchases. Ongoing transfers and a lower saving rate made up part of the twelve-month difference. October's one-time rebate was a monthly timing swing, and BEA does not publish its dollar size.
 
 ## Methodology & Data
 
@@ -312,8 +312,8 @@ In rates, real PCE is up `{python} fmt(stats['real_pce_yoy'])`% over twelve mont
 | W055RC1, A061RC1 | Personal current taxes and social insurance contributions | [FRED](https://fred.stlouisfed.org/series/W055RC1) |
 | A068RC1, B069RC1, W211RC1 | Personal outlays, interest payments, personal transfer payments | [FRED](https://fred.stlouisfed.org/series/A068RC1) |
 | PCEPI, PCEPILFE | PCE price index, headline and excluding food and energy | [FRED](https://fred.stlouisfed.org/series/PCEPI) |
-| BEA release, November 2026 | Published month prints and the rebate note | [BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) |
-| BEA release, October 2026 | First October saving rate and the rebate note | [BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026) |
+| BEA release, `{python} stats['latest_month']` | Published month prints and the rebate note | [BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) |
+| BEA release, `{python} stats['prior_month']` | First October saving rate and the rebate note | [BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026) |
 
 : Series used in this post. FRED republishes the BEA monthly NIPA estimates. Dollar levels are seasonally adjusted annual rates.
 
