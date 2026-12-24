@@ -4,7 +4,7 @@ pagetitle: "November 2026 PCE: real spending up 2.5%, saving rate 4.2%"
 date: "2026-12-24"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, data visualization]
-description: "Purchases ran ahead of market income through November. Wages, interest income, ongoing transfers, and a lower saving rate covered the twelve-month gap."
+description: "Household purchases ran ahead of market income through November. Ongoing transfers and a lower saving rate covered the twelve-month gap between the two."
 image: images/funding-bars.png
 image-alt: "Horizontal bars of the twelve-month change in consumer spending. Wages are the longest bar. Other market income, government social benefits, interest income, and lower saving follow. Interest and transfer payments are a small negative bar."
 title-block-banner: true
