@@ -11,7 +11,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-POST = ROOT / "posts" / "drafts" / "2026-12-24-november-pce-spending-outruns-income"
+SLUG = "2026-12-24-november-pce-spending-outruns-income"
+DRAFT = ROOT / "posts" / "drafts" / SLUG
+PUBLISHED = ROOT / "posts" / SLUG
+POST = DRAFT if DRAFT.is_dir() else PUBLISHED
 SCRIPTS = POST / "scripts"
 
 
@@ -125,7 +128,8 @@ class NovemberPcePipelineTests(unittest.TestCase):
 
     def test_draft_flag_and_headline_stats(self):
         text = (POST / "index.qmd").read_text(encoding="utf-8")
-        self.assertIn("draft: true", text)
+        if POST == DRAFT:
+            self.assertIn("draft: true", text)
         stats = json.loads((POST / "stats" / "summary_stats.json").read_text(encoding="utf-8"))
         self.assertEqual(stats["real_pce_yoy"], 2.5)
         self.assertEqual(stats["real_ex_transfer_yoy"], 0.9)

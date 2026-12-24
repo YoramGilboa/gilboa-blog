@@ -4,7 +4,7 @@ pagetitle: "November 2026 PCE: real spending up 2.5%, saving rate 4.2%"
 date: "2026-12-24"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, data visualization]
-description: "Household purchases ran ahead of market income through November. Transfers, including the October Medicare rebate, and a 4.2% saving rate covered the gap."
+description: "Household purchases ran ahead of market income through November. Transfers, including the October Medicare rebate, and a lower saving rate covered the gap."
 image: images/funding-bars.png
 image-alt: "Horizontal bars of the twelve-month change in consumer spending. Wages are the longest bar. Other market income, government social benefits, interest income, and lower saving follow. Interest and transfer payments are a small negative bar."
 title-block-banner: true
@@ -83,6 +83,11 @@ def money(n):
 def money_chg(n):
     """Signed billions of dollars, one decimal."""
     return f"{n:+,.1f}"
+
+
+def money_level(n):
+    """Billions of dollars, one decimal, with thousands separators."""
+    return f"{n:,.1f}"
 ```
 
 Households pay for consumption from market income, from transfers, or by saving less. Over the twelve months through `{python} stats['latest_month']`, those three sources moved apart. Real purchases kept rising. Real income that excludes transfers barely did. The personal saving rate fell. The identity below is the funding of that extra spending, in current dollars at an annual rate.
@@ -107,7 +112,7 @@ Data come from the [BEA Personal Income and Outlays release for November 2026](h
 
 BEA's November release says that in October there were one-time payments associated with the Medicare Improvement Fund premium rebate, and it links the [CMS rebate FAQ](https://www.cms.gov/newsroom/fact-sheets/medicare-improvement-fund-premium-rebate-frequently-asked-questions). The November release, the October release, and the November historical comparison workbook do not publish a dollar amount for that rebate. This post does not import a CMS payment size into the NIPA identity.
 
-Dollar figures in the income accounts are seasonally adjusted annual rates. A twelve-month change is November 26 minus November 2025. The personal saving rate is personal saving as a share of disposable personal income. BEA updated July through October with this release. The October saving rate first printed at `{python} fmt(stats['saving_rate_oct_first'])`% on `{python} stats['october_release_date']` and is `{python} fmt(stats['saving_rate_oct'])`% in this vintage. Saving rates are frequently revised.
+Dollar figures in the income accounts are seasonally adjusted annual rates. A twelve-month change is `{python} stats['latest_month']` minus `{python} stats['year_ago_month']`. The personal saving rate is personal saving as a share of disposable personal income. BEA updated July through October with this release. The October saving rate first printed at `{python} fmt(stats['saving_rate_oct_first'])`% on `{python} stats['october_release_date']` and is `{python} fmt(stats['saving_rate_oct'])`% in this vintage. Saving rates are frequently revised.
 
 The [November payrolls post](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/) covered hiring, hourly pay, and workers' share of gross domestic income. The [Q3 software revision post](https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/) covered the GDP price revision and the October income snapshot as first published. This post stays with how November spending was funded.
 :::
@@ -215,8 +220,6 @@ charts.funding_bars(stats)
 Source: BEA via FRED. `PCE`, `A576RC1`, `PII`, `A063RC1`, `PMSAVE`, `B069RC1`, `W211RC1`, and the other NIPA income lines listed in Methodology. Levels are seasonally adjusted annual rates.
 :::
 
-<p class="table-scroll-note">Scroll sideways for all columns.</p>
-
 ::: {.table-scroll}
 
 | Piece of the identity | Twelve-month change, billions of dollars | Share of the PCE increase |
@@ -228,6 +231,8 @@ Source: BEA via FRED. `PCE`, `A576RC1`, `PII`, `A063RC1`, `PMSAVE`, `B069RC1`, `
 | Lower personal saving | `{python} money_chg(stats['saving_support_12m_dol'])` | `{python} fmt(stats['saving_share_of_pce'])`% |
 | Interest and transfer payments | `{python} money_chg(stats['payments_drag_12m_dol'])` | |
 | Current-dollar PCE | `{python} money_chg(stats['pce_12m_dol'])` | |
+
+: Twelve-month funding of the rise in current-dollar PCE, `{python} stats['year_ago_month']` to `{python} stats['latest_month']`.
 
 :::
 
@@ -241,7 +246,7 @@ The monthly path matches that wording. Other social benefits, FRED `W827RC1`, ro
 
 BEA does not publish the rebate's dollar size in this release or in the historical comparison workbook. The October rise in other social benefits is not, by itself, a rebate estimate. Other programs also sit in that line. What the accounts do show is a one-month bulge in the series BEA named, then a November reversal, while twelve-month benefits still rose `{python} money(stats['gov_benefits_12m_dol'])` billion.
 
-The rust bars are other social benefits. The navy bars are Medicare benefits. Both are month changes in billions of dollars at an annual rate, from January 26 through `{python} stats['latest_month']`.
+The rust bars are other social benefits. The navy bars are Medicare benefits. Both are month changes in billions of dollars at an annual rate, from `{python} stats['january_month']` through `{python} stats['latest_month']`.
 
 ```{python}
 #| echo: true
@@ -258,11 +263,11 @@ Source: BEA via FRED. `W827RC1` (other government social benefits) and `W824RC1`
 
 ## The saving rate fell, and it is often revised
 
-The personal saving rate was `{python} fmt(stats['saving_rate_year_ago'])`% in `{python} stats['year_ago_month']` and `{python} fmt(stats['saving_rate'])`% in `{python} stats['latest_month']`, a decline of `{python} fmt(stats['saving_rate_drop_pp'])` percentage point. Personal saving itself fell from a higher annual rate to `{python} fmt(stats['saving_trn'])` trillion. November saving was a bit below October. The twelve-month decline is the funding fact. Households spent a larger share of disposable income than they did a year earlier.
+The personal saving rate was `{python} fmt(stats['saving_rate_year_ago'])`% in `{python} stats['year_ago_month']` and `{python} fmt(stats['saving_rate'])`% in `{python} stats['latest_month']`, a decline of `{python} fmt(stats['saving_rate_drop_pp'])` percentage point. Personal saving itself fell from `{python} money_level(stats['saving_year_ago_dol'])` billion to `{python} fmt(stats['saving_trn'], 2)` trillion. November saving was a bit below October. The twelve-month decline is the funding fact. Households spent a larger share of disposable income than they did a year earlier.
 
 The rate is noisy and frequently revised. In this vintage it was `{python} fmt(stats['saving_rate_jul'])`% in `{python} stats['july_month']`, `{python} fmt(stats['saving_rate_sep'])`% in `{python} stats['september_month']`, and `{python} fmt(stats['saving_rate_oct'])`% in `{python} stats['prior_month']`. The October release on `{python} stats['october_release_date']` had printed October at `{python} fmt(stats['saving_rate_oct_first'])`%. This release revised July through October. A `{python} fmt(stats['saving_rate'])`% November print can move when wages, taxes, or benefits are updated. The direction of the twelve-month decline is the claim that can survive a tenth or two of revision. The exact November tenth should not.
 
-The line is the saving rate. The labeled points are November 2025 and November 26. The open circle is October 26, the month whose first published rate was later revised.
+The line is the saving rate. The labeled points are `{python} stats['year_ago_month']` and `{python} stats['latest_month']`. The open circle is `{python} stats['prior_month']`, the month whose first published rate was later revised.
 
 ```{python}
 #| echo: true

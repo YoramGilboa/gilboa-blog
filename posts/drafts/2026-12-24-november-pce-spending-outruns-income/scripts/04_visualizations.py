@@ -50,10 +50,10 @@ def configure() -> None:
     plt.rcParams.update(
         {
             "font.family": "Calibri",
-            "font.size": 13,
-            "axes.labelsize": 13,
-            "xtick.labelsize": 12,
-            "ytick.labelsize": 12,
+            "font.size": 14,
+            "axes.labelsize": 14,
+            "xtick.labelsize": 13,
+            "ytick.labelsize": 13,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.grid": False,
