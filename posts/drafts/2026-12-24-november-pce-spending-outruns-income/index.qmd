@@ -1,0 +1,317 @@
+---
+title: "Real Spending Is Up 2.5%. Non-Transfer Income Is Up 0.9%."
+pagetitle: "November 2026 PCE: real spending up 2.5%, saving rate 4.2%"
+date: "2026-12-24"
+author: Yoram Gilboa
+categories: [economics, inflation, federal reserve, data visualization]
+description: "Household purchases ran ahead of market income through November. Transfers, including the October Medicare rebate, and a 4.2% saving rate covered the gap."
+image: images/funding-bars.png
+image-alt: "Horizontal bars of the twelve-month change in consumer spending. Wages are the longest bar. Other market income, government social benefits, interest income, and lower saving follow. Interest and transfer payments are a small negative bar."
+title-block-banner: true
+toc: true
+toc-location: right
+code-fold: true
+code-summary: "Show code"
+body-classes: compact-charts
+css:
+  - ../../../styles.css
+  - mobile-figures.css
+format:
+  html:
+    title-prefix: ""
+draft: true
+---
+
+```{python}
+#| echo: false
+#| warning: false
+
+import importlib.util
+import json
+import warnings
+from pathlib import Path
+
+import pandas as pd
+from IPython.display import HTML
+
+warnings.filterwarnings("ignore", category=UserWarning)
+
+POST_DIR = Path(".").resolve()
+CLEAN_DIR = POST_DIR / "data" / "clean"
+IMG_DIR = POST_DIR / "images"
+STATS_DIR = POST_DIR / "stats"
+IMG_DIR.mkdir(parents=True, exist_ok=True)
+
+with open(STATS_DIR / "summary_stats.json", encoding="utf-8") as handle:
+    stats = json.load(handle)
+
+monthly = pd.read_csv(CLEAN_DIR / "monthly.csv", index_col="date", parse_dates=True)
+
+_spec = importlib.util.spec_from_file_location(
+    "post_charts", POST_DIR / "scripts" / "04_visualizations.py"
+)
+charts = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(charts)
+charts.configure()
+COLORS = charts.COLORS
+
+
+def fmt(n, digits=1):
+    """Format a level. Floats default to one decimal."""
+    if isinstance(n, float):
+        return f"{n:.{digits}f}"
+    return f"{n:,}"
+
+
+def fmt2(n):
+    """Two-decimal display for rates that match at one decimal."""
+    return f"{n:.2f}"
+
+
+def fmt_chg(n, digits=1):
+    """Signed change with a + prefix."""
+    if isinstance(n, float):
+        return f"{n:+.{digits}f}"
+    return f"{n:+,}"
+
+
+def money(n):
+    """Billions of dollars, one decimal, unsigned."""
+    return f"{abs(n):,.1f}"
+
+
+def money_chg(n):
+    """Signed billions of dollars, one decimal."""
+    return f"{n:+,.1f}"
+```
+
+Households pay for consumption from market income, from transfers, or by saving less. Over the twelve months through `{python} stats['latest_month']`, those three sources moved apart. Real purchases kept rising. Real income that excludes transfers barely did. The personal saving rate fell. The identity below is the funding of that extra spending, in current dollars at an annual rate.
+
+November itself was a rebound month. Real personal consumption expenditures rose `{python} fmt(stats['real_pce_mom'])`% after falling `{python} fmt(abs(stats['oct_real_pce_mom']))`% in `{python} stats['prior_month']`. The year window is the story. A one-month bounce does not close a gap that opened because market income lagged purchases.
+
+::: {.callout-note collapse="true"}
+## Reproducing this analysis
+
+The Python for each chart is in this post, and the notes on what each mark is doing are in `scripts/04_visualizations.py`. From the post folder, run:
+
+- `scripts/01_fetch_data.py` checks the committed snapshots. The refresh flag downloads the FRED series, the November and October BEA releases, and the November historical comparison workbook. The lock flag promotes that download.
+- `scripts/02_clean_data.py` writes levels, month changes, and twelve-month changes. It does not fill a missing month.
+- `scripts/03_compute_stats.py` writes every number in the text and stops if a published BEA print disagrees with the snapshot.
+- `scripts/04_visualizations.py` draws the charts from those stats.
+
+Data come from the [BEA Personal Income and Outlays release for November 2026](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) and from FRED series that republish those NIPA estimates.
+:::
+
+::: {.callout-note collapse="true"}
+## Note on data
+
+BEA's November release says that in October there were one-time payments associated with the Medicare Improvement Fund premium rebate, and it links the [CMS rebate FAQ](https://www.cms.gov/newsroom/fact-sheets/medicare-improvement-fund-premium-rebate-frequently-asked-questions). The November release, the October release, and the November historical comparison workbook do not publish a dollar amount for that rebate. This post does not import a CMS payment size into the NIPA identity.
+
+Dollar figures in the income accounts are seasonally adjusted annual rates. A twelve-month change is November 26 minus November 2025. The personal saving rate is personal saving as a share of disposable personal income. BEA updated July through October with this release. The October saving rate first printed at `{python} fmt(stats['saving_rate_oct_first'])`% on `{python} stats['october_release_date']` and is `{python} fmt(stats['saving_rate_oct'])`% in this vintage. Saving rates are frequently revised.
+
+The [November payrolls post](https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/) covered hiring, hourly pay, and workers' share of gross domestic income. The [Q3 software revision post](https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/) covered the GDP price revision and the October income snapshot as first published. This post stays with how November spending was funded.
+:::
+
+```{python}
+#| echo: false
+
+card_style = ("background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; "
+              "padding: 1.05rem 0.95rem; display: flex; flex-direction: column; "
+              "align-items: center; min-height: 132px;")
+label_style = ("font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; "
+               "min-height: 2.5rem; display: flex; align-items: center; text-align: center;")
+value_style = "font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1;"
+sub_style = "font-size: 0.74rem; color: #6b6b6b; text-align: center;"
+
+cards = [
+    ("Real PCE, 12 months", f"{fmt(stats['real_pce_yoy'])}%",
+     COLORS["rust"], f"November {fmt_chg(stats['real_pce_mom'])}%"),
+    ("Real income ex transfers", f"{fmt(stats['real_ex_transfer_yoy'])}%",
+     COLORS["gold"], f"Gap {fmt(stats['real_gap_pp'])} percentage points"),
+    ("Real disposable income", f"{fmt(stats['real_dpi_yoy'])}%",
+     COLORS["ink"], f"November {fmt_chg(stats['real_dpi_mom'])}%"),
+    ("Saving rate, November", f"{fmt(stats['saving_rate'])}%",
+     COLORS["green"], f"{stats['year_ago_month']}: {fmt(stats['saving_rate_year_ago'])}%"),
+]
+
+cards_html = "".join(
+    f'<div style="{card_style}">'
+    f'<div style="{label_style}">{title}</div>'
+    f'<div style="{value_style} color: {color};">{value}</div>'
+    f'<div style="{sub_style}">{sub}</div>'
+    f"</div>"
+    for title, value, color, sub in cards
+)
+
+HTML(f"""
+<style>
+.stat-cards {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.4rem 0 1.1rem 0;
+}}
+@media (min-width: 768px) {{
+  .stat-cards {{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }}
+}}
+</style>
+<div class="stat-cards">
+{cards_html}
+</div>
+<p style="font-size: 0.74rem; color: #6b6b6b; text-align: center; margin-top: -0.45rem;">
+  Latest data used: {stats['latest_month']} personal income and outlays |
+  Sources: BEA, FRED
+</p>
+""")
+```
+
+## Real purchases outran income that excludes transfers
+
+A year rate compares a month with the same month a year earlier. Real PCE, FRED `PCEC96`, is up `{python} fmt(stats['real_pce_yoy'])`%. Real personal income excluding current transfer receipts, FRED `W875RX1`, is up `{python} fmt(stats['real_ex_transfer_yoy'])`%. The gap is `{python} fmt(stats['real_gap_pp'])` percentage points. Real disposable income, `DSPIC96`, sits between them at `{python} fmt(stats['real_dpi_yoy'])`%, because transfers and taxes sit between market income and the income households can spend or save.
+
+Those three rates are different objects. Real PCE is what households bought, after the PCE price index. Real income excluding transfers is market income, deflated, with government social benefits and other transfers left out. Real disposable income puts transfers back in and subtracts personal current taxes. The spending rate can exceed the non-transfer income rate if transfers rise, if prices and quantities move differently, or if saving falls.
+
+Current-dollar PCE is up `{python} fmt(stats['pce_yoy'])`% over the same twelve months. The PCE price index is up `{python} fmt(stats['pce_price_yoy'])`%. Core PCE, which drops food and energy, is up `{python} fmt(stats['core_price_yoy'])`%. Nominal spending grew faster than prices, which is why real spending is still positive. The funding question is which income lines paid for that nominal increase.
+
+In the chart the rust line is real PCE, the navy line is real disposable income, and the gold line is real personal income excluding transfers. All three are twelve-month rates from `{python} stats['chart_start_month']` through `{python} stats['latest_month']`.
+
+```{python}
+#| echo: true
+#| label: fig-real-gap
+#| fig-cap: "Over the year through November, real consumer spending grew faster than real disposable income, and faster still than real income excluding transfers."
+#| fig-alt: "Three lines of twelve-month rates. Real PCE ends above real disposable income. Real income excluding transfers ends lowest of the three."
+
+charts.real_gap(monthly, stats)
+```
+
+::: {.figure-source}
+Source: BEA via FRED. `PCEC96` (real PCE), `DSPIC96` (real disposable personal income), and `W875RX1` (real personal income excluding current transfer receipts). November 2026 Personal Income and Outlays, released `{python} stats['release_date']`.
+:::
+
+## The dollar identity that funded the spending increase
+
+Current-dollar PCE rose `{python} money(stats['pce_12m_dol'])` billion at an annual rate from `{python} stats['year_ago_month']` to `{python} stats['latest_month']`. Personal consumption is what remains after disposable income is split between saving and the rest of personal outlays. Disposable income is personal income minus taxes. Personal income is compensation, proprietors' income, rental income, interest, dividends, and transfers, minus contributions for government social insurance.
+
+That identity assigns the `{python} money(stats['pce_12m_dol'])` billion as follows. Wages and salaries rose `{python} money(stats['wages_12m_dol'])` billion, `{python} fmt(stats['wages_share_of_pce'])`% of the spending increase. Other market income, net of taxes and social-insurance contributions, rose `{python} money(stats['other_market_12m_dol'])` billion. That net figure adds supplements, proprietors' income, rental income, dividends, and other transfers, then subtracts the rise in contributions and taxes. Government social benefits rose `{python} money(stats['gov_benefits_12m_dol'])` billion. Personal interest income rose `{python} money(stats['interest_12m_dol'])` billion. Personal saving fell `{python} money(stats['saving_12m_dol'])` billion, which funds spending. Personal interest payments and personal current transfer payments rose, a drag of `{python} money(stats['payments_drag_12m_dol'])` billion between disposable income and PCE.
+
+The bars add to the PCE increase, aside from `{python} fmt(stats['funding_residual_dol'])` billion of rounding in the published tenths. Wages are the largest piece. They are not the whole piece. Benefits and lower saving together supplied `{python} money(stats['gov_benefits_12m_dol'] + stats['saving_support_12m_dol'])` billion.
+
+Wages rose `{python} fmt(stats['wages_yoy'])`% over the year. Interest income rose `{python} fmt(stats['interest_income_yoy'])`%. Government social benefits rose `{python} fmt(stats['gov_benefits_yoy'])`%. Personal income rose `{python} fmt(stats['pi_yoy'])`%, and disposable income rose `{python} fmt(stats['dpi_yoy'])`%. Spending still grew faster than income, which is the same fact as the decline in saving.
+
+The bars are twelve-month changes in billions of dollars at an annual rate. Other market income is net of taxes and contributions. Lower saving is the decline in personal saving. The last bar is the rise in interest payments and personal transfer payments.
+
+```{python}
+#| echo: true
+#| label: fig-funding
+#| fig-cap: "Wages funded the largest share of the twelve-month rise in consumer spending. Benefits, interest income, other market income, and lower saving supplied the rest, after a small rise in interest and transfer payments."
+#| fig-alt: "Horizontal bars of twelve-month dollar changes. Wages are the longest positive bar. Interest and transfer payments are a short bar to the left of zero."
+
+charts.funding_bars(stats)
+```
+
+::: {.figure-source}
+Source: BEA via FRED. `PCE`, `A576RC1`, `PII`, `A063RC1`, `PMSAVE`, `B069RC1`, `W211RC1`, and the other NIPA income lines listed in Methodology. Levels are seasonally adjusted annual rates.
+:::
+
+<p class="table-scroll-note">Scroll sideways for all columns.</p>
+
+::: {.table-scroll}
+
+| Piece of the identity | Twelve-month change, billions of dollars | Share of the PCE increase |
+|---|---:|---:|
+| Wages and salaries | `{python} money_chg(stats['wages_12m_dol'])` | `{python} fmt(stats['wages_share_of_pce'])`% |
+| Other market income, net | `{python} money_chg(stats['other_market_12m_dol'])` | |
+| Government social benefits | `{python} money_chg(stats['gov_benefits_12m_dol'])` | `{python} fmt(stats['benefits_share_of_pce'])`% |
+| Personal interest income | `{python} money_chg(stats['interest_12m_dol'])` | `{python} fmt(stats['interest_share_of_pce'])`% |
+| Lower personal saving | `{python} money_chg(stats['saving_support_12m_dol'])` | `{python} fmt(stats['saving_share_of_pce'])`% |
+| Interest and transfer payments | `{python} money_chg(stats['payments_drag_12m_dol'])` | |
+| Current-dollar PCE | `{python} money_chg(stats['pce_12m_dol'])` | |
+
+:::
+
+Shares are each line divided by the PCE increase. Other market income and the payments bar are shown as dollars only, because a share of a residual mixes several income lines.
+
+## October's rebate sat in other social benefits
+
+BEA's November technical note says the November decrease in government social benefits was led by other social benefits, and that October included one-time payments associated with the Medicare Improvement Fund premium rebate. The October release had already said the October increase in benefits was led by other social benefits, primarily reflecting those one-time payments.
+
+The monthly path matches that wording. Other social benefits, FRED `W827RC1`, rose `{python} money(stats['other_benefits_oct_dol'])` billion in `{python} stats['prior_month']` and fell `{python} money(stats['other_benefits_nov_dol'])` billion in `{python} stats['latest_month']`. Government social benefits as a whole rose `{python} money(stats['gov_benefits_oct_dol'])` billion in October and fell `{python} money(stats['gov_benefits_nov_dol'])` billion in November. Medicare benefits, `W824RC1`, rose `{python} money(stats['medicare_oct_dol'])` billion in October and `{python} money(stats['medicare_nov_dol'])` billion in November. The rebate did not show up as a jump in the Medicare benefits line.
+
+BEA does not publish the rebate's dollar size in this release or in the historical comparison workbook. The October rise in other social benefits is not, by itself, a rebate estimate. Other programs also sit in that line. What the accounts do show is a one-month bulge in the series BEA named, then a November reversal, while twelve-month benefits still rose `{python} money(stats['gov_benefits_12m_dol'])` billion.
+
+The rust bars are other social benefits. The navy bars are Medicare benefits. Both are month changes in billions of dollars at an annual rate, from January 26 through `{python} stats['latest_month']`.
+
+```{python}
+#| echo: true
+#| label: fig-rebate-path
+#| fig-cap: "Other social benefits jumped in October and fell in November. Medicare benefits rose by similar amounts in both months. BEA placed the one-time rebate payments in October, without publishing a dollar figure."
+#| fig-alt: "Paired bars for 2026 month changes. Other social benefits spike in October and drop in November. Medicare bars stay near the same positive height each month."
+
+charts.rebate_path(monthly, stats)
+```
+
+::: {.figure-source}
+Source: BEA via FRED. `W827RC1` (other government social benefits) and `W824RC1` (Medicare benefits). BEA's description of the October payments is in the [November 2026 release](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) and the [October 2026 release](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026).
+:::
+
+## The saving rate fell, and it is often revised
+
+The personal saving rate was `{python} fmt(stats['saving_rate_year_ago'])`% in `{python} stats['year_ago_month']` and `{python} fmt(stats['saving_rate'])`% in `{python} stats['latest_month']`, a decline of `{python} fmt(stats['saving_rate_drop_pp'])` percentage point. Personal saving itself fell from a higher annual rate to `{python} fmt(stats['saving_trn'])` trillion. November saving was a bit below October. The twelve-month decline is the funding fact. Households spent a larger share of disposable income than they did a year earlier.
+
+The rate is noisy and frequently revised. In this vintage it was `{python} fmt(stats['saving_rate_jul'])`% in `{python} stats['july_month']`, `{python} fmt(stats['saving_rate_sep'])`% in `{python} stats['september_month']`, and `{python} fmt(stats['saving_rate_oct'])`% in `{python} stats['prior_month']`. The October release on `{python} stats['october_release_date']` had printed October at `{python} fmt(stats['saving_rate_oct_first'])`%. This release revised July through October. A `{python} fmt(stats['saving_rate'])`% November print can move when wages, taxes, or benefits are updated. The direction of the twelve-month decline is the claim that can survive a tenth or two of revision. The exact November tenth should not.
+
+The line is the saving rate. The labeled points are November 2025 and November 26. The open circle is October 26, the month whose first published rate was later revised.
+
+```{python}
+#| echo: true
+#| label: fig-saving-rate
+#| fig-cap: "The saving rate ended November below its year-earlier level, after a dip through September and a partial rebound in October. October's first published rate was later revised."
+#| fig-alt: "A line of the personal saving rate from January 2024 through November 26. The line ends lower than the November 2025 point. An open circle marks October 26."
+
+charts.saving_rate(monthly, stats)
+```
+
+::: {.figure-source}
+Source: BEA via FRED, `PSAVERT`. The October first print is from the [October 2026 Personal Income and Outlays release](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026). The current October and November rates are this vintage.
+:::
+
+## Conclusion
+
+Real spending rose faster than real income excluding transfers. That gap is not a residual. Current-dollar PCE rose `{python} money(stats['pce_12m_dol'])` billion over the year. Wages supplied `{python} money(stats['wages_12m_dol'])` billion of that increase. Government social benefits supplied `{python} money(stats['gov_benefits_12m_dol'])` billion. Lower saving supplied `{python} money(stats['saving_support_12m_dol'])` billion. Interest income supplied `{python} money(stats['interest_12m_dol'])` billion. October's one-time rebate payments sat in other social benefits and reversed in November. They are a monthly timing fact inside a twelve-month benefits increase. They are not a published dollar line in the BEA release.
+
+Real PCE is up `{python} fmt(stats['real_pce_yoy'])`% over twelve months. Real personal income excluding transfers is up `{python} fmt(stats['real_ex_transfer_yoy'])`%. The saving rate fell from `{python} fmt(stats['saving_rate_year_ago'])`% to `{python} fmt(stats['saving_rate'])`%. Those are three facts. The link is the identity: purchases that market income did not cover were funded by transfers and by saving less.
+
+### What it means for
+
+**The Fed.** Core PCE is still up `{python} fmt(stats['core_price_yoy'])`% over the year. Spending that runs ahead of market income does not, by itself, say whether demand is too strong. It does say the consumer is not being financed only by wages. Benefits and a lower saving rate are part of the funding. The saving rate's revision history means a tenth of a point in November is a weak input to a policy judgment.
+
+**Markets.** Do not read November's `{python} fmt(stats['real_pce_mom'])`% real PCE gain as proof that income has caught up. Real income excluding transfers is still up `{python} fmt(stats['real_ex_transfer_yoy'])`% over the year. The October income jump was flattered by one-time benefits that November reversed.
+
+**Households.** Pay is up over the year, and it is the largest funding line. It did not match the rise in purchases. Transfers, including a one-time October payment that BEA does not size in dollars, and a lower saving rate made up part of the difference.
+
+## Methodology & Data
+
+| Series | What it measures | Source |
+|---|---|---|
+| PCEC96 | Real personal consumption expenditures | [FRED](https://fred.stlouisfed.org/series/PCEC96) |
+| W875RX1 | Real personal income excluding current transfer receipts | [FRED](https://fred.stlouisfed.org/series/W875RX1) |
+| DSPIC96 | Real disposable personal income | [FRED](https://fred.stlouisfed.org/series/DSPIC96) |
+| PSAVERT, PMSAVE | Personal saving rate and personal saving | [FRED](https://fred.stlouisfed.org/series/PSAVERT) |
+| PCE, PI, DSPI | Current-dollar spending, personal income, disposable income | [FRED](https://fred.stlouisfed.org/series/PCE) |
+| A576RC1, W209RC1 | Wage and salary disbursements, and compensation | [FRED](https://fred.stlouisfed.org/series/A576RC1) |
+| PII, PDI | Personal interest income and dividend income | [FRED](https://fred.stlouisfed.org/series/PII) |
+| A041RC1, A048RC1 | Proprietors' income and rental income | [FRED](https://fred.stlouisfed.org/series/A041RC1) |
+| PCTR, A063RC1, W827RC1, W824RC1 | Transfers, government social benefits, other benefits, Medicare | [FRED](https://fred.stlouisfed.org/series/A063RC1) |
+| W055RC1, A061RC1 | Personal current taxes and social insurance contributions | [FRED](https://fred.stlouisfed.org/series/W055RC1) |
+| A068RC1, B069RC1, W211RC1 | Personal outlays, interest payments, personal transfer payments | [FRED](https://fred.stlouisfed.org/series/A068RC1) |
+| PCEPI, PCEPILFE | PCE price index, headline and excluding food and energy | [FRED](https://fred.stlouisfed.org/series/PCEPI) |
+| BEA release, November 2026 | Published month prints and the rebate note | [BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) |
+| BEA release, October 2026 | First October saving rate and the rebate note | [BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026) |
+
+: Series used in this post. FRED republishes the BEA monthly NIPA estimates. Dollar levels are seasonally adjusted annual rates.
+
+---
+
+*Data current as of `{python} stats['data_current_as_of']`. `{python} stats['release_note']`*

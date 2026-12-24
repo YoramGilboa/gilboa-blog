@@ -1,0 +1,42 @@
+/* This draft only. Scale-to-column shrinks chart type below a readable
+   size at 400px. Keep the site 800px chart width and let the figure
+   scroll sideways so labels stay legible. The latest point is reached
+   by scrolling, not by shrinking the drawing. */
+@media (max-width: 767px) {
+  body.compact-charts #quarto-document-content .quarto-figure figure {
+    overflow-x: visible;
+  }
+
+  body.compact-charts #quarto-document-content .quarto-figure figure > div:has(img.figure-img) {
+    overflow-x: auto;
+  }
+
+  body.compact-charts #quarto-document-content .figure-img {
+    width: 800px;
+    max-width: none;
+    height: auto;
+  }
+}
+
+.table-scroll-note {
+  display: none;
+  margin: 0 0 0.35rem 0;
+  font-size: 0.85rem;
+  color: #5c6b7a;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 767px) {
+  .table-scroll-note {
+    display: block;
+  }
+}
+
+.table-scroll table {
+  width: 100%;
+  margin-bottom: 0.4rem;
+}

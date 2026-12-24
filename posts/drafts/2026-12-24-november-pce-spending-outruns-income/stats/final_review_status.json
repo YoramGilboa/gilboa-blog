@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "reviewed_at": "2026-12-24T18:45:00Z",
+  "reviewer": "blog-final-review",
+  "notes": "Headline 12-month rates, saving-rate prints, and the funding identity match summary_stats.json computed from the locked FRED and BEA snapshot. BEA does not publish a rebate dollar amount. October saving rate revision is disclosed. Title, dek, and opening do not repeat the same checklist."
+}
