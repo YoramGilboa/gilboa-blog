@@ -15,7 +15,7 @@ pagetitle: "Month year release: print and short claim"
 date: "YYYY-MM-DD"
 author: Yoram Gilboa
 categories: [economics, data visualization]
-description: "Print-heavy dek for the listing card and the line under the H1."
+description: "Thesis or contrast dek for the listing card and the line under the H1."
 image: images/preview-image.png
 draft: true
 toc: true
@@ -27,22 +27,28 @@ code-summary: "Show code"
 
 These three YAML fields do different jobs. Do not copy one into the others.
 
-- `title:` is the on-page H1. It states the finding in plain language. A
-  composition title names what supplied the move (example: restaurants and
-  schools). Two separate facts belong in two sentences (example: energy
-  turned up, and core stayed sticky). Do not write "X, not Y" when Y is a
-  different kind of claim from X. A rebound is an increase. A soft print is
-  not the composition of that increase.
+Top of post: treat `title`, `description`, the opening paragraphs, and the
+stat tiles as one unit. Each layer does a distinct job. Do not echo
+sentences or number checklists across layers.
+
+- `title:` is the on-page H1. It states the finding in plain language and
+  hooks the reader. A composition title names what supplied the move
+  (example: restaurants and schools). Two separate facts belong in two
+  sentences (example: energy turned up, and core stayed sticky). Do not
+  write "X, not Y" when Y is a different kind of claim from X. A rebound is
+  an increase. A soft print is not the composition of that increase.
 - `description:` is the visible dek under the H1, the homepage card text, and
   the HTML meta / Open Graph description unless `description-meta:` is set.
-  It leads with official prints and uses `%` with numerals (`2.9%`, not
-  "2.9 percent"). Keep it print-heavy and short enough to survive a search
-  snippet (about 150-160 characters) without dropping those prints. Do not
-  add `subtitle:`. That field duplicates the dek.
+  It states the thesis or contrast for SEO in 150 to 160 characters and uses
+  `%` with numerals (`2.9%`, not "2.9 percent"). Do not echo the `title:`
+  sentences or number checklist. Official prints may appear when they carry
+  that contrast. Do not add `subtitle:`. That field duplicates the dek.
 - `pagetitle:` is the browser tab, the Google `<title>`, and `og:title`.
   It includes month, year, the release name, and the key print or prints.
-  Aim for 50–65 characters. Cap at 70. Count the characters. It does not
+  Aim for 50 to 65 characters. Cap at 70. Count the characters. It does not
   have to equal `title:`. The year in `pagetitle:` stays four digits.
+- Opening paragraphs move into mechanism and stakes. Stat tiles carry the
+  scoreboard. See **Writing** and **Metric cards**.
 
 ## Reader-facing years
 
@@ -122,7 +128,7 @@ a keyword dump.
 
 - Lowercase and space-separated, not hyphenated (`labor market`, not
   `labor-market`).
-- 3–6 tags. Default 4.
+- 3 to 6 tags. Default 4.
 - Prefer this vocabulary, in this spirit of order: `economics`, then the
   topic, then `federal reserve` when the Fed is in the thesis, then
   `data visualization`.
@@ -171,6 +177,13 @@ Reference example: `posts/2026-07-25-kimi-k3-open-weights-sovereign-ai/`.
   Introduction heading.
 - Tone: **adult engagement, plain vocabulary**. A careful high-school graduate
   should follow the argument; do not talk down. Define jargon once on first use.
+  Define a non-obvious economic term in plain English near first mention
+  (example: "transfers" means government payments to households).
+- Write in a steady adult cadence. Avoid choppy AI-sounding patterns: "Not X.
+  Y." crutches, repetitive short declarative bursts, and mechanical
+  transitions.
+- Put FRED series IDs in Quarto footnotes (`^[FRED series \`ID\`.]`), not in
+  body prose. Keep those IDs in Methodology and chart source lines.
 - Do not use em dashes, en dashes, or a spaced hyphen as a dash. Break the
   sentence with a period or a comma, or restructure. Write ranges with "to".
 - Use full URLs with descriptive link text. Never use "click here."
@@ -363,7 +376,9 @@ Preferred multi-audience conclusion form:
 Macro posts may keep **For markets:** / **For the Fed:** lead-ins instead.
 
 Use pipe tables for structured data and include a caption. Use Quarto footnotes
-for technical definitions, acronyms, and legal citations.
+for technical definitions, acronyms, legal citations, and FRED series IDs
+(`^[FRED series \`ID\`.]`). Keep series IDs out of body prose. Methodology and
+chart source lines may still name them.
 
 ## Policy and strategy sections
 

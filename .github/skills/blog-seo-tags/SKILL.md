@@ -27,9 +27,10 @@ only when SEO text must differ from the visible dek.
 - **Pipeline:** after prose exists, before `blog-chart-review` /
   `blog-final-review`.
 - **Standalone:** user names a post and asks to optimize tags or meta.
-- **Review loop:** pagetitle copies the H1 or misses prints, description is
-  jargon-first or too long, or categories are hyphenated, duplicated, missing
-  a preferred tag, or stuffed with headlines.
+- **Review loop:** pagetitle copies the H1 or misses prints, description
+  echoes `title`, misses the thesis or contrast, is jargon-first, or is too
+  long, or categories are hyphenated, duplicated, missing a preferred tag,
+  or stuffed with headlines.
 
 Do not retag a live post during publish unless the human asked. After a live
 YAML change, re-render freeze so `html.json` updates.
@@ -57,8 +58,11 @@ Follow posts.instructions.md. Then count the characters.
 
 Follow posts.instructions.md. Then count the characters.
 
-- Lead with official prints and use `%` with numerals (`2.9%`, not "2.9 percent")
-- About 150-160 characters. Do not drop prints to hit the cap
+- State the thesis or contrast for SEO. Do not echo `title:` sentences or
+  the title number checklist.
+- Use `%` with numerals (`2.9%`, not "2.9 percent")
+- 150 to 160 characters. Official prints may appear when they carry that
+  contrast.
 - This field is the listing card, the line under the H1, and the HTML meta
   description unless `description-meta:` is set
 
@@ -76,8 +80,10 @@ Follow posts.instructions.md. Then count the characters.
 ## Procedure
 
 1. Collect current `pagetitle:`, `description:`, `categories:`, and the prints.
-2. Draft `pagetitle:` and `description:`. Count both. Patch if they miss prints,
-   copy the H1, or fall outside the length bands.
+2. Draft `pagetitle:` and `description:`. Count both. Patch `pagetitle:` if it
+   misses prints, copies the H1, or falls outside the length bands. Patch
+   `description:` if it echoes `title:`, misses the thesis or contrast, or
+   falls outside 150 to 160 characters.
 3. Map tags to the preferred list. Check the catalog only to reuse a string.
 4. Patch only those YAML lines.
 5. Write `generated/seo_tags.md` in the post folder (create `generated/` if
