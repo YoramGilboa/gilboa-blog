@@ -17,8 +17,8 @@ is the work.
 1. Create `posts/drafts/YYYY-MM-DD-slug/` from the template.
 2. Create branch `post/YYYY-MM-DD-slug`.
 3. Propose:
-   - `title` (H1 finding), `description` (print dek), and `pagetitle` (Google
-     tab) as three fields per posts.instructions.md;
+   - `title` (H1 finding), `description` (thesis or contrast dek), and
+     `pagetitle` (Google tab) as three fields per posts.instructions.md;
    - framing (for non-macro one-offs: explicit "this blog is usually
      macro viz; today is a deliberate exception" frame);
    - three to five headline metrics;

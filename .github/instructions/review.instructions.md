@@ -1,5 +1,5 @@
 ---
-applyTo: "posts/**/*.qmd,posts/**/scripts/**/*.py,posts/**/stats/summary_stats.json,posts/**/*.css,posts/**/logs/*.md,tests/**/*.py,llms.txt"
+applyTo: "posts/**/*.qmd,posts/**/scripts/**/*.py,posts/**/stats/summary_stats.json,posts/**/*.css,styles.css,posts/**/logs/*.md,tests/**/*.py,llms.txt"
 ---
 
 # Code review for posts
@@ -74,12 +74,18 @@ unit. Flag sentences or number checklists repeated across layers.
 
 ## Publish readiness and pipeline traps
 
-- Flag a test that hardcodes `posts/drafts/<slug>/` instead of resolving
-  both the draft path and the published path.
+- Flag a test that locates real post artifacts and hardcodes
+  `posts/drafts/<slug>/` instead of resolving both the draft path and the
+  published path. Intentional draft-only fixtures, such as
+  `tests/test_audit_repository.py` or `tests/test_draft_review.py`, stay
+  draft-only.
 - Flag `../../../styles.css` left in a promoted post under `posts/<slug>/`.
 - Flag a `--refresh` path that fails to pin FRED `realtime_start` and
   `realtime_end` to the release vintage.
-- Flag scripts that build charts before `stats/summary_stats.json`.
+- Flag a chart script that reads `stats/summary_stats.json` and runs before
+  that file is written. A chart script that reads only cleaned data may run
+  as `03_visualizations.py` before `04_compute_stats.py`, matching
+  pipelines.instructions.md.
 - Flag `llms.txt` modified on a draft branch, or drifting from `description`
   at publish.
 - Flag a wrong release date in `logs/pipeline_log.md`.
