@@ -50,12 +50,69 @@ def expand_html(page: str, stats: dict, source: Path) -> str:
     return expand_text(page, stats, source, escape_html=True)
 
 
+def pandoc_fig_alt(value: str) -> str:
+    """Quote a fig-alt value so Pandoc Markdown attributes stay balanced."""
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'fig-alt="{escaped}"'
+
+
+def read_pandoc_attr_value(markdown: str, start: int) -> tuple[str, int] | None:
+    """Read a single- or double-quoted Pandoc attribute value.
+
+    start points at the opening quote. Returns the unescaped value and the
+    index just after the closing quote.
+    """
+    if start >= len(markdown) or markdown[start] not in "'\"":
+        return None
+    quote = markdown[start]
+    chars: list[str] = []
+    index = start + 1
+    while index < len(markdown):
+        char = markdown[index]
+        if char == "\\" and index + 1 < len(markdown):
+            chars.append(markdown[index + 1])
+            index += 2
+            continue
+        if char == quote:
+            return "".join(chars), index + 1
+        chars.append(char)
+        index += 1
+    return None
+
+
+def expand_freeze_markdown(markdown: str, stats: dict, source: Path) -> str:
+    """Expand fig-alt placeholders and rewrite each attribute with safe quotes."""
+    pieces: list[str] = []
+    cursor = 0
+    needle = "fig-alt="
+    while True:
+        found = markdown.find(needle, cursor)
+        if found < 0:
+            pieces.append(markdown[cursor:])
+            break
+        pieces.append(markdown[cursor:found])
+        parsed = read_pandoc_attr_value(markdown, found + len(needle))
+        if parsed is None:
+            pieces.append(needle)
+            cursor = found + len(needle)
+            continue
+        value, end = parsed
+        if EXPR.search(value) is None:
+            pieces.append(markdown[found:end])
+            cursor = end
+            continue
+        expanded = expand_text(value, stats, source, escape_html=False)
+        pieces.append(pandoc_fig_alt(expanded))
+        cursor = end
+    return "".join(pieces)
+
+
 def expand_freeze(markdown_json: str, stats: dict, source: Path) -> str:
     payload = json.loads(markdown_json)
     markdown = payload.get("result", {}).get("markdown")
     if not isinstance(markdown, str):
         return markdown_json
-    updated = expand_text(markdown, stats, source)
+    updated = expand_freeze_markdown(markdown, stats, source)
     if updated == markdown:
         return markdown_json
     payload["result"]["markdown"] = updated

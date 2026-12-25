@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -38,6 +40,64 @@ class ExpandFigAltTests(unittest.TestCase):
         self.assertIn('alt="Household &quot;saving&quot; &amp; income."', updated)
         self.assertNotIn('alt="Household "saving"', updated)
 
+    def test_freeze_apostrophe_keeps_fig_alt_quotes_balanced(self):
+        stats = {"saving_fig_alt": "October's saving rate."}
+        payload = {
+            "result": {
+                "markdown": (
+                    "![cap](fig.png){#fig-saving "
+                    "fig-alt='{python} stats[\\'saving_fig_alt\\']'}\n"
+                )
+            }
+        }
+        updated = json.loads(
+            expand.expand_freeze(json.dumps(payload), stats, Path("html.json"))
+        )
+        markdown = updated["result"]["markdown"]
+        self.assertIn('fig-alt="October\'s saving rate."', markdown)
+        self.assertNotIn("fig-alt='October's saving rate.'", markdown)
+        self.assertNotIn("{python}", markdown)
+        pandoc = Path("/opt/quarto/bin/tools/x86_64/pandoc")
+        if pandoc.is_file():
+            rendered = subprocess.run(
+                [str(pandoc), "-f", "markdown", "-t", "html"],
+                input=markdown,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(rendered.returncode, 0, rendered.stderr)
+            self.assertIn("October&#39;s saving rate.", rendered.stdout)
+            self.assertNotIn("{fig-alt=", rendered.stdout)
+
+    def test_freeze_quotes_and_ampersand_round_trip(self):
+        stats = {"saving_fig_alt": 'Household "saving" & income.'}
+        payload = {
+            "result": {
+                "markdown": (
+                    "![cap](fig.png){#fig-saving "
+                    "fig-alt='{python} stats[\\'saving_fig_alt\\']'}\n"
+                )
+            }
+        }
+        updated = json.loads(
+            expand.expand_freeze(json.dumps(payload), stats, Path("html.json"))
+        )
+        markdown = updated["result"]["markdown"]
+        self.assertIn('fig-alt="Household \\"saving\\" & income."', markdown)
+        pandoc = Path("/opt/quarto/bin/tools/x86_64/pandoc")
+        if pandoc.is_file():
+            rendered = subprocess.run(
+                [str(pandoc), "-f", "markdown", "-t", "html"],
+                input=markdown,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(rendered.returncode, 0, rendered.stderr)
+            self.assertIn("Household &quot;saving&quot; &amp; income.", rendered.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
+
