@@ -187,6 +187,13 @@ def draft_project_config(repo_root: Path, relative_post: str, env: dict[str, str
     for value in html.get("include-in-header", []):
         if isinstance(value, dict) and "file" in value:
             value["file"] = asset(value["file"])
+    # The temporary draft project lives in the post folder, so site scripts
+    # have to be rewritten the same way as CSS and the favicon.
+    inspected_project = json.loads(inspected.stdout)["config"].get("project", {})
+    post_render = inspected_project.get("post-render", [])
+    if isinstance(post_render, str):
+        post_render = [post_render]
+    config["project"]["post-render"] = [asset(value) for value in post_render]
     return config
 
 
@@ -238,6 +245,10 @@ def run_render(repo_root: Path, relative_post: str) -> int:
             if (local_freeze / "index").is_dir():
                 target = repo_root / "_freeze" / Path(relative_post).parent / "index"
                 shutil.copytree(local_freeze / "index", target, dirs_exist_ok=True)
+            import expand_fig_alt
+            expand_rc = expand_fig_alt.main()
+            if expand_rc != 0:
+                return expand_rc
     finally:
         if is_draft:
             config_path.unlink()

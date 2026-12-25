@@ -1,0 +1,147 @@
+{
+  "fetched_at": "2026-12-24T18:38:58Z",
+  "release_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+  "october_release_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+  "hist_url": "https://www.bea.gov/sites/default/files/2026-12/pi1126-hist.xlsx",
+  "cms_faq_url": "https://www.cms.gov/newsroom/fact-sheets/medicare-improvement-fund-premium-rebate-frequently-asked-questions",
+  "fred_source": "fredapi",
+  "fred_csv_endpoint": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=<SERIES_ID>",
+  "series": [
+    {
+      "name": "pce_real",
+      "fred_id": "PCEC96"
+    },
+    {
+      "name": "pi_real_ex_transfers",
+      "fred_id": "W875RX1"
+    },
+    {
+      "name": "dpi_real",
+      "fred_id": "DSPIC96"
+    },
+    {
+      "name": "saving_rate",
+      "fred_id": "PSAVERT"
+    },
+    {
+      "name": "saving",
+      "fred_id": "PMSAVE"
+    },
+    {
+      "name": "pi",
+      "fred_id": "PI"
+    },
+    {
+      "name": "dpi",
+      "fred_id": "DSPI"
+    },
+    {
+      "name": "pce",
+      "fred_id": "PCE"
+    },
+    {
+      "name": "wages",
+      "fred_id": "A576RC1"
+    },
+    {
+      "name": "compensation",
+      "fred_id": "W209RC1"
+    },
+    {
+      "name": "interest_income",
+      "fred_id": "PII"
+    },
+    {
+      "name": "dividends",
+      "fred_id": "PDI"
+    },
+    {
+      "name": "proprietors",
+      "fred_id": "A041RC1"
+    },
+    {
+      "name": "rental",
+      "fred_id": "A048RC1"
+    },
+    {
+      "name": "transfers",
+      "fred_id": "PCTR"
+    },
+    {
+      "name": "gov_benefits",
+      "fred_id": "A063RC1"
+    },
+    {
+      "name": "social_security",
+      "fred_id": "W823RC1"
+    },
+    {
+      "name": "medicare",
+      "fred_id": "W824RC1"
+    },
+    {
+      "name": "medicaid",
+      "fred_id": "W729RC1"
+    },
+    {
+      "name": "unemployment_insurance",
+      "fred_id": "W825RC1"
+    },
+    {
+      "name": "veterans",
+      "fred_id": "W826RC1"
+    },
+    {
+      "name": "other_benefits",
+      "fred_id": "W827RC1"
+    },
+    {
+      "name": "contributions",
+      "fred_id": "A061RC1"
+    },
+    {
+      "name": "taxes",
+      "fred_id": "W055RC1"
+    },
+    {
+      "name": "outlays",
+      "fred_id": "A068RC1"
+    },
+    {
+      "name": "interest_payments",
+      "fred_id": "B069RC1"
+    },
+    {
+      "name": "transfer_payments",
+      "fred_id": "W211RC1"
+    },
+    {
+      "name": "pce_price",
+      "fred_id": "PCEPI"
+    },
+    {
+      "name": "core_pce_price",
+      "fred_id": "PCEPILFE"
+    },
+    {
+      "name": "pce_goods",
+      "fred_id": "DGDSRC1"
+    },
+    {
+      "name": "pce_services",
+      "fred_id": "PCES"
+    }
+  ],
+  "documents": {
+    "bea_pio_nov2026.html": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+    "bea_pio_oct2026.html": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+    "bea_pio_nov2026_hist.xlsx": "https://www.bea.gov/sites/default/files/2026-12/pi1126-hist.xlsx"
+  },
+  "snapshot_sha256": {
+    "fred_monthly.csv": "16bc8457cc03231926d1d87bf00b8bd52a8143b38e565e28f5e5560cbc2eb0ee",
+    "bea_pio_nov2026.html": "a5ce4feba770ce25ca354da1898b69a70229fb3727e1e2c01504cd41d5e29c0d",
+    "bea_pio_oct2026.html": "04afc56d351487f8aaae9c6de068926da7042f7fbe63f904d14b930a26218f3c",
+    "bea_pio_nov2026_hist.xlsx": "e9302b1bfecec4a6a4b4f32c580511d60902a6ddf7bf7f1c7094ca6e756dce3f"
+  },
+  "bea_rebate_note": "The November 2026 BEA release names one-time October payments associated with the Medicare Improvement Fund premium rebate. It does not publish a dollar amount for that rebate. The linked FAQ is the CMS page, not a BEA table."
+}
