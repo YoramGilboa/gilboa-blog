@@ -10,7 +10,372 @@
 <atom:link href="https://gilboa.blog/index.xml" rel="self" type="application/rss+xml"/>
 <description>Data-driven analysis of US inflation, jobs, GDP, and Fed policy. Clear charts and commentary on CPI, PCE, FOMC, and labor market trends.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Thu, 17 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Real Spending Is Up 2.5%. Non-Transfer Income Is Up 0.9%.</title>
+  <dc:creator>Yoram Gilboa</dc:creator>
+  <link>https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>Households pay for what they buy out of market income, out of government transfers, or by saving less. Transfers are the social benefits government pays directly to households, such as Social Security, Medicare, Medicaid, unemployment insurance, and veterans’ benefits. Over the twelve months through November 26, these three sources moved apart. Real purchases kept rising, real income excluding transfers barely grew, and the personal saving rate fell. The accounting below traces where the money for that extra spending came from, in current dollars at an annual rate.</p>
+<p>November itself brought a rebound, with real personal consumption expenditures up 0.3% after a 0.1% decline in October 26. One month of recovery, though, does not close a gap that built up over the year as market income lagged purchases. That twelve-month gap is what this post follows.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reproducing this analysis
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The Python for each chart is in this post, and the notes on what each mark is doing are in <code>scripts/04_visualizations.py</code>. From the post folder, run:</p>
+<ul>
+<li><code>scripts/01_fetch_data.py</code> checks the committed snapshots. The refresh flag downloads the FRED series, the November and October BEA releases, and the November historical comparison workbook. The lock flag promotes that download.</li>
+<li><code>scripts/02_clean_data.py</code> writes levels, month changes, and twelve-month changes. It does not fill a missing month.</li>
+<li><code>scripts/03_compute_stats.py</code> writes every number in the text and stops if a published BEA print disagrees with the snapshot.</li>
+<li><code>scripts/04_visualizations.py</code> draws the charts from those stats.</li>
+</ul>
+<p>Data come from the <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays release for November 26</a> and from FRED series that republish those NIPA estimates.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Note on data
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>BEA’s November release says that in October there were one-time payments associated with the Medicare Improvement Fund premium rebate, and it links the <a href="https://www.cms.gov/newsroom/fact-sheets/medicare-improvement-fund-premium-rebate-frequently-asked-questions">CMS rebate FAQ</a>. The November release, the October release, and the November historical comparison workbook do not publish a dollar amount for that rebate. This post does not import a CMS payment size into the NIPA identity.</p>
+<p>Dollar figures in the income accounts are seasonally adjusted annual rates. A twelve-month change is November 26 minus November 2025. The personal saving rate is personal saving as a share of disposable personal income. BEA updated July through October with this release. The October saving rate first printed at 4.1% on 11/25/26 and is 4.3% in this vintage. Saving rates are frequently revised.</p>
+<p>The <a href="https://gilboa.blog/posts/2026-12-04-november-payrolls-minus-6k-fomc-bind/">November payrolls post</a> covered hiring, hourly pay, and workers’ share of gross domestic income. The <a href="https://gilboa.blog/posts/2026-11-29-q3-software-price-revision/">Q3 software revision post</a> covered the GDP price revision and the October income snapshot as first published. This post stays with how November spending was funded.</p>
+</div>
+</div>
+</div>
+<div id="79edaf14" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="2">
+
+<style>
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.4rem 0 1.1rem 0;
+}
+@media (min-width: 768px) {
+  .stat-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+</style>
+<div class="stat-cards">
+<div style="background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Real PCE, 12 months</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #B85C38;">2.5%</div><div style="font-size: 0.74rem; color: #6b6b6b; text-align: center;">November +0.3%</div></div><div style="background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Real income ex transfers</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #8C6A12;">0.9%</div><div style="font-size: 0.74rem; color: #6b6b6b; text-align: center;">Gap 1.6 percentage points</div></div><div style="background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Real disposable income</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #1F3A5F;">1.7%</div><div style="font-size: 0.74rem; color: #6b6b6b; text-align: center;">November +0.3%</div></div><div style="background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Saving rate, November</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #2F6B4F;">4.2%</div><div style="font-size: 0.74rem; color: #6b6b6b; text-align: center;">November 2025: 4.9%</div></div>
+</div>
+<p style="font-size: 0.74rem; color: #6b6b6b; text-align: center; margin-top: -0.45rem;">
+  Latest data used: November 26 personal income and outlays |
+  Sources: BEA, FRED
+</p>
+</div>
+</div>
+<section id="real-purchases-outran-income-that-excludes-transfers" class="level2">
+<h2 class="anchored" data-anchor-id="real-purchases-outran-income-that-excludes-transfers">Real purchases outran income that excludes transfers</h2>
+<p>A year rate compares a month with the same month a year earlier. On that basis, real PCE<sup>1</sup> is up 2.5%, while real personal income excluding current transfer receipts<sup>2</sup> is up 0.9%, a gap of 1.6 percentage points. Real disposable income<sup>3</sup> falls between the two at 1.7%, because transfers and taxes sit between market income and the income households can spend or save.</p>
+<p>Each of these rates measures something different. Real PCE counts what households bought, adjusted by the PCE price index. Real income excluding transfers is inflation-adjusted market income, with government social benefits and other transfers left out. Real disposable income adds those transfers back and subtracts personal current taxes. Spending can therefore grow faster than non-transfer income when transfers rise, when prices and quantities move differently, or when households save less.</p>
+<p>In current dollars, PCE is up 6.4% over the same twelve months. The PCE price index rose 3.8%, and core PCE, which excludes food and energy, rose 3.4%. Nominal spending outpaced prices, so real spending stayed positive. The rest of the post asks which income lines paid for that nominal increase.</p>
+<p>In the chart the rust line is real PCE, the navy line is real disposable income, and the gold line is real personal income excluding transfers. All three are twelve-month rates from January 2024 through November 26.</p>
+<div id="cell-fig-real-gap" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1">charts.real_gap(monthly, stats)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-real-gap" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three lines of twelve-month rates from January 2024 through November 26. Real PCE ends above real disposable income. Real income excluding transfers ends lowest of the three.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-real-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/index_files/figure-html/fig-real-gap-output-1.png" alt="Three lines of twelve-month rates from January 2024 through November 26. Real PCE ends above real disposable income. Real income excluding transfers ends lowest of the three." width="907" height="594" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-real-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Over the year through November, real consumer spending grew faster than real disposable income, and faster still than real income excluding transfers.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: BEA via FRED. <code>PCEC96</code> (real PCE), <code>DSPIC96</code> (real disposable personal income), and <code>W875RX1</code> (real personal income excluding current transfer receipts). November 26 Personal Income and Outlays, released 12/23/26.</p>
+</div>
+</section>
+<section id="the-dollar-identity-that-funded-the-spending-increase" class="level2">
+<h2 class="anchored" data-anchor-id="the-dollar-identity-that-funded-the-spending-increase">The dollar identity that funded the spending increase</h2>
+<p>Current-dollar PCE rose 1,358.6 billion at an annual rate between November 2025 and November 26. To see who paid for it, start from the income accounts. Personal consumption is what remains of disposable income after saving and the rest of personal outlays. Disposable income is personal income minus taxes, and personal income is compensation, proprietors’ income, rental income, interest, dividends, and transfers, minus contributions for government social insurance.</p>
+<p>Rearranged this way, the accounts split the 1,358.6 billion as follows. Wages and salaries rose 517.0 billion, 38.1% of the spending increase. Other market income, net of taxes and social-insurance contributions, rose 376.3 billion. That net figure adds supplements, proprietors’ income, rental income, and dividends, then subtracts the rise in contributions and taxes. Personal current transfer receipts rose 260.2 billion. Government social benefits account for almost all of that rise, 256.3 billion, and other transfer receipts rose 3.9 billion. Personal interest income rose 128.6 billion. Personal saving fell 103.9 billion, which freed money for spending. Personal interest payments and personal current transfer payments also rose, a drag of 27.7 billion between disposable income and PCE.</p>
+<p>The bars add up to the PCE increase, apart from 0.3 billion of rounding in the published tenths. Wages are the largest single piece, yet transfer receipts and lower saving together still supplied 364.1 billion.</p>
+<p>In percentage terms, wages rose 3.9% over the year, interest income 5.3%, and government social benefits 5.2%. Personal income rose 4.8% and disposable income 5.5%. The accounts measure personal saving on its own: it fell 103.9 billion over the same twelve months.</p>
+<p>Each bar is a twelve-month change in billions of dollars at an annual rate. Other market income is shown net of taxes and contributions, lower saving is the decline in personal saving, and the last bar is the rise in interest payments and personal transfer payments.</p>
+<div id="cell-fig-funding" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1">charts.funding_bars(stats)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-funding" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Horizontal bars of twelve-month dollar changes from November 2025 to November 26. Wages are the longest positive bar. Interest and transfer payments are a short bar to the left of zero.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-funding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/index_files/figure-html/fig-funding-output-1.png" alt="Horizontal bars of twelve-month dollar changes from November 2025 to November 26. Wages are the longest positive bar. Interest and transfer payments are a short bar to the left of zero." width="934" height="572" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-funding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Wages funded the largest share of the twelve-month rise in consumer spending. Transfer receipts, interest income, other market income, and lower saving supplied the rest, after a small rise in interest and transfer payments.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: BEA via FRED. <code>PCE</code>, <code>A576RC1</code>, <code>PII</code>, <code>PCTR</code>, <code>PMSAVE</code>, <code>B069RC1</code>, <code>W211RC1</code>, and the other NIPA income lines listed in Methodology. Levels are seasonally adjusted annual rates. Transfer receipts are <code>PCTR</code>. Government social benefits, <code>A063RC1</code>, account for almost all of that rise.</p>
+</div>
+<div class="table-scroll">
+<table class="caption-top table">
+<caption>Twelve-month funding of the rise in current-dollar PCE, November 2025 to November 26.</caption>
+<colgroup>
+<col style="width: 27%">
+<col style="width: 36%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Piece of the identity</th>
+<th style="text-align: right;">Twelve-month change, billions of dollars</th>
+<th style="text-align: right;">Share of the PCE increase</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Wages and salaries</td>
+<td style="text-align: right;">+517.0</td>
+<td style="text-align: right;">38.1%</td>
+</tr>
+<tr class="even">
+<td>Other market income, net</td>
+<td style="text-align: right;">+376.3</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td>Transfer receipts</td>
+<td style="text-align: right;">+260.2</td>
+<td style="text-align: right;">19.2%</td>
+</tr>
+<tr class="even">
+<td>Personal interest income</td>
+<td style="text-align: right;">+128.6</td>
+<td style="text-align: right;">9.5%</td>
+</tr>
+<tr class="odd">
+<td>Lower personal saving</td>
+<td style="text-align: right;">+103.9</td>
+<td style="text-align: right;">7.6%</td>
+</tr>
+<tr class="even">
+<td>Interest and transfer payments</td>
+<td style="text-align: right;">-27.7</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td>Current-dollar PCE</td>
+<td style="text-align: right;">+1,358.6</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Shares are each line divided by the PCE increase. Other market income and the payments bar are shown as dollars only, because a share of a residual mixes several income lines. Transfer receipts are FRED <code>PCTR</code>. Government social benefits account for almost all of that rise.</p>
+</section>
+<section id="octobers-rebate-sat-in-other-social-benefits" class="level2">
+<h2 class="anchored" data-anchor-id="octobers-rebate-sat-in-other-social-benefits">October’s rebate sat in other social benefits</h2>
+<p>BEA’s November technical note says the November decrease in government social benefits was led by other social benefits, and that October included one-time payments associated with the Medicare Improvement Fund premium rebate. The October release had already said the October increase in benefits was led by other social benefits, primarily reflecting those one-time payments.</p>
+<p>The monthly figures line up with that description. Other social benefits<sup>4</sup> rose 23.0 billion in October 26 and fell 29.3 billion in November 26. Government social benefits as a whole rose 59.0 billion in October and fell 19.4 billion in November. Medicare benefits<sup>5</sup> rose 11.3 billion in October and 11.4 billion in November, so the rebate did not appear as a jump in the Medicare benefits line.</p>
+<p>BEA does not publish the rebate’s dollar size in this release or in the historical comparison workbook. The October rise in other social benefits cannot serve as a rebate estimate on its own, because other programs sit in that line too. What the accounts do show is a one-month bulge in the series BEA named, followed by a November reversal, while benefits over the twelve months still rose 256.3 billion.</p>
+<p>The rust bars show other social benefits and the navy bars show Medicare benefits, both as month changes in billions of dollars at an annual rate, from January 26 through November 26.</p>
+<div id="cell-fig-rebate-path" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1">charts.rebate_path(monthly, stats)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-rebate-path" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Paired bars for month changes from January 26 through November 26. Other social benefits spike in October 26 and drop in November 26. Medicare bars stay near the same positive height each month.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rebate-path-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/index_files/figure-html/fig-rebate-path-output-1.png" alt="Paired bars for month changes from January 26 through November 26. Other social benefits spike in October 26 and drop in November 26. Medicare bars stay near the same positive height each month." width="934" height="570" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rebate-path-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Other social benefits jumped in October and fell in November. Medicare benefits rose by similar amounts in both months. BEA placed the one-time rebate payments in October, without publishing a dollar figure.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: BEA via FRED. <code>W827RC1</code> (other government social benefits) and <code>W824RC1</code> (Medicare benefits). BEA’s description of the October payments is in the <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">November 26 release</a> and the <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">October 26 release</a>.</p>
+</div>
+</section>
+<section id="the-saving-rate-fell-and-it-is-often-revised" class="level2">
+<h2 class="anchored" data-anchor-id="the-saving-rate-fell-and-it-is-often-revised">The saving rate fell, and it is often revised</h2>
+<p>The personal saving rate was 4.9% in November 2025 and 4.2% in November 26, a decline of 0.7 percentage points. Personal saving itself fell from 1,141.7 billion to 1.04 trillion, and November saving was a bit below October. For the funding question, the twelve-month decline is what counts: households spent a larger share of their disposable income than they had a year earlier.</p>
+<p>The rate is noisy and often revised. In this vintage it stood at 4.5% in July 26, 3.7% in September 26, and 4.3% in October 26. The October release on 11/25/26 had first printed October at 4.1%, and this release revised July through October. A November reading of 4.2% can still move when wages, taxes, or benefits are updated. The twelve-month decline is large enough to survive a tenth or two of revision, but the exact November tenth is not.</p>
+<p>The line traces the saving rate, with November 2025 and November 26 labeled. The open circle marks October 26, the month whose first published rate was later revised.</p>
+<div id="cell-fig-saving-rate" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1">charts.saving_rate(monthly, stats)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-saving-rate" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A line of the personal saving rate from January 2024 through November 26. The line ends lower than the November 2025 point. An open circle marks October 26.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-saving-rate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/index_files/figure-html/fig-saving-rate-output-1.png" alt="A line of the personal saving rate from January 2024 through November 26. The line ends lower than the November 2025 point. An open circle marks October 26." width="934" height="570" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-saving-rate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The saving rate ended November below its year-earlier level, after a dip through September and a partial rebound in October. October’s first published rate was later revised.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: BEA via FRED, <code>PSAVERT</code>. The October first print is from the <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">October 26 Personal Income and Outlays release</a>. The current October and November rates are this vintage.</p>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Real spending rose faster than real income excluding transfers, and the income accounts show where the difference came from. Current-dollar PCE rose 1,358.6 billion over the year. Of that increase, wages supplied 517.0 billion, transfer receipts 260.2 billion, lower saving 103.9 billion, and interest income 128.6 billion. Government social benefits account for almost all of the rise in transfer receipts. October’s one-time rebate payments were recorded in other social benefits and reversed in November. That is a monthly timing swing inside the benefits line. The twelve-month rise in transfer receipts is the funding piece, and BEA does not publish the rebate as a dollar line.</p>
+<p>In rates, real PCE is up 2.5% over twelve months and real personal income excluding transfers is up 0.9%, while the saving rate fell from 4.9% to 4.2%. The identity ties the three together: purchases that market income did not cover were paid for by transfers and by saving less.</p>
+<section id="what-it-means-for" class="level3">
+<h3 class="anchored" data-anchor-id="what-it-means-for">What it means for</h3>
+<p><strong>The Fed.</strong> Core PCE is still up 3.4% over the year. Spending that runs ahead of market income does not, on its own, show whether demand is too strong, but it does show that wages are not the only thing financing the consumer. Benefits and a lower saving rate are part of the funding. Because the saving rate is revised so often, a tenth of a point in November is a weak input to a policy judgment.</p>
+<p><strong>Markets.</strong> November’s 0.3% gain in real PCE should not be read as proof that income has caught up, since real income excluding transfers is still up only 0.9% over the year. The October income jump was also flattered by one-time benefits that November reversed.</p>
+<p><strong>Households.</strong> Pay is up over the year and remains the largest source of funding, but it did not keep pace with purchases. Ongoing transfers and a lower saving rate made up part of the twelve-month difference. October’s one-time rebate was a monthly timing swing, and BEA does not publish its dollar size.</p>
+</section>
+</section>
+<section id="methodology-data" class="level2">
+<h2 class="anchored" data-anchor-id="methodology-data">Methodology &amp; Data</h2>
+<table class="caption-top table">
+<caption>Series used in this post. FRED republishes the BEA monthly NIPA estimates. Dollar levels are seasonally adjusted annual rates.</caption>
+<thead>
+<tr class="header">
+<th>Series</th>
+<th>What it measures</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PCEC96</td>
+<td>Real personal consumption expenditures</td>
+<td><a href="https://fred.stlouisfed.org/series/PCEC96">FRED</a></td>
+</tr>
+<tr class="even">
+<td>W875RX1</td>
+<td>Real personal income excluding current transfer receipts</td>
+<td><a href="https://fred.stlouisfed.org/series/W875RX1">FRED</a></td>
+</tr>
+<tr class="odd">
+<td>DSPIC96</td>
+<td>Real disposable personal income</td>
+<td><a href="https://fred.stlouisfed.org/series/DSPIC96">FRED</a></td>
+</tr>
+<tr class="even">
+<td>PSAVERT, PMSAVE</td>
+<td>Personal saving rate and personal saving</td>
+<td><a href="https://fred.stlouisfed.org/series/PSAVERT">FRED</a></td>
+</tr>
+<tr class="odd">
+<td>PCE, PI, DSPI</td>
+<td>Current-dollar spending, personal income, disposable income</td>
+<td><a href="https://fred.stlouisfed.org/series/PCE">FRED</a></td>
+</tr>
+<tr class="even">
+<td>A576RC1, W209RC1</td>
+<td>Wage and salary disbursements, and compensation</td>
+<td><a href="https://fred.stlouisfed.org/series/A576RC1">FRED</a></td>
+</tr>
+<tr class="odd">
+<td>PII, PDI</td>
+<td>Personal interest income and dividend income</td>
+<td><a href="https://fred.stlouisfed.org/series/PII">FRED</a></td>
+</tr>
+<tr class="even">
+<td>A041RC1, A048RC1</td>
+<td>Proprietors’ income and rental income</td>
+<td><a href="https://fred.stlouisfed.org/series/A041RC1">FRED</a></td>
+</tr>
+<tr class="odd">
+<td>PCTR, A063RC1, W827RC1, W824RC1</td>
+<td>Transfers, government social benefits, other benefits, Medicare</td>
+<td><a href="https://fred.stlouisfed.org/series/A063RC1">FRED</a></td>
+</tr>
+<tr class="even">
+<td>W055RC1, A061RC1</td>
+<td>Personal current taxes and social insurance contributions</td>
+<td><a href="https://fred.stlouisfed.org/series/W055RC1">FRED</a></td>
+</tr>
+<tr class="odd">
+<td>A068RC1, B069RC1, W211RC1</td>
+<td>Personal outlays, interest payments, personal transfer payments</td>
+<td><a href="https://fred.stlouisfed.org/series/A068RC1">FRED</a></td>
+</tr>
+<tr class="even">
+<td>PCEPI, PCEPILFE</td>
+<td>PCE price index, headline and excluding food and energy</td>
+<td><a href="https://fred.stlouisfed.org/series/PCEPI">FRED</a></td>
+</tr>
+<tr class="odd">
+<td>BEA release, November 26</td>
+<td>Published month prints and the rebate note</td>
+<td><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA</a></td>
+</tr>
+<tr class="even">
+<td>BEA release, October 26</td>
+<td>First October saving rate and the rebate note</td>
+<td><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Data current as of 12/24/26. November 26 personal income and outlays were released at 8:30 a.m. ET on 12/23/26. BEA updated estimates for July through October. The personal saving rate is frequently revised.</em></p>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>FRED series <code>PCEC96</code>.↩︎</p></li>
+<li id="fn2"><p>FRED series <code>W875RX1</code>.↩︎</p></li>
+<li id="fn3"><p>FRED series <code>DSPIC96</code>.↩︎</p></li>
+<li id="fn4"><p>FRED series <code>W827RC1</code>.↩︎</p></li>
+<li id="fn5"><p>FRED series <code>W824RC1</code>.↩︎</p></li>
+</ol>
+</section></div> ]]></description>
+  <category>economics</category>
+  <category>inflation</category>
+  <category>federal reserve</category>
+  <category>data visualization</category>
+  <guid>https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/</guid>
+  <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/images/funding-bars.png" medium="image" type="image/png" height="88" width="144"/>
+</item>
 <item>
   <title>Refinery Gasoline Fell 15.6%. The Pump Fell 8.6%.</title>
   <dc:creator>Yoram Gilboa</dc:creator>
@@ -28303,1759 +28668,6 @@ Figure&nbsp;4: Real average hourly earnings were nearly flat in July, limiting t
   <guid>https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/</guid>
   <pubDate>Fri, 14 Aug 2026 00:00:00 GMT</pubDate>
   <media:content url="https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/images/cpi-headline-core-yoy.png" medium="image" type="image/png" height="88" width="144"/>
-</item>
-<item>
-  <title>July 2026 ADP +44k Jobs, 82% in Education &amp; Health</title>
-  <dc:creator>Yoram Gilboa</dc:creator>
-  <link>https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "July 2026 ADP +44k Jobs, 82% in Education & Health",
-  "description": "July 2026 ADP private payrolls rose 44,000, and about 82 percent of that gain was education and health. BLS nonfarm payrolls fell 23,000 in the same month.",
-  "datePublished": "2026-08-07",
-  "dateModified": "2026-11-07",
-  "author": {
-    "@type": "Person",
-    "@id": "https://gilboa.blog/#person",
-    "name": "Yoram Gilboa",
-    "url": "https://gilboa.blog/about.html"
-  },
-  "image": "https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/images/july-adp-payroll-trend.png",
-  "url": "https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/",
-  "publisher": {
-    "@type": "Person",
-    "@id": "https://gilboa.blog/#person",
-    "name": "Yoram Gilboa"
-  }
-}
-</script>
-<p>ADP estimated that private employers added only 44,000 jobs in July. Education and health services supplied 82% of that increase, a striking sign that hiring was not broad.</p>
-<p>Two days later, the Bureau of Labor Statistics, or BLS, reported that total nonfarm payrolls fell 23,000 and cut its earlier May and June estimates by a combined 103,000. That mix of weak hiring, low layoffs, and still-firm pay growth gives the Federal Reserve reasons to watch both sides of its mandate rather than rush toward either a rate cut or an increase.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key facts
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<ul>
-<li>ADP private payrolls: +44k</li>
-<li>82% of the gain was in education and health services</li>
-<li>Two days later, BLS reported -23k nonfarm payrolls and large downward revisions</li>
-<li>Source: ADP National Employment Report, July 2026</li>
-</ul>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Reproducing this analysis
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The full Python pipeline and every chart block are included with this post:</p>
-<ul>
-<li><code>scripts/01_fetch_data.py</code> downloads validated FRED series and the official ADP employment and pay archives.</li>
-<li><code>scripts/02_clean_data.py</code> converts the source files into chart-ready monthly and weekly tables.</li>
-<li><code>scripts/04_compute_stats.py</code> creates every figure quoted in the prose and metric cards.</li>
-</ul>
-<p>Run the scripts in numeric order from this post directory, then render <code>index.qmd</code>. The pipeline uses pandas and matplotlib with official ADP, BLS, FRED, and Federal Reserve sources.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Note on data
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>ADP and BLS do not measure the same group of jobs with the same method. ADP uses anonymized payroll records from its clients and covers private employment. The BLS establishment survey collects reports from employers and covers private plus government jobs. This post compares monthly changes and direction, not the two employment levels.</p>
-</div>
-</div>
-</div>
-<div id="d221175b" class="cell" data-execution_count="2">
-<div class="cell-output cell-output-display" data-execution_count="2">
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin: 1.3rem 0;"><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 0.9rem; text-align: center; min-height: 118px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.4rem;">ADP private payrolls</div><div style="font-size: 1.55rem; font-weight: 700; color: #2e5984;">+44k</div><div style="font-size: 0.72rem; color: #64748b;">July 2026</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 0.9rem; text-align: center; min-height: 118px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.4rem;">ADP education and health share</div><div style="font-size: 1.55rem; font-weight: 700; color: #007c91;">82%</div><div style="font-size: 0.72rem; color: #64748b;">July 2026</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 0.9rem; text-align: center; min-height: 118px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.4rem;">BLS total payrolls</div><div style="font-size: 1.55rem; font-weight: 700; color: #9b3a32;">-23k</div><div style="font-size: 0.72rem; color: #64748b;">July 2026</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 0.9rem; text-align: center; min-height: 118px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.4rem;">Initial claims, four-week average</div><div style="font-size: 1.55rem; font-weight: 700; color: #4f7c63;">199k</div><div style="font-size: 0.72rem; color: #64748b;">July 2026</div></div></div>
-</div>
-</div>
-<section id="what-these-numbers-mean-in-plain-english" class="level2">
-<h2 class="anchored" data-anchor-id="what-these-numbers-mean-in-plain-english">What these numbers mean in plain English</h2>
-<p>Private payrolls are jobs at companies and nonprofit employers, excluding government. Nonfarm payrolls are the broader BLS count of jobs at private employers and government agencies, excluding farm work and a few other categories.</p>
-<p>ADP and the BLS establishment survey are separate estimates. ADP observes payroll transactions for more than 26 million workers. The BLS Current Employment Statistics survey, often called CES, asks a sample of employers how many people were on their payrolls. Neither is a preview that must match the other.</p>
-<p>The unemployment rate is the share of people in the labor force who are jobless and actively looking. The participation rate is the share of the adult civilian population that is working or looking. Unemployment can fall for a healthy reason, because more people find work, or for a less encouraging reason, because people stop looking and leave the labor force.</p>
-<p>Finally, initial claims count new applications for unemployment insurance. They are a timely measure of layoffs, not hiring. Job stayers remained with the same employer, while job changers moved to a different employer. Their pay gap can reveal how strongly firms must compete for available workers.</p>
-</section>
-<section id="adp-hiring-slowed-sharply" class="level2">
-<h2 class="anchored" data-anchor-id="adp-hiring-slowed-sharply">1. ADP hiring slowed sharply</h2>
-<p>ADP’s July gain of 44,000 was less than half June’s revised 95,000 increase and below the Dow Jones consensus of 75,000. It pulled the three-month average down to 87,000. The monthly series has been uneven, but its direction since spring is clear: private employers have become more cautious about adding staff.</p>
-<p>One soft month does not prove that employment is contracting. ADP revises its history as payroll records arrive and seasonal patterns are updated. Still, July was the weakest reading in the latest three-month stretch.</p>
-<div id="cell-fig-adp-payroll-trend" class="cell" data-execution_count="3">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Focus on the recent cycle so the pandemic does not flatten ordinary monthly changes.</span></span>
-<span id="cb1-2">plot_adp <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> adp.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2023-01-01"</span>:].copy()</span>
-<span id="cb1-3">plot_adp[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"three_month_avg"</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot_adp[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>].rolling(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3</span>).mean()</span>
-<span id="cb1-4"></span>
-<span id="cb1-5">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.8</span>))</span>
-<span id="cb1-6">bar_colors <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.where(plot_adp[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>], COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>])</span>
-<span id="cb1-7">ax.bar(plot_adp.index, plot_adp[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>], width<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">20</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>bar_colors, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.55</span>)</span>
-<span id="cb1-8">ax.plot(plot_adp.index, plot_adp[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"three_month_avg"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>,</span>
-<span id="cb1-9">        label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Three-month average"</span>)</span>
-<span id="cb1-10">ax.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>)</span>
-<span id="cb1-11"></span>
-<span id="cb1-12"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Mark the latest point and the July FOMC decision.</span></span>
-<span id="cb1-13">last_date <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot_adp.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb1-14">last_value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot_adp[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>].iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb1-15">ax.scatter(last_date, last_value, s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>], edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb1-16">ax.text(last_date, last_value, <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>last_value<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:+.0f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">k"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>], va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>,</span>
-<span id="cb1-17">        fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb1-18">ax.axvline(pd.Timestamp(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2026-07-29"</span>), color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linestyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"--"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>)</span>
-<span id="cb1-19">ax.text(pd.Timestamp(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2026-07-29"</span>), ax.get_ylim()[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.82</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"  July FOMC hold"</span>, fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>,</span>
-<span id="cb1-20">        color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"top"</span>)</span>
-<span id="cb1-21"></span>
-<span id="cb1-22">date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot_adp.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> plot_adp.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb1-23">ax.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>plot_adp.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.10</span>)</span>
-<span id="cb1-24">ax.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ADP Private Payroll Growth Lost Momentum in July"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb1-25">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Monthly change, thousands"</span>)</span>
-<span id="cb1-26">ax.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Month"</span>)</span>
-<span id="cb1-27">ax.xaxis.set_major_locator(mdates.YearLocator())</span>
-<span id="cb1-28">ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%Y"</span>))</span>
-<span id="cb1-29">ax.yaxis.set_major_formatter(ticker.StrMethodFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{x:,.0f}</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"</span>))</span>
-<span id="cb1-30">ax.legend(loc<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"upper right"</span>, frameon<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb1-31"></span>
-<span id="cb1-32">plt.tight_layout()</span>
-<span id="cb1-33">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"july-adp-payroll-trend.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-adp-payroll-trend" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-adp-payroll-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/index_files/figure-html/fig-adp-payroll-trend-output-1.png" width="755" height="453" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-adp-payroll-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: ADP private payroll growth slowed to 44,000 in July, pulling the three-month average lower after stronger spring readings.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: ADP Research Institute, National Employment Report historical data.</p>
-</div>
-<p>What this chart shows in plain English: Companies were still adding workers in July, but they did so at a much slower pace. Smoothing the noisy monthly bars confirms that the recent trend also weakened.</p>
-</section>
-<section id="most-of-the-adp-gain-came-from-one-sector" class="level2">
-<h2 class="anchored" data-anchor-id="most-of-the-adp-gain-came-from-one-sector">2. Most of the ADP gain came from one sector</h2>
-<p>Education and health services added 36,000 jobs in ADP’s estimate. That was about 82% of the entire private-sector gain, leaving only about 8,000 net jobs across all other industries.</p>
-<p>This sector includes private schools, hospitals, clinics, nursing facilities, child care, and social assistance. Much of its demand is tied to demographics and recurring care needs, so it can keep hiring when more cyclical industries pause. The other side of that stability is narrowness: a labor market is less resilient when most sectors are not contributing.</p>
-<div id="cell-fig-adp-sector-contributions" class="cell" data-execution_count="4">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Calculate July changes directly from ADP's seasonally adjusted industry levels.</span></span>
-<span id="cb2-2">july_industry <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (</span>
-<span id="cb2-3">    adp_industry[adp_industry[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"date"</span>].eq(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2026-07-01"</span>)]</span>
-<span id="cb2-4">    .set_index(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"category"</span>)[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>]</span>
-<span id="cb2-5">    .sort_values()</span>
-<span id="cb2-6">)</span>
-<span id="cb2-7">colors <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"focus"</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> name <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Education and health services"</span></span>
-<span id="cb2-8">          <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"light"</span>]</span>
-<span id="cb2-9">          <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> name, value <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> july_industry.items()]</span>
-<span id="cb2-10"></span>
-<span id="cb2-11">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5.2</span>))</span>
-<span id="cb2-12">bars <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ax.barh(july_industry.index, july_industry.values, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>colors)</span>
-<span id="cb2-13">ax.axvline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>)</span>
-<span id="cb2-14"></span>
-<span id="cb2-15">span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> july_industry.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> july_industry.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">min</span>()</span>
-<span id="cb2-16">padding <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.025</span></span>
-<span id="cb2-17"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> bar, value <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">zip</span>(bars, july_industry.values):</span>
-<span id="cb2-18">    x <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> padding <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> padding</span>
-<span id="cb2-19">    ax.text(x, bar.get_y() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> bar.get_height() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>value<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:+.0f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">k"</span>,</span>
-<span id="cb2-20">            va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>, ha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"left"</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"right"</span>, fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>)</span>
-<span id="cb2-21"></span>
-<span id="cb2-22">ax.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"July ADP Hiring Was Concentrated in Education and Health"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb2-23">ax.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Monthly change, thousands"</span>)</span>
-<span id="cb2-24">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Industry"</span>)</span>
-<span id="cb2-25">ax.xaxis.set_major_formatter(ticker.StrMethodFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{x:,.0f}</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"</span>))</span>
-<span id="cb2-26">ax.set_xlim(july_industry.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">min</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.18</span>, july_industry.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.18</span>)</span>
-<span id="cb2-27"></span>
-<span id="cb2-28">plt.tight_layout()</span>
-<span id="cb2-29">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"july-adp-sector-contributions.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-adp-sector-contributions" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-adp-sector-contributions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/index_files/figure-html/fig-adp-sector-contributions-output-1.png" width="758" height="491" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-adp-sector-contributions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Education and health services supplied 36,000 of ADP’s 44,000 July gain, while several large industries cut jobs.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: ADP Research Institute, National Employment Report historical data.</p>
-</div>
-<p>What this chart shows in plain English: One industry group did nearly all the work. Losses in leisure and hospitality, trade and transportation, and natural resources offset gains elsewhere.</p>
-</section>
-<section id="the-bls-report-made-the-slowdown-broader" class="level2">
-<h2 class="anchored" data-anchor-id="the-bls-report-made-the-slowdown-broader">3. The BLS report made the slowdown broader</h2>
-<p>The BLS release on 08/07/2026 moved the story beyond a soft ADP estimate. Total payrolls fell 23,000 in July, although private payrolls rose 30,000. A drop in local government education accounted for much of the difference.</p>
-<p>Revisions were more important than the July headline alone. May was reduced from +129,000 to +63,000, and June from +57,000 to +20,000. Over May through July, private employers added 121,000 jobs, while private education and health services added 103,000, or 85% of the private total.</p>
-<div id="cell-fig-bls-payroll-revisions" class="cell" data-execution_count="5">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Monthly differences convert the BLS employment level into job gains or losses.</span></span>
-<span id="cb3-2">bls_plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> labor.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2024-01-01"</span>:, [<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"PAYEMS"</span>]].copy()</span>
-<span id="cb3-3">bls_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> bls_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"PAYEMS"</span>].diff()</span>
-<span id="cb3-4">bls_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"three_month_avg"</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> bls_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>].rolling(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3</span>).mean()</span>
-<span id="cb3-5">bls_plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> bls_plot.dropna()</span>
-<span id="cb3-6"></span>
-<span id="cb3-7">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.8</span>))</span>
-<span id="cb3-8">bar_colors <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> np.where(bls_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>], COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>])</span>
-<span id="cb3-9">ax.bar(bls_plot.index, bls_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>], width<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">20</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>bar_colors, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.58</span>)</span>
-<span id="cb3-10">ax.plot(bls_plot.index, bls_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"three_month_avg"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>,</span>
-<span id="cb3-11">        label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Three-month average"</span>)</span>
-<span id="cb3-12">ax.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>)</span>
-<span id="cb3-13"></span>
-<span id="cb3-14"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Show how the two previous headline estimates changed after more responses arrived.</span></span>
-<span id="cb3-15"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> date, initial, revised, offset <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> [</span>
-<span id="cb3-16">    (pd.Timestamp(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2026-05-01"</span>), stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bls_may_initial_k"</span>], stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bls_may_revised_k"</span>], <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">58</span>),</span>
-<span id="cb3-17">    (pd.Timestamp(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2026-06-01"</span>), stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bls_june_initial_k"</span>], stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bls_june_revised_k"</span>], <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">82</span>),</span>
-<span id="cb3-18">]:</span>
-<span id="cb3-19">    ax.annotate(<span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Initial </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>initial<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:+.0f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">k</span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">\n</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">Now </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>revised<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:+.0f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">k"</span>, xy<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(date, revised),</span>
-<span id="cb3-20">                xytext<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(date <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> pd.Timedelta(days<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">70</span>), revised <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> offset), fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>,</span>
-<span id="cb3-21">                arrowprops<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>(arrowstyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"-&gt;"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>),</span>
-<span id="cb3-22">                bbox<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">dict</span>(facecolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, alpha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.85</span>, edgecolor<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"none"</span>, pad<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>))</span>
-<span id="cb3-23"></span>
-<span id="cb3-24">last_date <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> bls_plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb3-25">last_value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> bls_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"monthly_change_k"</span>].iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb3-26">ax.scatter(last_date, last_value, s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>], edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb3-27">ax.text(last_date, last_value, <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  July </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>last_value<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:+.0f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">k"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>], va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>,</span>
-<span id="cb3-28">        fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb3-29">date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> bls_plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> bls_plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb3-30">ax.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>last_date <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.12</span>)</span>
-<span id="cb3-31">ax.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"BLS Payroll Growth Weakened as Earlier Gains Were Revised Down"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb3-32">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Monthly change, thousands"</span>)</span>
-<span id="cb3-33">ax.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Month"</span>)</span>
-<span id="cb3-34">ax.xaxis.set_major_locator(mdates.MonthLocator(interval<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4</span>))</span>
-<span id="cb3-35">ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%b</span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">\n</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%Y"</span>))</span>
-<span id="cb3-36">ax.legend(loc<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"upper right"</span>, frameon<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb3-37"></span>
-<span id="cb3-38">plt.tight_layout()</span>
-<span id="cb3-39">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bls-payroll-revisions-july-2026.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-bls-payroll-revisions" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-bls-payroll-revisions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/index_files/figure-html/fig-bls-payroll-revisions-output-1.png" width="758" height="454" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bls-payroll-revisions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Revised BLS data show payroll momentum fading into July, with May and June together 103,000 lower than first reported.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: U.S. Bureau of Labor Statistics Current Employment Statistics, via FRED; revision values from the 08/07/2026 Employment Situation release.</p>
-</div>
-<p>What this chart shows in plain English: The latest month was weak, and the two months before it were weaker than first reported. That makes the slowdown a three-month pattern rather than a single disappointing estimate.</p>
-</section>
-<section id="low-layoffs-coexist-with-falling-participation" class="level2">
-<h2 class="anchored" data-anchor-id="low-layoffs-coexist-with-falling-participation">4. Low layoffs coexist with falling participation</h2>
-<p>The labor market is soft, but it does not yet look like a classic layoff wave. New unemployment claims averaged about 199,000 a week through 08/01/2026, a low level by historical standards.</p>
-<p>At the same time, the participation rate fell to 61.4%, down 0.7 percentage points since January. The unemployment rate also edged down to 4.1%, but that decline looks less reassuring when fewer adults are working or actively searching. Employers are not firing heavily, yet fewer people are attached to the labor force.</p>
-<div id="cell-fig-participation-claims" class="cell" data-execution_count="6">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1">fig, (ax1, ax2) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">7.0</span>), sharex<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb4-2"></span>
-<span id="cb4-3"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Top panel: unemployment and participation use separate axes because their levels differ.</span></span>
-<span id="cb4-4">rates <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> labor.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2022-01-01"</span>:, [<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"UNRATE"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"CIVPART"</span>]].dropna()</span>
-<span id="cb4-5">ax1_right <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ax1.twinx()</span>
-<span id="cb4-6">ax1.plot(rates.index, rates[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"UNRATE"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>,</span>
-<span id="cb4-7">         label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Unemployment rate"</span>)</span>
-<span id="cb4-8">ax1_right.plot(rates.index, rates[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"CIVPART"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>,</span>
-<span id="cb4-9">               label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Participation rate"</span>)</span>
-<span id="cb4-10">ax1.scatter(rates.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], rates[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"UNRATE"</span>].iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>],</span>
-<span id="cb4-11">            edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb4-12">ax1_right.scatter(rates.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], rates[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"CIVPART"</span>].iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>],</span>
-<span id="cb4-13">                  edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb4-14">ax1.text(rates.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], rates[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"UNRATE"</span>].iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>rates[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'UNRATE'</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb4-15">         color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>], va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb4-16">ax1_right.text(rates.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], rates[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"CIVPART"</span>].iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb4-17">               <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>rates[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'CIVPART'</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>,</span>
-<span id="cb4-18">               fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb4-19">ax1.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Unemployment rate (%)"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>])</span>
-<span id="cb4-20">ax1_right.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Participation rate (%)"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>])</span>
-<span id="cb4-21">ax1_right.grid(<span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb4-22">ax1_right.spines[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"top"</span>].set_visible(<span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb4-23">ax1.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Low Unemployment Is Accompanied by Lower Participation"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb4-24">date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> rates.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> rates.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb4-25">ax1.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>rates.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.10</span>)</span>
-<span id="cb4-26">ax1.xaxis.set_major_locator(mdates.YearLocator())</span>
-<span id="cb4-27">ax1.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%Y"</span>))</span>
-<span id="cb4-28"></span>
-<span id="cb4-29"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Bottom panel: weekly claims are smoothed with the standard four-week average.</span></span>
-<span id="cb4-30">claims_plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> claims.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2023-01-01"</span>:].copy() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1000</span></span>
-<span id="cb4-31">ax2.plot(claims_plot.index, claims_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"initial_claims"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"light"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>,</span>
-<span id="cb4-32">         label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Weekly claims"</span>)</span>
-<span id="cb4-33">ax2.plot(claims_plot.index, claims_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"claims_4wk_avg"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>,</span>
-<span id="cb4-34">         label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Four-week average"</span>)</span>
-<span id="cb4-35">last_claim <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> claims_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"claims_4wk_avg"</span>].dropna().iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb4-36">last_claim_date <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> claims_plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"claims_4wk_avg"</span>].dropna().index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb4-37">ax2.scatter(last_claim_date, last_claim, s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>], edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb4-38">ax2.text(last_claim_date, last_claim, <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>last_claim<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.0f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">k"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>],</span>
-<span id="cb4-39">         va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb4-40">claim_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> claims_plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> claims_plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb4-41">ax2.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>claims_plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> claim_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.10</span>)</span>
-<span id="cb4-42">ax2.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Initial Claims Still Show Few Layoffs"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb4-43">ax2.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Claims, thousands"</span>)</span>
-<span id="cb4-44">ax2.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Week"</span>)</span>
-<span id="cb4-45">ax2.xaxis.set_major_locator(mdates.YearLocator())</span>
-<span id="cb4-46">ax2.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%Y"</span>))</span>
-<span id="cb4-47">ax2.legend(loc<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"upper right"</span>, frameon<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb4-48"></span>
-<span id="cb4-49">plt.tight_layout()</span>
-<span id="cb4-50">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"participation-claims-july-2026.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-participation-claims" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-participation-claims-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/index_files/figure-html/fig-participation-claims-output-1.png" width="760" height="664" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-participation-claims-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Unemployment and claims remain low, but participation has fallen steadily in 2026, showing a labor market with limited layoffs and weaker labor supply.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: U.S. Bureau of Labor Statistics and U.S. Department of Labor, via FRED.</p>
-</div>
-<p>What this chart shows in plain English: Few workers are filing new unemployment claims, so widespread layoffs are not driving the slowdown. Falling participation instead suggests that labor supply and hiring are both losing energy.</p>
-</section>
-<section id="pay-sends-a-different-signal-from-hiring" class="level2">
-<h2 class="anchored" data-anchor-id="pay-sends-a-different-signal-from-hiring">5. Pay sends a different signal from hiring</h2>
-<p>ADP’s pay measure rose 4.4% from a year earlier for job stayers. Job-changer pay growth accelerated to 7.0%, its fastest rate since August 2025. That widened the advantage over stayers to 2.6 percentage points.</p>
-<p>That does not mean every worker changing jobs received a 7% raise. The measure compares median annual pay with a year earlier for people observed in ADP payroll records. Still, the acceleration says employers in some occupations must pay up to attract scarce workers even while aggregate hiring slows. The BLS measure of average hourly earnings, at roughly 3.2% year over year, is cooler because it covers a different population and uses a different statistic.</p>
-<div id="cell-fig-adp-pay-mobility" class="cell" data-execution_count="7">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Pivot worker types into separate columns for a direct comparison over time.</span></span>
-<span id="cb5-2">pay_plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> (</span>
-<span id="cb5-3">    adp_pay.pivot(index<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"date"</span>, columns<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"worker_type"</span>, values<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"median_pay_change_pct"</span>)</span>
-<span id="cb5-4">    .loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2022-01-01"</span>:]</span>
-<span id="cb5-5">    .dropna()</span>
-<span id="cb5-6">)</span>
-<span id="cb5-7"></span>
-<span id="cb5-8">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.8</span>))</span>
-<span id="cb5-9"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> column, color, label <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> [</span>
-<span id="cb5-10">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Job Stayer"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>], <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Job stayers"</span>),</span>
-<span id="cb5-11">    (<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Job Changer"</span>, COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Job changers"</span>),</span>
-<span id="cb5-12">]:</span>
-<span id="cb5-13">    ax.plot(pay_plot.index, pay_plot[column], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>, label<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>label)</span>
-<span id="cb5-14">    ax.scatter(pay_plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], pay_plot[column].iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], s<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">40</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color,</span>
-<span id="cb5-15">               edgecolors<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"white"</span>, zorder<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">5</span>)</span>
-<span id="cb5-16">    ax.text(pay_plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>], pay_plot[column].iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb5-17">            <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"  </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>label<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">: </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>pay_plot[column]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">.</span>iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>color, va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>,</span>
-<span id="cb5-18">            fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>, fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.8</span>)</span>
-<span id="cb5-19"></span>
-<span id="cb5-20">date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pay_plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> pay_plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb5-21">ax.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>pay_plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.20</span>)</span>
-<span id="cb5-22">ax.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Pay Growth Accelerated for Workers Who Changed Jobs"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb5-23">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Median annual pay change, year over year (%)"</span>)</span>
-<span id="cb5-24">ax.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Month"</span>)</span>
-<span id="cb5-25">ax.xaxis.set_major_locator(mdates.YearLocator())</span>
-<span id="cb5-26">ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%Y"</span>))</span>
-<span id="cb5-27">ax.yaxis.set_major_formatter(ticker.PercentFormatter(xmax<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">100</span>))</span>
-<span id="cb5-28">ax.legend(loc<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"upper right"</span>, frameon<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>)</span>
-<span id="cb5-29"></span>
-<span id="cb5-30">plt.tight_layout()</span>
-<span id="cb5-31">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"adp-pay-mobility-july-2026.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-adp-pay-mobility" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-adp-pay-mobility-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/index_files/figure-html/fig-adp-pay-mobility-output-1.png" width="756" height="453" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-adp-pay-mobility-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: ADP pay growth held at 4.4% for job stayers but accelerated to 7.0% for job changers in July, widening the mobility premium.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: ADP Research Institute, Pay Insights historical data.</p>
-</div>
-<p>What this chart shows in plain English: Hiring has slowed, but workers who successfully moved to a new employer received faster pay growth. Labor demand is weak in aggregate and still tight in selected occupations at the same time.</p>
-</section>
-<section id="putting-it-together" class="level2">
-<h2 class="anchored" data-anchor-id="putting-it-together">Putting it together</h2>
-<p>July’s labor data are best described as slow and narrow, not uniformly weak. ADP found modest private hiring, BLS found a small total payroll decline, and both showed education and health doing most of the positive work. The downward BLS revisions strengthen the case that momentum has faded over several months.</p>
-<p>Yet the usual signs of an abrupt recession are missing. Claims remain low, unemployment is near 4%, and job changers have regained pay leverage. The softer signal comes from participation and breadth: fewer adults are in the labor force, and fewer industries are generating net gains.</p>
-<p>This combination matters because broad job growth creates more ways for workers to find a match. Concentrated growth can keep the headline afloat while leaving people outside care and education with fewer openings. It also makes each monthly total more sensitive to seasonal movements in schools, hospitals, and government education.</p>
-<p>The combined message is narrower than either “recession” or “resilience.” Private job growth slowed sharply, education and health carried most of what remained, prior BLS gains were revised lower, participation fell, and layoffs stayed low. With job changers still seeing faster pay growth, the Fed has evidence of cooling employment but not a clean all-clear on inflation. Patience and close attention to revisions are the most neutral reading of the data.</p>
-</section>
-<section id="what-it-means" class="level2">
-<h2 class="anchored" data-anchor-id="what-it-means">What it means</h2>
-<p><strong>For the Fed.</strong> The Federal Open Market Committee held its target range at 3.5% to 3.75% on 07/29/2026 under Chair Kevin Warsh. The 3 dissents came from members who preferred a quarter-point increase, making them hawkish dissents. Softer payrolls argue against tightening quickly, while elevated inflation and faster switcher pay argue against declaring victory. A neutral reading is that the dual mandate is genuinely balanced: employment risks have risen, but price stability still requires attention.</p>
-<p><strong>For households and workers.</strong> Low claims mean most workers are keeping their jobs. Finding a new one may be harder outside education and health, however, and declining participation means some potential workers are no longer searching. The large switcher premium rewards mobility for people with in-demand skills, but it should not be read as a broad guarantee.</p>
-<p><strong>For investors.</strong> Narrow payroll growth can make markets more sensitive to revisions, claims, and inflation surprises. Bond yields may fall on weaker employment evidence and rise on firm wage or CPI data. The July mix does not point cleanly in either direction, so one release should not carry the full forecast.</p>
-<p><strong>For property and casualty insurers and actuaries.</strong> Continued health-care hiring can support payroll and workers’ compensation exposure in that sector. Faster wages can also lift indemnity benefits and the cost of claim-handling labor, while medical-sector wage pressure could eventually contribute to claim severity. The effect is modest and indirect, but it is worth separating exposure growth from wage-driven loss costs.</p>
-</section>
-<section id="what-to-watch-next" class="level2">
-<h2 class="anchored" data-anchor-id="what-to-watch-next">What to watch next</h2>
-<p>The July Consumer Price Index arrives on 08/12/2026. It will test whether softer hiring is occurring alongside easing inflation or whether the Fed still faces stubborn price pressure. Weekly claims will show whether low layoffs survive the late-summer period.</p>
-<p>The preliminary annual CES benchmark estimate is due 08/28/2026. It will indicate whether payroll levels need a larger historical adjustment when compared with unemployment-insurance records. The next Employment Situation arrives 09/04/2026, followed by the next scheduled FOMC meeting on 09/15/2026-09/16/2026. Watch the revisions as closely as the first estimate.</p>
-</section>
-<section id="limitations" class="level2">
-<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
-<p>Monthly payroll estimates are revised, sometimes substantially. ADP and BLS use different samples, coverage, seasonal adjustments, and benchmarking, so a gap between them is not an error. Sector contributions are differences in rounded employment levels and may not sum perfectly to the published headline.</p>
-<p>The concentration shares use fixed groupings and private payroll gains as the denominator. They describe where net gains occurred, not gross hiring or job openings. A sector can hire many workers and still post a small net change if departures are also high. The pay comparison uses medians from ADP payroll records, while BLS average hourly earnings use means from the establishment survey.</p>
-</section>
-<section id="methodology-and-data" class="level2">
-<h2 class="anchored" data-anchor-id="methodology-and-data">Methodology and data</h2>
-<table class="caption-top table">
-<caption>Public data used in the analysis.</caption>
-<thead>
-<tr class="header">
-<th>Series or table</th>
-<th>Use in this post</th>
-<th>Source</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>ADPMNUSNERSA, ADPMINDEDHLTNERSA</td>
-<td>ADP private payroll trend and education/health comparison</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a> and <a href="https://adpemploymentreport.com/">ADP Research</a></td>
-</tr>
-<tr class="even">
-<td>PAYEMS, USPRIV, USEHS</td>
-<td>Total, private, and private education/health payrolls</td>
-<td><a href="https://fred.stlouisfed.org/">BLS via FRED</a></td>
-</tr>
-<tr class="odd">
-<td>CES6561000001, CES6562000001, CES6562000101, CES6562400001</td>
-<td>Education, health care, and social assistance detail</td>
-<td><a href="https://fred.stlouisfed.org/">BLS via FRED</a></td>
-</tr>
-<tr class="even">
-<td>UNRATE, CIVPART, ICSA</td>
-<td>Unemployment, participation, and initial claims</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="odd">
-<td>ADP Pay Insights archive</td>
-<td>Median pay change for job stayers and changers</td>
-<td><a href="https://payinsights.adp.com/">ADP Pay Insights</a></td>
-</tr>
-<tr class="even">
-<td>Dow Jones consensus</td>
-<td>July ADP payroll forecast</td>
-<td><a href="https://www.cnbc.com/2026/08/05/private-companies-added-just-44000-workers-in-july-below-expectations-adp-reports.html">CNBC</a></td>
-</tr>
-<tr class="odd">
-<td>Employment Situation release</td>
-<td>Initial estimates and revisions</td>
-<td><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS</a></td>
-</tr>
-<tr class="even">
-<td>July FOMC statement</td>
-<td>Rate decision and dissenting votes</td>
-<td><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm">Federal Reserve</a></td>
-</tr>
-</tbody>
-</table>
-<section id="how-this-post-was-built" class="level3">
-<h3 class="anchored" data-anchor-id="how-this-post-was-built">How this post was built</h3>
-<p>Python downloads the official ADP archives and validated FRED series, filters them to consistent monthly or weekly frequencies, and computes changes from seasonally adjusted levels. pandas handles the transformations and matplotlib draws all five figures. Summary values are saved once in <code>stats/summary_stats.json</code> so the text, cards, and charts use the same numbers.</p>
-<hr>
-<p><em>Data current as of 08/08/2026. ADP data were released 08/05/2026; the July BLS Employment Situation was released 08/07/2026.</em></p>
-
-
-</section>
-</section>
-
- ]]></description>
-  <category>economics</category>
-  <category>labor market</category>
-  <category>federal reserve</category>
-  <category>data visualization</category>
-  <category>inflation</category>
-  <guid>https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/</guid>
-  <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://gilboa.blog/posts/2026-08-07-july-adp-payrolls-concentration/images/july-adp-payroll-trend.png" medium="image" type="image/png" height="86" width="144"/>
 </item>
 </channel>
 </rss>
