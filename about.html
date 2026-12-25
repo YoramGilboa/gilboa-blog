@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Yoram Gilboa, an actuary, reads Federal Reserve, BLS, and BEA releases. Charts surface contributions, persistence, revisions, and the patterns headlines miss.">
+<meta name="description" content="Charts that show what moved CPI, PCE, PPI, and jobs, and why. Written by an actuary, with the full Python code so you can check every number.">
 
-<title>About this Blog – Yoram Gilboa</title>
+<title>About Yoram Gilboa: How to Read CPI, PPI, and PCE Reports</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -48,7 +48,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-d81ce518f486a9e38fc9b7e7354998de.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-e9e094c2b9040283f268f5480f88c036.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -116,14 +116,64 @@ ul.task-list li input[type="checkbox"] {
 
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="styles-site.css">
-<meta property="og:title" content="About this Blog – Yoram Gilboa">
-<meta property="og:description" content="Yoram Gilboa, an actuary, reads Federal Reserve, BLS, and BEA releases. Charts surface contributions, persistence, revisions, and the patterns headlines miss.">
+<meta property="og:title" content="About Yoram Gilboa: How to Read CPI, PPI, and PCE Reports">
+<meta property="og:description" content="Charts that show what moved CPI, PCE, PPI, and jobs, and why. Written by an actuary, with the full Python code so you can check every number.">
 <meta property="og:site_name" content="Yoram Gilboa">
-<meta name="twitter:title" content="About this Blog – Yoram Gilboa">
-<meta name="twitter:description" content="Yoram Gilboa, an actuary, reads Federal Reserve, BLS, and BEA releases. Charts surface contributions, persistence, revisions, and the patterns headlines miss.">
+<meta name="twitter:title" content="About Yoram Gilboa: How to Read CPI, PPI, and PCE Reports">
+<meta name="twitter:description" content="Charts that show what moved CPI, PCE, PPI, and jobs, and why. Written by an actuary, with the full Python code so you can check every number.">
 <meta name="twitter:site" content="@gilboa">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://gilboa.blog/about.html">
+<!-- gilboa-schema:faqpage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "url": "https://gilboa.blog/about.html",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I read the CPI report?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Start with the monthly change, which shows what happened most recently. Then check the 12-month change, which compares with a year earlier. A month can be firmer while the yearly rate falls, if the month leaving the comparison was stronger. Then look at what drove the month: energy, food, shelter, core goods, and other services. Core CPI removes food and energy, which swing the most."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is PPI, and how is it different from CPI?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The Producer Price Index measures prices producers receive for goods and services. CPI measures what households pay. For many goods, producer prices move first and consumer prices follow later, so a firm PPI core can matter even when CPI looks calm. PPI also tracks trade margins, the spreads wholesalers and retailers earn, which are not sticker prices."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between CPI and PCE?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "CPI comes from the Bureau of Labor Statistics and tracks prices urban consumers pay. PCE comes from the Bureau of Economic Analysis and covers purchases made for households as well. The Fed states its 2% inflation goal in terms of PCE. Core PCE leaves out food and energy. The two indexes use different baskets and weights, so they can move differently in the same month."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do GDP and inflation numbers get revised?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Agencies publish early estimates, then update them as more source data arrives. GDP comes out as advance, second, and third estimates. BEA also runs an annual update that can change methods and rewrite earlier history. For example, in September 2026 BEA’s annual update revised Q2 real GDP to 2.2% from 1.5% and lowered July core PCE from 3.3% to 3.0% after updating price methods and source data."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I reproduce the charts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Most posts include the full Python pipeline: fetching the data from FRED, BLS, or BEA, cleaning it, computing the stats, and drawing the figures."
+      }
+    }
+  ]
+}
+</script>
 </head>
 
 <body class="nav-fixed fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -180,7 +230,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">About this Blog</h1>
+<h1 class="title">About gilboa.blog</h1>
 </div>
 
 
@@ -197,25 +247,70 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>I have long been interested in how signs and symbols carry meaning. A chart, like a carefully arranged exhibit, can pack information so the essential pattern becomes visible at a glance.</p>
-<p>Hi, I am Yoram Gilboa. I work as an actuary. My job is to uncover the drivers and the hidden meaning inside large, messy datasets and present them so the audience can see what actually matters. I started this blog to apply the same discipline in public, focused on the US macro releases that arrive in volume from the Federal Reserve, BLS, and BEA.</p>
-<p>The goal is simple: make the next ten minutes of your time as valuable as possible for understanding the economy. When the Fed or the statistical agencies release another mountain of numbers, I try to surface the contributions, the persistence, the revisions, and the patterns that are easy to miss in the headlines or the tables.</p>
-<section id="what-you-will-find-here" class="level3">
-<h3 class="anchored" data-anchor-id="what-you-will-find-here">What you will find here</h3>
+<p><strong>Every major US data release hides a story in its parts. I chart that story so you can see what moved, why, and what to watch next.</strong></p>
+<p>I am Yoram Gilboa, an actuary. I break CPI, PCE, PPI, jobs, GDP, and Fed releases into their contributions, revisions, and persistent pieces, and I publish the full Python code so every chart can be checked.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>See a number that looks off? Email me at <a href="mailto:contact@gilboa.blog">contact@gilboa.blog</a> and I’ll chart it.</strong></p>
+</div>
+</div>
+<section id="the-method-in-three-beats" class="level3">
+<h3 class="anchored" data-anchor-id="the-method-in-three-beats">The method in three beats</h3>
+<p>Every post answers three questions:</p>
 <ul>
-<li>CPI, PCE, and PPI releases with contribution and persistence analysis</li>
-<li>Jobs reports (BLS and ADP) with sector and breadth detail</li>
-<li>FOMC decisions, minutes, and the dot plot</li>
-<li>Occasional technology and AI pieces (for example, open-weight models)</li>
+<li><strong>What</strong> happened: the official print, in one or two sentences.</li>
+<li><strong>Why</strong> it happened: which parts of the data drove it, shown in charts.</li>
+<li><strong>What now</strong>: what it means for the Fed, households, and markets.</li>
 </ul>
-<p>Charts are the main tool I use to surface patterns that are easy to miss in tables or headlines. I also use AI agents to automate much of the production pipeline, which frees up time to improve the figures, refine the writing, and make the posts more approachable to a broader audience. Most posts include the full Python code so the analysis remains reproducible.</p>
+</section>
+<section id="featured-posts-the-method-at-work" class="level3">
+<h3 class="anchored" data-anchor-id="featured-posts-the-method-at-work">Featured posts: the method at work</h3>
+<p><strong><a href="posts/2026-12-17-november-ppi/">Refinery Gasoline Fell 15.6%. The Pump Fell 8.6%.</a></strong> (November PPI)</p>
+<ul>
+<li><strong>What:</strong> Producer prices dipped 0.1% in November, pulled down by cheaper fuel.</li>
+<li><strong>Why:</strong> Refinery gasoline fell 15.6%, but fuel retailers widened margins 27.4%, so pump prices fell only 8.6%. Core producer prices still rose 0.4%, to 4.9% over the year.</li>
+<li><strong>What now:</strong> Watch the producer lines that feed core PCE, such as airline fares and brokerage, ahead of the next PCE release.</li>
+</ul>
+<p><strong><a href="posts/2026-10-10-august-pce-q2-third-print/">The Lower Core PCE Path Is a New Ruler</a></strong> (August PCE and Q2 GDP revision)</p>
+<ul>
+<li><strong>What:</strong> August core PCE came in at 3.0%, and Q2 real GDP was revised to 2.2% from 1.5%.</li>
+<li><strong>Why:</strong> BEA’s annual update revised price methods and source data back to January 2021, lowering July core PCE from 3.3% to 3.0%. The drop was a new measuring stick, not sudden cooling.</li>
+<li><strong>What now:</strong> Compare new prints with the revised history, and watch whether core’s 2.0% three-month annualized pace holds.</li>
+</ul>
+<p><strong><a href="posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/">June 2026 CPI: Energy Prices Plunge After Ceasefire, but Core and Shelter Pressures Linger</a></strong> (June CPI)</p>
+<ul>
+<li><strong>What:</strong> Headline CPI fell 0.4% in June, and the year rate dropped to 3.5% from 4.2%.</li>
+<li><strong>Why:</strong> Gasoline fell 9.7%, and energy took about 0.4 point off the monthly reading. Core eased to 2.6% (from 2.8% in May) and shelter was 3.3%.</li>
+<li><strong>What now:</strong> Relief at the pump is not the same as broad disinflation. Watch core, shelter, and hiring.</li>
+</ul>
+</section>
+<section id="frequently-asked-questions" class="level3">
+<h3 class="anchored" data-anchor-id="frequently-asked-questions">Frequently asked questions</h3>
+<p><strong>How do I read the CPI report?</strong></p>
+<p>Start with the monthly change, which shows what happened most recently. Then check the 12-month change, which compares with a year earlier. A month can be firmer while the yearly rate falls, if the month leaving the comparison was stronger. Then look at what drove the month: energy, food, shelter, core goods, and other services. Core CPI removes food and energy, which swing the most.</p>
+<p><strong>What is PPI, and how is it different from CPI?</strong></p>
+<p>The Producer Price Index measures prices producers receive for goods and services. CPI measures what households pay. For many goods, producer prices move first and consumer prices follow later, so a firm PPI core can matter even when CPI looks calm. PPI also tracks trade margins, the spreads wholesalers and retailers earn, which are not sticker prices.</p>
+<p><strong>What is the difference between CPI and PCE?</strong></p>
+<p>CPI comes from the Bureau of Labor Statistics and tracks prices urban consumers pay. PCE comes from the Bureau of Economic Analysis and covers purchases made for households as well. The Fed states its 2% inflation goal in terms of PCE. Core PCE leaves out food and energy. The two indexes use different baskets and weights, so they can move differently in the same month.</p>
+<p><strong>Why do GDP and inflation numbers get revised?</strong></p>
+<p>Agencies publish early estimates, then update them as more source data arrives. GDP comes out as advance, second, and third estimates. BEA also runs an annual update that can change methods and rewrite earlier history. For example, in September 2026 BEA’s annual update revised Q2 real GDP to 2.2% from 1.5% and lowered July core PCE from 3.3% to 3.0% after updating price methods and source data.</p>
+<p><strong>Can I reproduce the charts?</strong></p>
+<p>Yes. Most posts include the full Python pipeline: fetching the data from FRED, BLS, or BEA, cleaning it, computing the stats, and drawing the figures.</p>
 </section>
 <section id="elsewhere" class="level3">
 <h3 class="anchored" data-anchor-id="elsewhere">Elsewhere</h3>
 <ul>
 <li>GitHub: <a href="https://github.com/YoramGilboa">YoramGilboa</a></li>
 </ul>
-<p>If you have a question or a comment, I would like to hear from you: <a href="mailto:contact@gilboa.blog">contact@gilboa.blog</a>.</p>
+<p>Questions or a chart request: <a href="mailto:contact@gilboa.blog">contact@gilboa.blog</a>.</p>
 
 
 </section>
