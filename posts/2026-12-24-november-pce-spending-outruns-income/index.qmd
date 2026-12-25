@@ -14,12 +14,11 @@ code-fold: true
 code-summary: "Show code"
 body-classes: compact-charts
 css:
-  - ../../../styles.css
+  - ../../styles.css
   - mobile-figures.css
 format:
   html:
     title-prefix: ""
-draft: true
 ---
 
 ```{python}
