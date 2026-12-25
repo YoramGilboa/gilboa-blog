@@ -23,6 +23,13 @@ Navbar and homepage wordmark: **gilboa.blog** (not the author's personal name).
 - This About hiding rule does not apply to posts. Post `title`, `description`,
   and `pagetitle` are defined in `.github/instructions/posts.instructions.md`.
 - Short pages (`about.qmd`): `toc: false`.
+- About `pagetitle:` is the browser tab and Google `<title>`. Set
+  `format.html.title-prefix: ""` when the suffix ` - Yoram Gilboa` would push
+  that title past 70 characters.
+- About FAQ copy lives in `about.qmd`. `tools/seo_post_render.py` builds the
+  `FAQPage` JSON-LD from the rendered FAQ so the schema stays in sync with
+  the visible questions and answers. Do not paste a second FAQ JSON-LD block
+  into `about.qmd`.
 - Escape at-handles in Markdown so Quarto does not treat them as citations:
   `[\@name](https://x.com/name)`.
 - Do not restore a Jolla / profile About template unless the human asks.
