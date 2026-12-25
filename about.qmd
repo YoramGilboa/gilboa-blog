@@ -1,27 +1,72 @@
 ---
-title: "About this Blog"
-description: "Yoram Gilboa, an actuary, reads Federal Reserve, BLS, and BEA releases. Charts surface contributions, persistence, revisions, and the patterns headlines miss."
+title: "About gilboa.blog"
+pagetitle: "About Yoram Gilboa: How to Read CPI, PPI, and PCE Reports"
+description: "Charts that show what moved CPI, PCE, PPI, and jobs, and why. Written by an actuary, with the full Python code so you can check every number."
 hide-description: true
 toc: false
+# Keep the browser/social title exact; otherwise Quarto appends " - Yoram Gilboa".
+format:
+  html:
+    title-prefix: ""
 ---
 
-I have long been interested in how signs and symbols carry meaning. A chart, like a carefully arranged exhibit, can pack information so the essential pattern becomes visible at a glance.
+**Every major US data release hides a story in its parts. I chart that story so you can see what moved, why, and what to watch next.**
 
-Hi, I am Yoram Gilboa. I work as an actuary. My job is to uncover the drivers and the hidden meaning inside large, messy datasets and present them so the audience can see what actually matters. I started this blog to apply the same discipline in public, focused on the US macro releases that arrive in volume from the Federal Reserve, BLS, and BEA.
+I am Yoram Gilboa, an actuary. I break CPI, PCE, PPI, jobs, GDP, and Fed releases into their contributions, revisions, and persistent pieces, and I publish the full Python code so every chart can be checked.
 
-The goal is simple: make the next ten minutes of your time as valuable as possible for understanding the economy. When the Fed or the statistical agencies release another mountain of numbers, I try to surface the contributions, the persistence, the revisions, and the patterns that are easy to miss in the headlines or the tables.
+::: {.callout-note}
+**See a number that looks off? Email me at [contact@gilboa.blog](mailto:contact@gilboa.blog) and I'll chart it.**
+:::
 
-### What you will find here
+### The method in three beats
 
-- CPI, PCE, and PPI releases with contribution and persistence analysis
-- Jobs reports (BLS and ADP) with sector and breadth detail
-- FOMC decisions, minutes, and the dot plot
-- Occasional technology and AI pieces (for example, open-weight models)
+Every post answers three questions:
 
-Charts are the main tool I use to surface patterns that are easy to miss in tables or headlines. I also use AI agents to automate much of the production pipeline, which frees up time to improve the figures, refine the writing, and make the posts more approachable to a broader audience. Most posts include the full Python code so the analysis remains reproducible.
+- **What** happened: the official print, in one or two sentences.
+- **Why** it happened: which parts of the data drove it, shown in charts.
+- **What now**: what it means for the Fed, households, and markets.
+
+### Featured posts: the method at work
+
+**[Refinery Gasoline Fell 15.6%. The Pump Fell 8.6%.](posts/2026-12-17-november-ppi/)** (November PPI)
+- **What:** Producer prices dipped 0.1% in November, pulled down by cheaper fuel.
+- **Why:** Refinery gasoline fell 15.6%, but fuel retailers widened margins 27.4%, so pump prices fell only 8.6%. Core producer prices still rose 0.4%, to 4.9% over the year.
+- **What now:** Watch the producer lines that feed core PCE, such as airline fares and brokerage, ahead of the next PCE release.
+
+**[The Lower Core PCE Path Is a New Ruler](posts/2026-10-10-august-pce-q2-third-print/)** (August PCE and Q2 GDP revision)
+- **What:** August core PCE came in at 3.0%, and Q2 real GDP was revised to 2.2% from 1.5%.
+- **Why:** BEA's annual update changed three price methods back to January 2021, which lowered July core PCE from 3.3% to 3.0%. The drop was a new measuring stick, not sudden cooling.
+- **What now:** Compare new prints with the revised history, and watch whether core's 2.0% three-month pace holds.
+
+**[June 2026 CPI: Energy Prices Plunge After Ceasefire, but Core and Shelter Pressures Linger](posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/)** (June CPI)
+- **What:** Headline CPI fell 0.4% in June, and the year rate dropped to 3.5% from 4.2%.
+- **Why:** Gasoline fell 9.7%, and energy took about 0.4 point off the monthly reading. Core eased to 2.6% (from 2.8% in May) and shelter was 3.3%.
+- **What now:** Relief at the pump is not the same as broad disinflation. Watch core, shelter, and hiring.
+
+### Frequently asked questions
+
+**How do I read the CPI report?**
+
+Start with the monthly change, which shows what happened most recently. Then check the 12-month change, which compares with a year earlier. A month can be firmer while the yearly rate falls, if the month leaving the comparison was stronger. Then look at what drove the month: energy, food, shelter, core goods, and other services. Core CPI removes food and energy, which swing the most.
+
+**What is PPI, and how is it different from CPI?**
+
+The Producer Price Index measures prices producers receive for goods and services. CPI measures what households pay. For many goods, producer prices move first and consumer prices follow later, so a firm PPI core can matter even when CPI looks calm. PPI also tracks trade margins, the spreads wholesalers and retailers earn, which are not sticker prices.
+
+**What is the difference between CPI and PCE?**
+
+CPI comes from the Bureau of Labor Statistics and tracks prices urban consumers pay. PCE comes from the Bureau of Economic Analysis and covers purchases made for households as well. The Fed states its 2% inflation goal in terms of PCE. Core PCE leaves out food and energy. The two indexes use different baskets and weights, so they can move differently in the same month.
+
+**Why do GDP and inflation numbers get revised?**
+
+Agencies publish early estimates, then update them as more source data arrives. GDP comes out as advance, second, and third estimates. BEA also runs an annual update that can change methods and rewrite earlier history. For example, in September 2026 BEA revised Q2 real GDP to 2.2% from 1.5% and lowered July core PCE from 3.3% to 3.0% on new price methods.
+
+**Can I reproduce the charts?**
+
+Yes. Most posts include the full Python pipeline: fetching the data from FRED, BLS, or BEA, cleaning it, computing the stats, and drawing the figures.
 
 ### Elsewhere
 
 - GitHub: [YoramGilboa](https://github.com/YoramGilboa)
 
-If you have a question or a comment, I would like to hear from you: [contact@gilboa.blog](mailto:contact@gilboa.blog).
+Questions or a chart request: [contact@gilboa.blog](mailto:contact@gilboa.blog).
