@@ -125,6 +125,21 @@ class SeoPostRenderTests(unittest.TestCase):
         self.assertEqual(article["author"]["@id"], "https://gilboa.blog/#person")
         self.assertEqual(article["author"]["name"], "Yoram Gilboa")
 
+    def test_double_quoted_description_keeps_embedded_apostrophe(self):
+        description = (
+            "BEA's annual update cut July core PCE from 3.3% to 3.0%, "
+            "set August at 3.0%, and revised Q2 GDP to 2.2%."
+        )
+        page = POST_HTML.replace(
+            'content="Why did pump prices fall less than refinery prices in November?"',
+            f'content="{description}"',
+        )
+        updated = seo.inject_article_schema(page)
+        article = extract_json_ld(updated)[0]
+        self.assertEqual(article["description"], description)
+        self.assertIn("BEA's annual update", article["description"])
+        self.assertNotEqual(article["description"], "BEA")
+
     def test_date_published_falls_back_to_visible_published_line(self):
         page = POST_HTML.replace(
             '<meta name="dcterms.date" content="2026-12-17">\n',

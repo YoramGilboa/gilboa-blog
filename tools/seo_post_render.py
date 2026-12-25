@@ -65,7 +65,9 @@ CANONICAL_RE = re.compile(
     re.IGNORECASE,
 )
 HREF_RE = re.compile(r'\bhref=["\']([^"\']+)["\']', re.IGNORECASE)
-ATTR_RE = re.compile(r'\b([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*["\']([^"\']*)["\']')
+ATTR_RE = re.compile(
+    r"""\b([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')"""
+)
 PUBLISHED_RE = re.compile(
     r'quarto-title-meta-heading">\s*Published\s*</div>\s*'
     r'<div class="quarto-title-meta-contents">\s*<p class="date">(.*?)</p>',
@@ -132,11 +134,18 @@ def visible_text(fragment: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def parse_attrs(blob: str) -> dict[str, str]:
+    attrs: dict[str, str] = {}
+    for match in ATTR_RE.finditer(blob):
+        value = match.group(2) if match.group(2) is not None else match.group(3)
+        attrs[match.group(1).lower()] = value or ""
+    return attrs
+
+
 def meta_attrs(page: str) -> list[dict[str, str]]:
     found: list[dict[str, str]] = []
     for match in META_RE.finditer(page):
-        attrs = {key.lower(): value for key, value in ATTR_RE.findall(match.group(1))}
-        found.append(attrs)
+        found.append(parse_attrs(match.group(1)))
     return found
 
 

@@ -37,8 +37,8 @@ Every post answers three questions:
 **[The Lower Core PCE Path Is a New Ruler](posts/2026-10-10-august-pce-q2-third-print/)** (August PCE and Q2 GDP revision)
 
 - **What:** August core PCE came in at 3.0%, and Q2 real GDP was revised to 2.2% from 1.5%.
-- **Why:** BEA's annual update changed three price methods back to January 2021, which lowered July core PCE from 3.3% to 3.0%. The drop was a new measuring stick, not sudden cooling.
-- **What now:** Compare new prints with the revised history, and watch whether core's 2.0% three-month pace holds.
+- **Why:** BEA's annual update revised price methods and source data back to January 2021, lowering July core PCE from 3.3% to 3.0%. The drop was a new measuring stick, not sudden cooling.
+- **What now:** Compare new prints with the revised history, and watch whether core's 2.0% three-month annualized pace holds.
 
 **[June 2026 CPI: Energy Prices Plunge After Ceasefire, but Core and Shelter Pressures Linger](posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/)** (June CPI)
 
@@ -62,7 +62,7 @@ CPI comes from the Bureau of Labor Statistics and tracks prices urban consumers 
 
 **Why do GDP and inflation numbers get revised?**
 
-Agencies publish early estimates, then update them as more source data arrives. GDP comes out as advance, second, and third estimates. BEA also runs an annual update that can change methods and rewrite earlier history. For example, in September 2026 BEA revised Q2 real GDP to 2.2% from 1.5% and lowered July core PCE from 3.3% to 3.0% on new price methods.
+Agencies publish early estimates, then update them as more source data arrives. GDP comes out as advance, second, and third estimates. BEA also runs an annual update that can change methods and rewrite earlier history. For example, in September 2026 BEA's annual update revised Q2 real GDP to 2.2% from 1.5% and lowered July core PCE from 3.3% to 3.0% after updating price methods and source data.
 
 **Can I reproduce the charts?**
 
