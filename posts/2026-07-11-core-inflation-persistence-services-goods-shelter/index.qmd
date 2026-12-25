@@ -1,14 +1,19 @@
 ---
 title: "Core Inflation Persistence: What the July 14 CPI Release Will Test in Services ex-Shelter, Goods, and Shelter"
+pagetitle: "Why Is Core Inflation So Sticky? Services, Goods, and Shelter"
 date: "2026-07-11"
 author: Yoram Gilboa
 categories: [economics, inflation, data visualization, federal reserve]
 description: "Ahead of the July 14 CPI release, the key test is whether services ex-shelter momentum remains firm while goods disinflation and shelter deceleration continue to offset core persistence."
+description-meta: "What keeps core inflation from falling faster? Through May 2026, services less energy ran at 4.2% (3-month annualized) while core goods sat at 0.1%."
 image: images/core-inflation-persistence-dashboard.png
 toc: true
 toc-location: right
 code-fold: true
 code-summary: "Show code"
+format:
+  html:
+    title-prefix: ""
 ---
 
 ```{python}

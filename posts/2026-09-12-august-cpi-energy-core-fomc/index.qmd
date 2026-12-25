@@ -1,10 +1,11 @@
 ---
 title: "August CPI Turned Up on Energy. Core Stayed Sticky."
-pagetitle: "August 2026 CPI: +0.4% as energy rebounds, core +0.3%"
+pagetitle: "August 2026 CPI Rose 0.4%: Energy Rebounded, Services Stuck"
 date: "2026-09-12"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, data visualization]
 description: "August CPI rose 0.4 percent after July's 0.1 percent, with gasoline up 3.9 percent. Core rose 0.3 percent heading into the September FOMC."
+description-meta: "July looked like the start of cooling. August reversed it, and not only because of gas. CPI rose 0.4%, with shelter and services adding to energy."
 image: images/august-cpi-headline-core.png
 image-alt: "Headline and core CPI monthly, yearly, and short-run momentum through August 2026"
 toc: true

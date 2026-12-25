@@ -1,10 +1,11 @@
 ---
 title: "The Lower Core PCE Path Is a New Ruler"
-pagetitle: "September 2026 BEA: core PCE 3.0%, Q2 GDP revised to 2.2%"
+pagetitle: "August 2026 PCE: Core at 3.0% After BEA Revised July Down"
 date: "2026-10-10"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, data visualization]
 description: "July core PCE was revised from 3.3 percent to 3.0 percent. August core PCE is 3.0 percent, and Q2 real GDP was revised from 1.5 percent to 2.2 percent."
+description-meta: "Prices did not suddenly cool to 3.0%. BEA's annual update cut July core PCE from 3.3% to 3.0%, set August at 3.0%, and revised Q2 GDP to 2.2%."
 image: images/pce-yoy.png
 image-alt: "Headline and core PCE inflation over the year through August 26, with a 2 percent reference line"
 toc: true

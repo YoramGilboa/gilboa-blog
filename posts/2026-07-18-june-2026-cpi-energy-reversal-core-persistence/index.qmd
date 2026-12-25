@@ -1,14 +1,19 @@
 ---
 title: "June 2026 CPI: Energy Prices Plunge After Ceasefire, but Core and Shelter Pressures Linger"
+pagetitle: "June 2026 CPI: Gasoline Fell 9.7%, but Core Eased to 2.6%"
 date: "2026-07-18"
 author: Yoram Gilboa
 categories: [economics, inflation, energy, federal reserve, labor market, data visualization]
 description: "June CPI fell as energy and gasoline prices reversed, while broader inflation measures and shelter showed a slower path back to 2 percent."
+description-meta: "Gas prices finally broke in June, but the relief stopped at the pump. Energy took about 0.4 point off monthly CPI while core eased to 2.6%."
 image: images/cpi-energy-reversal-dashboard.png
 toc: true
 toc-location: right
 code-fold: true
 code-summary: "Show code"
+format:
+  html:
+    title-prefix: ""
 ---
 
 ```{python}
