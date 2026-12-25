@@ -9,6 +9,7 @@ from stats/summary_stats.json.
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -16,7 +17,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPR = re.compile(
-    r"\{python\} stats\[\\?(?:'|&#39;)([^'\\]+)\\?(?:'|&#39;)\]"
+    r"\{python\} stats\[\\?(?:'|&#39;)([A-Za-z0-9_]+)(?:\\'|&#39;|')\]"
 )
 
 
@@ -30,7 +31,7 @@ def load_stats(post_dir: Path) -> dict | None:
     return payload
 
 
-def expand_text(text: str, stats: dict, source: Path) -> str:
+def expand_text(text: str, stats: dict, source: Path, escape_html: bool = False) -> str:
     def replace_key(match: re.Match[str]) -> str:
         key = match.group(1)
         if key not in stats:
@@ -38,13 +39,15 @@ def expand_text(text: str, stats: dict, source: Path) -> str:
         value = stats[key]
         if not isinstance(value, str):
             raise SystemExit(f"{source}: fig-alt stats key '{key}' is not a string")
+        if escape_html:
+            return html.escape(value, quote=True)
         return value
 
     return EXPR.sub(replace_key, text)
 
 
-def expand_html(html: str, stats: dict, source: Path) -> str:
-    return expand_text(html, stats, source)
+def expand_html(page: str, stats: dict, source: Path) -> str:
+    return expand_text(page, stats, source, escape_html=True)
 
 
 def expand_freeze(markdown_json: str, stats: dict, source: Path) -> str:

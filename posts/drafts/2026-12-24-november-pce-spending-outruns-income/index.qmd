@@ -6,7 +6,7 @@ author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, data visualization]
 description: "Household purchases ran ahead of market income through November. Ongoing transfers and a lower saving rate covered the twelve-month gap between the two."
 image: images/funding-bars.png
-image-alt: "Horizontal bars of the twelve-month change in consumer spending. Wages are the longest bar. Other market income, government social benefits, interest income, and lower saving follow. Interest and transfer payments are a small negative bar."
+image-alt: "Horizontal bars of the twelve-month change in consumer spending. Wages are the longest bar. Other market income, transfer receipts, interest income, and lower saving follow. Interest and transfer payments are a small negative bar."
 title-block-banner: true
 toc: true
 toc-location: right
@@ -199,9 +199,9 @@ Source: BEA via FRED. `PCEC96` (real PCE), `DSPIC96` (real disposable personal i
 
 Current-dollar PCE rose `{python} money(stats['pce_12m_dol'])` billion at an annual rate between `{python} stats['year_ago_month']` and `{python} stats['latest_month']`. To see who paid for it, start from the income accounts. Personal consumption is what remains of disposable income after saving and the rest of personal outlays. Disposable income is personal income minus taxes, and personal income is compensation, proprietors' income, rental income, interest, dividends, and transfers, minus contributions for government social insurance.
 
-Rearranged this way, the accounts split the `{python} money(stats['pce_12m_dol'])` billion as follows. Wages and salaries rose `{python} money(stats['wages_12m_dol'])` billion, `{python} fmt(stats['wages_share_of_pce'])`% of the spending increase. Other market income, net of taxes and social-insurance contributions, rose `{python} money(stats['other_market_12m_dol'])` billion. That net figure adds supplements, proprietors' income, rental income, dividends, and other transfers, then subtracts the rise in contributions and taxes. Government social benefits rose `{python} money(stats['gov_benefits_12m_dol'])` billion, and personal interest income rose `{python} money(stats['interest_12m_dol'])` billion. Personal saving fell `{python} money(stats['saving_12m_dol'])` billion, which freed money for spending. Personal interest payments and personal current transfer payments also rose, a drag of `{python} money(stats['payments_drag_12m_dol'])` billion between disposable income and PCE.
+Rearranged this way, the accounts split the `{python} money(stats['pce_12m_dol'])` billion as follows. Wages and salaries rose `{python} money(stats['wages_12m_dol'])` billion, `{python} fmt(stats['wages_share_of_pce'])`% of the spending increase. Other market income, net of taxes and social-insurance contributions, rose `{python} money(stats['other_market_12m_dol'])` billion. That net figure adds supplements, proprietors' income, rental income, and dividends, then subtracts the rise in contributions and taxes. Personal current transfer receipts rose `{python} money(stats['transfers_12m_dol'])` billion. Government social benefits account for almost all of that rise, `{python} money(stats['gov_benefits_12m_dol'])` billion, and other transfer receipts rose `{python} money(stats['other_transfers_12m_dol'])` billion. Personal interest income rose `{python} money(stats['interest_12m_dol'])` billion. Personal saving fell `{python} money(stats['saving_12m_dol'])` billion, which freed money for spending. Personal interest payments and personal current transfer payments also rose, a drag of `{python} money(stats['payments_drag_12m_dol'])` billion between disposable income and PCE.
 
-The bars add up to the PCE increase, apart from `{python} fmt(stats['funding_residual_dol'])` billion of rounding in the published tenths. Wages are the largest single piece, yet benefits and lower saving together still supplied `{python} money(stats['gov_benefits_12m_dol'] + stats['saving_support_12m_dol'])` billion.
+The bars add up to the PCE increase, apart from `{python} fmt(stats['funding_residual_dol'])` billion of rounding in the published tenths. Wages are the largest single piece, yet transfer receipts and lower saving together still supplied `{python} money(stats['transfers_12m_dol'] + stats['saving_support_12m_dol'])` billion.
 
 In percentage terms, wages rose `{python} fmt(stats['wages_yoy'])`% over the year, interest income `{python} fmt(stats['interest_income_yoy'])`%, and government social benefits `{python} fmt(stats['gov_benefits_yoy'])`%. Personal income rose `{python} fmt(stats['pi_yoy'])`% and disposable income `{python} fmt(stats['dpi_yoy'])`%. The accounts measure personal saving on its own: it fell `{python} money(stats['saving_12m_dol'])` billion over the same twelve months.
 
@@ -210,14 +210,14 @@ Each bar is a twelve-month change in billions of dollars at an annual rate. Othe
 ```{python}
 #| echo: true
 #| label: fig-funding
-#| fig-cap: "Wages funded the largest share of the twelve-month rise in consumer spending. Benefits, interest income, other market income, and lower saving supplied the rest, after a small rise in interest and transfer payments."
+#| fig-cap: "Wages funded the largest share of the twelve-month rise in consumer spending. Transfer receipts, interest income, other market income, and lower saving supplied the rest, after a small rise in interest and transfer payments."
 #| fig-alt: "{python} stats['funding_fig_alt']"
 
 charts.funding_bars(stats)
 ```
 
 ::: {.figure-source}
-Source: BEA via FRED. `PCE`, `A576RC1`, `PII`, `A063RC1`, `PMSAVE`, `B069RC1`, `W211RC1`, and the other NIPA income lines listed in Methodology. Levels are seasonally adjusted annual rates.
+Source: BEA via FRED. `PCE`, `A576RC1`, `PII`, `PCTR`, `PMSAVE`, `B069RC1`, `W211RC1`, and the other NIPA income lines listed in Methodology. Levels are seasonally adjusted annual rates. Transfer receipts are `PCTR`. Government social benefits, `A063RC1`, account for almost all of that rise.
 :::
 
 ::: {.table-scroll}
@@ -226,7 +226,7 @@ Source: BEA via FRED. `PCE`, `A576RC1`, `PII`, `A063RC1`, `PMSAVE`, `B069RC1`, `
 |---|---:|---:|
 | Wages and salaries | `{python} money_chg(stats['wages_12m_dol'])` | `{python} fmt(stats['wages_share_of_pce'])`% |
 | Other market income, net | `{python} money_chg(stats['other_market_12m_dol'])` | |
-| Government social benefits | `{python} money_chg(stats['gov_benefits_12m_dol'])` | `{python} fmt(stats['benefits_share_of_pce'])`% |
+| Transfer receipts | `{python} money_chg(stats['transfers_12m_dol'])` | `{python} fmt(stats['transfers_share_of_pce'])`% |
 | Personal interest income | `{python} money_chg(stats['interest_12m_dol'])` | `{python} fmt(stats['interest_share_of_pce'])`% |
 | Lower personal saving | `{python} money_chg(stats['saving_support_12m_dol'])` | `{python} fmt(stats['saving_share_of_pce'])`% |
 | Interest and transfer payments | `{python} money_chg(stats['payments_drag_12m_dol'])` | |
@@ -236,7 +236,7 @@ Source: BEA via FRED. `PCE`, `A576RC1`, `PII`, `A063RC1`, `PMSAVE`, `B069RC1`, `
 
 :::
 
-Shares are each line divided by the PCE increase. Other market income and the payments bar are shown as dollars only, because a share of a residual mixes several income lines.
+Shares are each line divided by the PCE increase. Other market income and the payments bar are shown as dollars only, because a share of a residual mixes several income lines. Transfer receipts are FRED `PCTR`. Government social benefits account for almost all of that rise.
 
 ## October's rebate sat in other social benefits
 
@@ -284,7 +284,7 @@ Source: BEA via FRED, `PSAVERT`. The October first print is from the [`{python} 
 
 ## Conclusion
 
-Real spending rose faster than real income excluding transfers, and the income accounts show where the difference came from. Current-dollar PCE rose `{python} money(stats['pce_12m_dol'])` billion over the year. Of that increase, wages supplied `{python} money(stats['wages_12m_dol'])` billion, government social benefits `{python} money(stats['gov_benefits_12m_dol'])` billion, lower saving `{python} money(stats['saving_support_12m_dol'])` billion, and interest income `{python} money(stats['interest_12m_dol'])` billion. October's one-time rebate payments were recorded in other social benefits and reversed in November. That is a monthly timing swing inside the benefits line. The twelve-month rise in benefits is the funding piece, and BEA does not publish the rebate as a dollar line.
+Real spending rose faster than real income excluding transfers, and the income accounts show where the difference came from. Current-dollar PCE rose `{python} money(stats['pce_12m_dol'])` billion over the year. Of that increase, wages supplied `{python} money(stats['wages_12m_dol'])` billion, transfer receipts `{python} money(stats['transfers_12m_dol'])` billion, lower saving `{python} money(stats['saving_support_12m_dol'])` billion, and interest income `{python} money(stats['interest_12m_dol'])` billion. Government social benefits account for almost all of the rise in transfer receipts. October's one-time rebate payments were recorded in other social benefits and reversed in November. That is a monthly timing swing inside the benefits line. The twelve-month rise in transfer receipts is the funding piece, and BEA does not publish the rebate as a dollar line.
 
 In rates, real PCE is up `{python} fmt(stats['real_pce_yoy'])`% over twelve months and real personal income excluding transfers is up `{python} fmt(stats['real_ex_transfer_yoy'])`%, while the saving rate fell from `{python} fmt(stats['saving_rate_year_ago'])`% to `{python} fmt(stats['saving_rate'])`%. The identity ties the three together: purchases that market income did not cover were paid for by transfers and by saving less.
 

@@ -154,7 +154,7 @@ def funding_bars(stats: dict) -> plt.Figure:
     rows = [
         ("Wages and salaries", stats["wages_12m_dol"], COLORS["ink"]),
         ("Other market income, net", stats["other_market_12m_dol"], COLORS["slate"]),
-        ("Government social benefits", stats["gov_benefits_12m_dol"], COLORS["green"]),
+        ("Transfer receipts", stats["transfers_12m_dol"], COLORS["green"]),
         ("Personal interest income", stats["interest_12m_dol"], COLORS["gold"]),
         ("Lower personal saving", stats["saving_support_12m_dol"], COLORS["rust"]),
         ("Interest and transfer\npayments", stats["payments_drag_12m_dol"], COLORS["muted"]),

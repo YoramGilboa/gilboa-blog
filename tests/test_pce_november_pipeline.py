@@ -149,10 +149,20 @@ class NovemberPcePipelineTests(unittest.TestCase):
     def test_figure_source_contrast_on_white(self):
         css = (POST / "mobile-figures.css").read_text(encoding="utf-8")
         match = re.search(
-            r"\.figure-source\s*\{[^}]*color:\s*(#[0-9a-fA-F]{6})",
+            r"\.figure-source[^{]*\{[^}]*color:\s*(#[0-9a-fA-F]{6})",
             css,
         )
         self.assertIsNotNone(match, "mobile-figures.css must set .figure-source color")
+        ratio = contrast_ratio(match.group(1), "#ffffff")
+        self.assertGreaterEqual(ratio, 4.5)
+
+    def test_table_caption_contrast_on_white(self):
+        css = (POST / "mobile-figures.css").read_text(encoding="utf-8")
+        match = re.search(
+            r"caption[^{]*\{[^}]*color:\s*(#[0-9a-fA-F]{6})",
+            css,
+        )
+        self.assertIsNotNone(match, "mobile-figures.css must set table caption color")
         ratio = contrast_ratio(match.group(1), "#ffffff")
         self.assertGreaterEqual(ratio, 4.5)
 
@@ -184,8 +194,28 @@ class NovemberPcePipelineTests(unittest.TestCase):
         self.assertEqual(stats["saving_rate"], 4.2)
         self.assertEqual(stats["saving_rate_year_ago"], 4.9)
         self.assertEqual(stats["transfers_nov_dol"], -18.9)
+        self.assertEqual(stats["other_transfers_12m_dol"], 3.9)
+        self.assertEqual(stats["gov_benefits_12m_dol"], 256.3)
+        self.assertEqual(stats["transfers_12m_dol"], 260.2)
+        self.assertEqual(stats["other_market_12m_dol"], 376.3)
+        self.assertAlmostEqual(
+            stats["wages_12m_dol"]
+            + stats["interest_12m_dol"]
+            + stats["transfers_12m_dol"]
+            + stats["other_market_12m_dol"]
+            + stats["saving_support_12m_dol"]
+            + stats["payments_drag_12m_dol"],
+            stats["pce_12m_dol"] - stats["funding_residual_dol"],
+            places=1,
+        )
         self.assertIn("stats['saving_fig_alt']", text)
+        self.assertIn("Transfer receipts", text)
+        self.assertNotIn("and other transfers, then subtracts", text)
         self.assertEqual(stats["october_release_date"], "11/25/26")
+        self.assertIn(
+            'description: "Household purchases ran ahead of market income through November. Ongoing transfers and a lower saving rate covered the twelve-month gap between the two."',
+            text,
+        )
 
     def test_fig_alt_has_no_hardcoded_calendar_dates(self):
         text = (POST / "index.qmd").read_text(encoding="utf-8")

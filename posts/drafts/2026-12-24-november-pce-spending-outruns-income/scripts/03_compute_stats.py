@@ -285,11 +285,16 @@ def main() -> None:
     )
     require_close("12-month PCE funding identity", funding_rhs, d_pce, 0.4)
 
-    other_market = d_supp + d_prop + d_rent + d_div + d_oth_tr - d_contrib - d_tax
+    # Other market income is non-transfer market income, net of taxes and
+    # contributions. Transfer receipts stay in their own bucket: PCTR equals
+    # government social benefits plus other transfer receipts.
+    other_market = d_supp + d_prop + d_rent + d_div - d_contrib - d_tax
+    d_transfers = d_gsb + d_oth_tr
     saving_support = -d_save
     payments_drag = -(d_pip + d_ptp)
-    grouped = d_wages + d_int + d_gsb + other_market + saving_support + payments_drag
+    grouped = d_wages + d_int + d_transfers + other_market + saving_support + payments_drag
     require_close("grouped funding identity", grouped, d_pce, 0.4)
+    require_close("transfer receipts equal benefits plus other transfers", d_transfers, dol_chg(monthly, "transfers", NOV), 0.2)
 
     fetched = datetime.strptime(sources["fetched_at"], "%Y-%m-%dT%H:%M:%SZ")
     release_on = parsed["release_on"]
@@ -391,6 +396,8 @@ def main() -> None:
         "wages_12m_dol": rh(d_wages, "0.1"),
         "interest_12m_dol": rh(d_int, "0.1"),
         "gov_benefits_12m_dol": rh(d_gsb, "0.1"),
+        "other_transfers_12m_dol": rh(d_oth_tr, "0.1"),
+        "transfers_12m_dol": rh(d_transfers, "0.1"),
         "other_market_12m_dol": rh(other_market, "0.1"),
         "saving_support_12m_dol": rh(saving_support, "0.1"),
         "payments_drag_12m_dol": rh(payments_drag, "0.1"),
@@ -407,6 +414,7 @@ def main() -> None:
         "wages_share_of_pce": rh(d_wages / d_pce * 100.0, "0.1"),
         "interest_share_of_pce": rh(d_int / d_pce * 100.0, "0.1"),
         "benefits_share_of_pce": rh(d_gsb / d_pce * 100.0, "0.1"),
+        "transfers_share_of_pce": rh(d_transfers / d_pce * 100.0, "0.1"),
         "saving_share_of_pce": rh(saving_support / d_pce * 100.0, "0.1"),
         "other_benefits_oct_dol": rh(at(monthly, "other_benefits_mom_dol", OCT), "0.1"),
         "other_benefits_nov_dol": rh(at(monthly, "other_benefits_mom_dol", NOV), "0.1"),
@@ -433,7 +441,7 @@ def main() -> None:
         "",
         f"Fetched {sources['fetched_at']}. Release page checked out as November 2026 Personal Income and Outlays.",
         "November dollar changes and published month and year rates matched the BEA release within rounding.",
-        "The 12-month change in PCE equals the income identity: wages, interest income, government social benefits, other market income net of taxes and contributions, lower saving, and the change in interest payments and personal transfer payments.",
+        "The 12-month change in PCE equals the income identity: wages, interest income, personal current transfer receipts, other market income net of taxes and contributions, lower saving, and the change in interest payments and personal transfer payments. Government social benefits account for almost all of the rise in transfer receipts.",
         "BEA names one-time October payments associated with the Medicare Improvement Fund premium rebate and does not publish a dollar amount. The historical comparison workbook does not mention the rebate. The FAQ linked from the release is the CMS page.",
         f"October saving rate in the {october_release['release_label']} release was {october_release['saving_rate']}%. The current snapshot has {save_oct_now}%.",
         f"FRED source: {sources.get('fred_source')}.",
@@ -445,6 +453,7 @@ def main() -> None:
         "saving_rate", "saving_rate_year_ago", "saving_rate_drop_pp",
         "saving_rate_oct", "saving_rate_oct_first",
         "pce_12m_dol", "wages_12m_dol", "interest_12m_dol", "gov_benefits_12m_dol",
+        "other_transfers_12m_dol", "transfers_12m_dol",
         "other_market_12m_dol", "saving_support_12m_dol", "payments_drag_12m_dol",
         "other_benefits_oct_dol", "other_benefits_nov_dol",
         "pce_price_yoy", "core_price_yoy", "funding_residual_dol",
