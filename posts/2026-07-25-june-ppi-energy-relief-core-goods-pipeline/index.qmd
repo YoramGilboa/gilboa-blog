@@ -1,14 +1,19 @@
 ---
 title: "June 2026 PPI: Energy Relief Confirmed Upstream, but Core Goods and Pipeline Pressure Remain"
+pagetitle: "June 2026 PPI Fell 0.3%, but Producer Core Goods Rose 5.1%"
 date: "2026-07-25"
 author: Yoram Gilboa
 categories: [economics, inflation, data visualization, federal reserve]
 description: "June PPI showed that the energy relief seen in CPI also arrived upstream, but core goods and pipeline pressure stayed firm."
+description-meta: "Cheaper gas showed up at the refinery too, so June's consumer relief was real. But producer core goods rose 5.1% over the year, against 0.8% for consumers."
 image: images/ppi-energy-upstream.png
 toc: true
 toc-location: right
 code-fold: true
 code-summary: "Show code"
+format:
+  html:
+    title-prefix: ""
 ---
 
 ```{python}

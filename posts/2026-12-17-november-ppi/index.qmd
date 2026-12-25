@@ -1,10 +1,11 @@
 ---
 title: "Refinery Gasoline Fell 15.6%. The Pump Fell 8.6%."
-pagetitle: "November 2026 PPI: gasoline -15.6%, core +0.4%, 4.9% y/y"
+pagetitle: "Refinery Gasoline Fell 15.6%. Pump Prices Fell Only 8.6%."
 date: "2026-12-17"
 author: Yoram Gilboa
 categories: [economics, inflation, energy, federal reserve, data visualization]
 description: "November producer prices dipped 0.1% on cheaper fuel, while station margins jumped 27.4% and ex-trade core PPI rose 0.4%, leaving the annual core rate at 4.9%."
+description-meta: "Why did pump prices fall less than refinery prices in November? Fuel retailers widened margins 27.4%, and core PPI still rose 0.4%, to 4.9% over the year."
 image: images/gate-pump-margin.png
 image-alt: "Three lines of month changes. Refinery gasoline and pump gasoline end below zero, with the refinery lower. Fuel retailer margins end above zero."
 title-block-banner: true
