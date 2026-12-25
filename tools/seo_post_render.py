@@ -181,6 +181,11 @@ def iso_date(value: str) -> str | None:
 
 
 def date_published(page: str, source_qmd: Path | None = None) -> str | None:
+    dcterms = meta_value(page, name="dcterms.date")
+    if dcterms:
+        parsed = iso_date(dcterms)
+        if parsed:
+            return parsed
     match = PUBLISHED_RE.search(page)
     if match:
         parsed = iso_date(visible_text(match.group(1)))

@@ -29,16 +29,19 @@ Every post answers three questions:
 ### Featured posts: the method at work
 
 **[Refinery Gasoline Fell 15.6%. The Pump Fell 8.6%.](posts/2026-12-17-november-ppi/)** (November PPI)
+
 - **What:** Producer prices dipped 0.1% in November, pulled down by cheaper fuel.
 - **Why:** Refinery gasoline fell 15.6%, but fuel retailers widened margins 27.4%, so pump prices fell only 8.6%. Core producer prices still rose 0.4%, to 4.9% over the year.
 - **What now:** Watch the producer lines that feed core PCE, such as airline fares and brokerage, ahead of the next PCE release.
 
 **[The Lower Core PCE Path Is a New Ruler](posts/2026-10-10-august-pce-q2-third-print/)** (August PCE and Q2 GDP revision)
+
 - **What:** August core PCE came in at 3.0%, and Q2 real GDP was revised to 2.2% from 1.5%.
 - **Why:** BEA's annual update changed three price methods back to January 2021, which lowered July core PCE from 3.3% to 3.0%. The drop was a new measuring stick, not sudden cooling.
 - **What now:** Compare new prints with the revised history, and watch whether core's 2.0% three-month pace holds.
 
 **[June 2026 CPI: Energy Prices Plunge After Ceasefire, but Core and Shelter Pressures Linger](posts/2026-07-18-june-2026-cpi-energy-reversal-core-persistence/)** (June CPI)
+
 - **What:** Headline CPI fell 0.4% in June, and the year rate dropped to 3.5% from 4.2%.
 - **Why:** Gasoline fell 9.7%, and energy took about 0.4 point off the monthly reading. Core eased to 2.6% (from 2.8% in May) and shelter was 3.3%.
 - **What now:** Relief at the pump is not the same as broad disinflation. Watch core, shelter, and hiring.

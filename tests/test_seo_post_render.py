@@ -21,6 +21,7 @@ POST_HTML = """<!DOCTYPE html>
 <html>
 <head>
 <title>November 2026 PPI</title>
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Why did pump prices fall less than refinery prices in November?">
 <meta property="og:image" content="https://gilboa.blog/posts/2026-12-17-november-ppi/images/gate-pump-margin.png">
 <link rel="canonical" href="https://gilboa.blog/posts/2026-12-17-november-ppi/">
@@ -123,6 +124,13 @@ class SeoPostRenderTests(unittest.TestCase):
         )
         self.assertEqual(article["author"]["@id"], "https://gilboa.blog/#person")
         self.assertEqual(article["author"]["name"], "Yoram Gilboa")
+
+    def test_date_published_falls_back_to_visible_published_line(self):
+        page = POST_HTML.replace(
+            '<meta name="dcterms.date" content="2026-12-17">\n',
+            "",
+        )
+        self.assertEqual(seo.date_published(page), "2026-12-17")
 
     def test_existing_blogposting_is_left_unchanged(self):
         updated = seo.inject_article_schema(EXISTING_BLOGPOSTING_HTML)
