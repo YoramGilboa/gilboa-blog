@@ -1,0 +1,71 @@
+{
+  "fetched_at": "2026-12-30T19:17:52Z",
+  "fred_source": "public_csv",
+  "fred_csv_endpoint": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=<SERIES_ID>",
+  "fred_note": "Public FRED graph CSVs, downloaded without an API key. The files are the current vintage on the fetch date.",
+  "minutes_url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm",
+  "minutes_pdf_url": "https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20261209.pdf",
+  "statement_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+  "sep_url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+  "bea_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+  "daily_series": [
+    {
+      "name": "fed_target_upper",
+      "fred_id": "DFEDTARU"
+    },
+    {
+      "name": "fed_target_lower",
+      "fred_id": "DFEDTARL"
+    },
+    {
+      "name": "dgs2",
+      "fred_id": "DGS2"
+    }
+  ],
+  "monthly_series": [
+    {
+      "name": "pce_price",
+      "fred_id": "PCEPI"
+    },
+    {
+      "name": "core_pce_price",
+      "fred_id": "PCEPILFE"
+    }
+  ],
+  "sep_series": [
+    {
+      "name": "sep_median_funds",
+      "fred_id": "FEDTARMD"
+    },
+    {
+      "name": "sep_median_funds_longer_run",
+      "fred_id": "FEDTARMDLR"
+    }
+  ],
+  "documents": {
+    "fomc_minutes_20261209.html": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm",
+    "fomcminutes20261209.pdf": "https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20261209.pdf",
+    "fomc_statement_20261209.html": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+    "fomc_implementation_20261209.html": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm",
+    "fomc_sep_20261209.html": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+    "fomc_statement_20260729.html": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm",
+    "fomc_statement_20260916.html": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+    "fomc_statement_20261028.html": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+    "bea_pio_nov2026.html": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026"
+  },
+  "snapshot_sha256": {
+    "fred_daily.csv": "6469598f960cd46364dddb2f96069dfc28ee9c67d23e0b4a37a655f5d7be2a3f",
+    "fred_monthly.csv": "b2a70babca12c9a95e1d1b28cf2b260a2af7b704791b0825c9520e7d1fe6f0e4",
+    "fred_sep_median.csv": "3684a801348045b605a3e3eeb3e6d172758d746f0113686796f04cca315f7e07",
+    "fred_sep_longer_run.csv": "e17d0825f1f163175d92d826914c2fd4b061840b264482365cbb6cecfd16bf9c",
+    "fomc_minutes_20261209.html": "0b1aae74e8bc26c13c8e2e4494b6c707a2e5e7043a767e329f1589260e3ccb89",
+    "fomcminutes20261209.pdf": "c988043305c9046fdb61eeba733c61cc44e4d465f32cb085d29f4004fa0527de",
+    "fomc_statement_20261209.html": "4770fee469d56bab167b64d31709486d4cf6348f858674ec6863ddee45518428",
+    "fomc_implementation_20261209.html": "0a2a594ccf7a3af180912415d7ba2b5c879402c46dfa623546bfb45ab141ed6f",
+    "fomc_sep_20261209.html": "5ed42064e542f9d0926b3087cd7b47f37c5d46e5232b44cd5603399b555c1b31",
+    "fomc_statement_20260729.html": "80db4d94b27cf92142519917742aba2e11967e68d858eea36b15be0062afd6a2",
+    "fomc_statement_20260916.html": "c7d16dba649d8151a3b88142e039d9bed8942ff524133c750df578ab4cd97bcd",
+    "fomc_statement_20261028.html": "e764dd97e28d7fae7f621d445f73105cdb6aadc92a2cdbae320d33d0336719a4",
+    "bea_pio_nov2026.html": "a5ce4feba770ce25ca354da1898b69a70229fb3727e1e2c01504cd41d5e29c0d"
+  }
+}

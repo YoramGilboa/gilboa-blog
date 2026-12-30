@@ -1,0 +1,47 @@
+/* This draft only. The site stylesheet forces chart images to 800px
+   below 768px, which hides the latest point until the reader scrolls.
+   Scale these figures to the column instead. */
+
+/* Source lines and table captions inherit #94a3b8 from the site
+   stylesheet. Darken them so the small text meets WCAG AA on white. */
+body.compact-charts #quarto-document-content .figure-source,
+body.compact-charts #quarto-document-content caption,
+body.compact-charts #quarto-document-content table caption,
+body.compact-charts #quarto-document-content .table caption {
+  color: #5b6472;
+}
+@media (max-width: 767px) {
+  body.compact-charts #quarto-document-content .quarto-figure figure {
+    overflow-x: visible;
+  }
+
+  body.compact-charts #quarto-document-content .figure-img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+}
+
+.table-scroll-note {
+  display: none;
+  margin: 0 0 0.35rem 0;
+  font-size: 0.85rem;
+  color: #5c6b7a;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 767px) {
+  .table-scroll-note {
+    display: block;
+  }
+}
+
+.table-scroll table {
+  width: 100%;
+  margin-bottom: 0.4rem;
+}
