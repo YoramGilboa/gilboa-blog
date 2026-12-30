@@ -96,6 +96,43 @@ def parse_vote(text: str, source: str) -> tuple[int, int]:
     return int(match.group(1)), int(match.group(2))
 
 
+WORD_NUMBERS = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+}
+
+
+def parse_float(pattern: str, text: str, source: str) -> float:
+    match = re.search(pattern, text)
+    if not match:
+        raise RuntimeError(f"Could not parse {pattern!r} from {source}")
+    return float(match.group(1))
+
+
+def parse_word_count(pattern: str, text: str, source: str) -> int:
+    match = re.search(pattern, text)
+    if not match:
+        raise RuntimeError(f"Could not parse {pattern!r} from {source}")
+    word = match.group(1).lower()
+    if word not in WORD_NUMBERS:
+        raise RuntimeError(f"Unknown count word {word!r} in {source}")
+    return WORD_NUMBERS[word]
+
+
+def parse_mixed_rate(token: str) -> float:
+    token = token.strip()
+    if "-" in token and "/" in token:
+        whole, frac = token.split("-", 1)
+        num, den = frac.split("/", 1)
+        return float(whole) + float(num) / float(den)
+    if "/" in token:
+        num, den = token.split("/", 1)
+        return float(num) / float(den)
+    return float(token)
+
+
 def main() -> None:
     STATS_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -200,23 +237,98 @@ def main() -> None:
     spread_last_pp = spread_pp(dgs2_last, midpoint)
     spread_decision_pp = spread_pp(dgs2_decision, prior_midpoint)
 
+    iorb = parse_float(
+        r"interest rate paid on reserve balances to ([0-9.]+) percent",
+        implementation,
+        "implementation note",
+    )
+    primary_credit = parse_float(
+        r"primary credit rate to ([0-9.]+) percent",
+        implementation,
+        "implementation note",
+    )
+    pce_yoy_oct_staff = parse_float(
+        r"moved up to ([0-9.]+) percent in October",
+        minutes,
+        "December minutes",
+    )
+    core_pce_yoy_oct_staff = parse_float(
+        r"stepped up to ([0-9.]+) percent in October",
+        minutes,
+        "December minutes",
+    )
+    participants_sep = int(
+        re.search(r"(\d+) participants submitted projections", minutes).group(1)
+    )
+    alt_hike_bp = int(
+        parse_float(
+            r"merit in an increase of ([0-9.]+) basis points",
+            minutes,
+            "December minutes",
+        )
+    )
+    market_hikes = parse_word_count(
+        r"roughly consistent with (one|two|three|four) 25 basis point increases",
+        minutes,
+        "December minutes",
+    )
+    survey_modal_hikes = parse_word_count(
+        r"modal path indicated (one|two|three|four) rate increases",
+        minutes,
+        "December minutes",
+    )
+    inflation_goal = parse_float(
+        r"Committee's ([0-9.]+) percent goal",
+        statement,
+        "December statement",
+    )
+    july_range = re.search(
+        r"target range for the federal funds rate at ([0-9./-]+) to ([0-9./-]+) percent",
+        july,
+    )
+    if not july_range:
+        raise RuntimeError("Could not parse the July target range")
+    july_target_lower = parse_mixed_rate(july_range.group(1))
+    july_target_upper = parse_mixed_rate(july_range.group(2))
+
+    year_window = daily.loc["2026-01-02":"2026-12-28", ["dgs2", "fed_midpoint"]].dropna(subset=["dgs2"])
+    below = year_window[year_window["dgs2"] < year_window["fed_midpoint"]]
+    above = year_window[year_window["dgs2"] > year_window["fed_midpoint"]]
+    if below.empty or above.empty:
+        raise RuntimeError("Could not locate the 2026 crossover of the 2-year yield and the funds midpoint")
+    dgs2_below_last_date = below.index[-1]
+    dgs2_cross_date = above.index[0]
+    if dgs2_cross_date <= dgs2_below_last_date:
+        raise RuntimeError("2-year crossover dates are out of order")
+
     stats = {
-        "minutes_release_date": "12/30/26",
-        "fomc_decision_date": "12/9/26",
-        "fomc_meeting_dates": "12/8/26 to 12/9/26",
-        "effective_date": "12/10/26",
-        "july_decision_date": "7/29/26",
-        "september_decision_date": "9/16/26",
-        "october_decision_date": "10/28/26",
-        "pce_release_date": "12/23/26",
-        "next_meeting_dates": "1/26/2027 to 1/27/2027",
-        "next_pce_date": "1/28/2027",
+        "minutes_release_date": "12/30/26",  # MANUAL: minutes page last update
+        # https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm
+        "fomc_decision_date": "12/9/26",  # MANUAL: December statement date
+        # https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm
+        "fomc_meeting_dates": "12/8/26 to 12/9/26",  # MANUAL: minutes header
+        # https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm
+        "effective_date": "12/10/26",  # MANUAL: implementation note effective date
+        # https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm
+        "july_decision_date": "7/29/26",  # MANUAL: July statement date
+        # https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm
+        "september_decision_date": "9/16/26",  # MANUAL: September statement date
+        # https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm
+        "october_decision_date": "10/28/26",  # MANUAL: October statement date
+        # https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm
+        "pce_release_date": "12/23/26",  # MANUAL: BEA November 2026 release date
+        # https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026
+        "next_meeting_dates": "1/26/2027 to 1/27/2027",  # MANUAL: minutes next meeting
+        # https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm
+        "next_pce_date": "1/28/2027",  # MANUAL: BEA next release date
+        # https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026
         "latest_month": month_label(nov),
         "october_month": month_label(oct),
         "chart_start_month": "January 2024",
         "dgs2_last_date": us_date(dgs2_last_date),
         "target_last_date": us_date(latest_target_date),
-        "data_current_as_of": "12/30/26",
+        "data_current_as_of": "12/30/26",  # MANUAL: minutes release date
+        # https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm
         "release_note": (
             "The December 8 to 9 FOMC minutes were released on 12/30/26. "
             "November PCE prices are the 12/23/26 BEA vintage. "
@@ -231,30 +343,33 @@ def main() -> None:
         "october_vote_for": oct_for,
         "october_vote_against": oct_against,
         "hike_bp": hike_bp,
-        "hike_pp": 0.25,
+        "alt_hike_bp": alt_hike_bp,
+        "hike_pp": parse_mixed_rate("1/4"),
         "target_lower": target_lower,
         "target_upper": target_upper,
         "prior_target_lower": prior_lower,
         "prior_target_upper": prior_upper,
         "midpoint": midpoint,
         "prior_midpoint": prior_midpoint,
-        "iorb": 4.15,
-        "primary_credit": 4.25,
-        "july_target_lower": 3.5,
-        "july_target_upper": 3.75,
-        "participants_sep": 18,
+        "iorb": iorb,
+        "primary_credit": primary_credit,
+        "july_target_lower": july_target_lower,
+        "july_target_upper": july_target_upper,
+        "participants_sep": participants_sep,
         "pce_yoy": pce_yoy,
         "core_pce_yoy": core_yoy,
-        "pce_yoy_oct_staff": 3.8,
-        "core_pce_yoy_oct_staff": 3.3,
+        "pce_yoy_oct_staff": pce_yoy_oct_staff,
+        "core_pce_yoy_oct_staff": core_pce_yoy_oct_staff,
         "pce_yoy_oct_current": pce_yoy_oct,
         "core_pce_yoy_oct_current": core_yoy_oct,
         "pce_mom": pce_mom,
         "core_pce_mom": core_mom,
-        "inflation_goal": 2.0,
+        "inflation_goal": inflation_goal,
         "dgs2_last": dgs2_last,
         "dgs2_decision": dgs2_decision,
         "dgs2_july": dgs2_july,
+        "dgs2_below_last_date": us_date(dgs2_below_last_date),
+        "dgs2_cross_date": us_date(dgs2_cross_date),
         "spread_last_pp": spread_last_pp,
         "spread_decision_pp": spread_decision_pp,
         "sep_funds_2026": funds_2026,
@@ -266,8 +381,8 @@ def main() -> None:
         "sep_longer_shift_pp": rh(funds_longer - funds_longer_sept, "0.1"),
         "gap_2027_pp": gap_2027_pp,
         "gap_longer_pp": gap_longer_pp,
-        "market_hikes_through_late_2027": 3,
-        "survey_modal_hikes": 2,
+        "market_hikes_through_late_2027": market_hikes,
+        "survey_modal_hikes": survey_modal_hikes,
         "target_fig_alt": (
             "A step chart of the federal funds target range from January 2025 through December 26. "
             "The range ends at 4.00% to 4.25% after the December 10 increase."
@@ -277,7 +392,7 @@ def main() -> None:
             "The line stays above the 2% goal and ends at 3.4%."
         ),
         "dgs2_fig_alt": (
-            "Two lines from January 26 through late December 26. The 2-year Treasury yield finishes above the funds-rate midpoint."
+            "Two lines from January 26 through late December 26. The 2-year Treasury yield starts below the funds-rate midpoint, crosses above it in March, and finishes above the new midpoint."
         ),
         "sep_fig_alt": (
             "Four bars: the current funds midpoint, the 2026 median, the 2027 median, and the longer-run median. "

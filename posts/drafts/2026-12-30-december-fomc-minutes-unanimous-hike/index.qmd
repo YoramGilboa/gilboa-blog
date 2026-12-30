@@ -4,7 +4,7 @@ pagetitle: "December 2026 FOMC minutes: 12-0 hike to 4.00-4.25%"
 date: "2026-12-30"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, fomc, data visualization]
-description: "The December vote closed earlier dissents. Minutes say almost all still judged further hikes likely, and several raised the neutral rate on strong productivity."
+description: "A unanimous December hike ended the July and October dissents. The minutes tie the case for more tightening to a higher neutral rate and stronger productivity."
 image: images/target-path.png
 image-alt: "Step chart of the federal funds target range from January 2025 through December 26. The range ends higher after the December increase."
 title-block-banner: true
@@ -83,7 +83,7 @@ def fmt_chg(n, digits=1):
 
 The minutes of the `{python} stats['fomc_meeting_dates']` meeting, released on `{python} stats['minutes_release_date']`, are a record of the discussion behind a hike the statement had already announced. The Federal Open Market Committee, the Fed group that sets the overnight bank rate, raised the federal funds target range^[FRED series `DFEDTARU` and `DFEDTARL`.] by `{python} stats['hike_bp']` basis points. A basis point is one hundredth of a percentage point. The vote was `{python} stats['vote_for']` to `{python} stats['vote_against']`. What the minutes add is how widely that agreement ran, and where it stopped.
 
-All participants supported the December increase. Almost all of them judged that further increases would likely be appropriate under their baseline outlooks. Several had also raised their estimates of the neutral rate, the policy rate that neither speeds the economy nor slows it, because investment demand and productivity growth were strong. In this record, strong productivity is part of the case for a higher policy rate. It is not treated as a reason to look through inflation that most participants said had stalled.
+A unanimous vote settles only the action on the table. The minutes then turn to the next decision, and to why a stronger supply side did not ease the inflation problem in front of the Committee. The neutral rate is the policy rate that neither speeds the economy nor slows it. If faster productivity and heavy investment demand lift that rate, the same growth that looks healthy can leave the current stance less restrictive than officials want. That is the stake for the January meeting: December closed the dissent, and the minutes still leave the tightening path open.
 
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
@@ -107,7 +107,7 @@ The staff briefing at the meeting used October PCE inflation. November PCE was r
 
 The 2-year Treasury yield is blank on Christmas Day. The chart leaves that hole open. FRED series come from the public graph CSV, without an API key.
 
-The [December 10 post](https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/) covered the hike, the November CPI, and the 2027 dots. The [August 21 minutes post](https://gilboa.blog/posts/2026-08-21-fomc-minutes-dual-mandate/) covered the July hold and the three dissents for a hike. This post stays with what the December minutes add.
+The [December 10 post](https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/) covered the hike, the November CPI, and the 2027 dots. The [August 21 minutes post](https://gilboa.blog/posts/2026-08-21-fomc-minutes-dual-mandate/) covered the July hold and the `{python} stats['july_vote_against']` dissents for a hike. This post stays with what the December minutes add.
 :::
 
 ```{python}
@@ -167,7 +167,7 @@ HTML(f"""
 
 ## The vote closed a dissent that was still open in October
 
-In July the Committee held the target range at `{python} fmt2(stats['july_target_lower'])`% to `{python} fmt2(stats['july_target_upper'])`% on a `{python} stats['july_vote_for']` to `{python} stats['july_vote_against']` vote. Beth Hammack, Neel Kashkari, and Lorie Logan preferred a hike then. September brought a unanimous hike to `{python} fmt2(stats['prior_target_lower'])`% to `{python} fmt2(stats['prior_target_upper'])`%. October held that range on a `{python} stats['october_vote_for']` to `{python} stats['october_vote_against']` vote, with Lisa Cook and Hammack again preferring a quarter-point increase. December is the first meeting since July at which every voter, including those earlier dissenters, backed the action that passed.
+In July the Committee held the target range at `{python} fmt2(stats['july_target_lower'])`% to `{python} fmt2(stats['july_target_upper'])`% on a `{python} stats['july_vote_for']` to `{python} stats['july_vote_against']` vote. Beth Hammack, Neel Kashkari, and Lorie Logan preferred a hike then. September brought a unanimous hike to `{python} fmt2(stats['prior_target_lower'])`% to `{python} fmt2(stats['prior_target_upper'])`%. October held that range on a `{python} stats['october_vote_for']` to `{python} stats['october_vote_against']` vote, with Lisa Cook and Hammack again preferring a quarter-point increase. December is the first meeting since September at which every voter, including the October dissenters, backed the action that passed.
 
 The new range is `{python} fmt2(stats['target_lower'])`% to `{python} fmt2(stats['target_upper'])`%, effective `{python} stats['effective_date']`. The Board raised the interest paid on reserve balances to `{python} fmt2(stats['iorb'])`% and the primary credit rate to `{python} fmt2(stats['primary_credit'])`%. Those administered rates are how the Committee keeps the overnight funds rate inside the band. The midpoint of the new range is `{python} fmt3(stats['midpoint'])`%.
 
@@ -190,7 +190,7 @@ Source: Federal Reserve via FRED. `DFEDTARU` (target upper bound) and `DFEDTARL`
 
 A unanimous vote is a vote on the action in front of the Committee. The minutes then turn to the path after that action. With regard to policy beyond the current meeting, almost all participants judged that further increases in the target range would likely be appropriate under their baseline outlooks. Almost all is the Fed's term for nearly the whole group. It is not the same word as all, and the minutes do not convert it into a count.
 
-The December discussion also shows why a 25 basis point step could still draw a 12 to 0 vote. A couple of participants saw some merit in a 50 basis point increase and still decided that 25 basis points was appropriate. Some participants noted that a quarter-point move would let the Committee keep assessing the effects of tightening. A number of participants observed that the projections would help convey that further firming was likely to be needed, and would allow gradual increases. Those are differences of pace and of signaling. They did not produce a dissent on the December action.
+The December discussion also shows why a `{python} stats['hike_bp']` basis point step could still draw a `{python} stats['vote_for']` to `{python} stats['vote_against']` vote. A couple of participants saw some merit in a `{python} stats['alt_hike_bp']` basis point increase and still decided that `{python} stats['hike_bp']` basis points was appropriate. Some participants noted that a quarter-point move would let the Committee keep assessing the effects of tightening. A number of participants observed that the projections would help convey that further firming was likely to be needed, and would allow gradual increases. Those are differences of pace and of signaling. They did not produce a dissent on the December action.
 
 The next scheduled meeting is `{python} stats['next_meeting_dates']`. The minutes say future decisions will depend on the totality of incoming information, the evolving outlook, and the balance of risks. They do not pre-commit the Committee to a January hike. They do say that, under almost all participants' baseline outlooks, the December increase was not the last one.
 
@@ -213,7 +213,7 @@ The rust line is the core PCE year rate. The dashed line is the `{python} fmt(st
 ```{python}
 #| echo: true
 #| label: fig-core-pce
-#| fig-cap: "Core PCE inflation remained well above the 2% goal through November. October is the month in the staff briefing. November, released after the meeting, did not reverse the rise."
+#| fig-cap: "Core PCE inflation remained well above the Committee's inflation goal through November. October is the month in the staff briefing. November, released after the meeting, did not reverse the rise."
 #| fig-alt: "{python} stats['core_fig_alt']"
 
 charts.core_pce(monthly, stats)
@@ -225,16 +225,16 @@ Source: BEA via FRED, `PCEPILFE`. November year rates match the [BEA release of 
 
 ## Markets had already priced more tightening than one meeting
 
-The 2-year Treasury yield^[FRED series `DGS2`.] is a market rate on a note that spans the next several FOMC meetings. On `{python} stats['fomc_decision_date']` it stood at `{python} fmt2(stats['dgs2_decision'])`%, `{python} fmt(stats['spread_decision_pp'], 2)` percentage points above the pre-hike midpoint of `{python} fmt3(stats['prior_midpoint'])`%. The latest non-null reading in this snapshot is `{python} fmt2(stats['dgs2_last'])`% on `{python} stats['dgs2_last_date']`, `{python} fmt(stats['spread_last_pp'], 2)` percentage points above the new midpoint.
+The 2-year Treasury yield^[FRED series `DGS2`.] is a market rate on a note that spans the next several FOMC meetings. It started 2026 below the funds-rate midpoint and stayed below through `{python} stats['dgs2_below_last_date']`. It moved above the midpoint on `{python} stats['dgs2_cross_date']`. On `{python} stats['fomc_decision_date']` it stood at `{python} fmt2(stats['dgs2_decision'])`%, `{python} fmt(stats['spread_decision_pp'], 2)` percentage points above the pre-hike midpoint of `{python} fmt3(stats['prior_midpoint'])`%. The latest non-null reading in this snapshot is `{python} fmt2(stats['dgs2_last'])`% on `{python} stats['dgs2_last_date']`, `{python} fmt(stats['spread_last_pp'], 2)` percentage points above the new midpoint.
 
-The Desk manager told the Committee that the market-implied path had changed little since October and was roughly consistent with `{python} stats['market_hikes_through_late_2027']` increases of 25 basis points through late 2027. The Desk survey's modal path was `{python} stats['survey_modal_hikes']` increases, one at this meeting and another in March 2027. Staff noted that markets viewed a 25 basis point increase as the most likely outcome at both the December and January meetings, with more uncertainty about January. Those are three different objects: futures pricing, a dealer survey, and the Committee's own projections. They agree that December was unlikely to be the last hike. They do not agree on how many follow.
+The Desk manager told the Committee that the market-implied path had changed little since October and was roughly consistent with `{python} stats['market_hikes_through_late_2027']` increases of `{python} stats['hike_bp']` basis points through late 2027. The Desk survey's modal path was `{python} stats['survey_modal_hikes']` increases, one at this meeting and another in March 2027. Staff noted that markets viewed a `{python} stats['hike_bp']` basis point increase as the most likely outcome at both the December and January meetings, with more uncertainty about January. Those are three different objects: futures pricing, a dealer survey, and the Committee's own projections. They agree that December was unlikely to be the last hike. They do not agree on how many follow.
 
 In the chart the rust line is the 2-year yield and the navy step is the funds-rate midpoint. The Christmas Day gap in the yield is left blank.
 
 ```{python}
 #| echo: true
 #| label: fig-two-year
-#| fig-cap: "The 2-year Treasury yield spent 2026 above the funds-rate midpoint and finished the latest reading still above the new midpoint. That gap is a market price of further tightening, not a Committee vote."
+#| fig-cap: "The 2-year Treasury yield moved above the funds-rate midpoint in March and finished the latest reading still above the new midpoint. That gap is a market price of further tightening, not a Committee vote."
 #| fig-alt: "{python} stats['dgs2_fig_alt']"
 
 charts.two_year(daily, stats)
@@ -263,7 +263,7 @@ Source: Federal Reserve, [Summary of Economic Projections](https://www.federalre
 
 ## Conclusion
 
-The December minutes record a Committee that could vote 12 to 0 for a hike after earlier dissents, and still describe the next increase as the baseline of almost all participants rather than of all of them. Most participants said progress on inflation had stalled. Several raised the neutral rate because investment demand and productivity growth were strong, and none of those who commented on financial conditions called them restrictive overall. November core PCE, released after the meeting, was `{python} fmt(stats['core_pce_yoy'])`%. The 2-year yield on `{python} stats['dgs2_last_date']` was `{python} fmt2(stats['dgs2_last'])`%.
+The December minutes record a Committee that could vote `{python} stats['vote_for']` to `{python} stats['vote_against']` for a hike after earlier dissents, and still describe the next increase as the baseline of almost all participants rather than of all of them. Most participants said progress on inflation had stalled. Several raised the neutral rate because investment demand and productivity growth were strong, and none of those who commented on financial conditions called them restrictive overall. November core PCE, released after the meeting, was `{python} fmt(stats['core_pce_yoy'])`%. The 2-year yield on `{python} stats['dgs2_last_date']` was `{python} fmt2(stats['dgs2_last'])`%.
 
 Those are separate facts. The vote is the Committee's action. The "almost all" sentence is the minutes' description of the path after that action. November PCE is a later inflation print. The 2-year yield is a market rate. The join is that a unanimous December hike closed the dissent without closing the tightening cycle the minutes still describe.
 
