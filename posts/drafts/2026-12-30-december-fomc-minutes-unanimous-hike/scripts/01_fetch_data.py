@@ -242,8 +242,20 @@ def verify() -> None:
     if not doc_path.exists():
         raise SystemExit("data/raw/sources.json is missing. Run --refresh then --lock.")
     doc = json.loads(doc_path.read_text(encoding="utf-8"))
+    recorded = doc.get("snapshot_sha256") if isinstance(doc, dict) else None
+    if not isinstance(recorded, dict):
+        raise SystemExit("data/raw/sources.json is missing snapshot_sha256.")
+    expected_names = set(SNAPSHOT_FILES)
+    found_names = set(recorded)
+    if found_names != expected_names:
+        missing = sorted(expected_names - found_names)
+        extra = sorted(found_names - expected_names)
+        raise SystemExit(
+            "sources.json snapshot list does not match the snapshot files. "
+            f"Missing {missing}. Unexpected {extra}."
+        )
     for name in SNAPSHOT_FILES:
-        expected = doc["snapshot_sha256"].get(name)
+        expected = recorded[name]
         path = RAW_DIR / name
         if not path.exists() or expected != file_sha256(path):
             raise SystemExit(f"Snapshot mismatch or missing: {path}")

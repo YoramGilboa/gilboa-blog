@@ -83,7 +83,7 @@ def _year_ticks(ax, start: pd.Timestamp, end: pd.Timestamp) -> None:
     ax.set_xticklabels(labels)
 
 
-def target_path(daily: pd.DataFrame, stats: dict) -> plt.Figure:
+def target_path(daily: pd.DataFrame, stats: dict) -> None:
     """Federal funds target range as a band, with the December hike labeled.
 
     The navy lines are the upper and lower bounds. The shaded band is the
@@ -140,7 +140,7 @@ def target_path(daily: pd.DataFrame, stats: dict) -> plt.Figure:
     _save(fig, "target-path.png")
 
 
-def core_pce(monthly: pd.DataFrame, stats: dict) -> plt.Figure:
+def core_pce(monthly: pd.DataFrame, stats: dict) -> None:
     """Twelve-month core PCE inflation against the 2 percent goal.
 
     Core PCE excludes food and energy. The staff told the Committee that
@@ -197,7 +197,7 @@ def core_pce(monthly: pd.DataFrame, stats: dict) -> plt.Figure:
     _save(fig, "core-pce.png")
 
 
-def two_year(daily: pd.DataFrame, stats: dict) -> plt.Figure:
+def two_year(daily: pd.DataFrame, stats: dict) -> None:
     """The 2-year Treasury yield against the funds-rate midpoint.
 
     The 2-year yield is a market rate on a note that spans the next several
@@ -236,7 +236,7 @@ def two_year(daily: pd.DataFrame, stats: dict) -> plt.Figure:
     _save(fig, "two-year.png")
 
 
-def sep_gap(stats: dict) -> plt.Figure:
+def sep_gap(stats: dict) -> None:
     """Current midpoint against the December SEP medians.
 
     The 2026 median matches the new midpoint after rounding. The 2027
