@@ -19,7 +19,6 @@ css:
 format:
   html:
     title-prefix: ""
-draft: true
 ---
 
 ```{python}
