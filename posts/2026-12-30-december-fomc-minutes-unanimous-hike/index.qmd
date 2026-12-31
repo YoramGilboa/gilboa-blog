@@ -1,0 +1,304 @@
+---
+title: "Twelve to Zero on the Hike. Almost All Still See Another One."
+pagetitle: "December 2026 FOMC minutes: 12-0 hike to 4.00-4.25%"
+date: "2026-12-30"
+author: Yoram Gilboa
+categories: [economics, inflation, federal reserve, fomc, data visualization]
+description: "The December vote was unanimous after July and October dissents. Several participants tied a higher neutral rate to stronger productivity and investment demand."
+image: images/target-path.png
+image-alt: "Step chart of the federal funds target range from January 2025 through December 26. The range ends higher after the December increase."
+title-block-banner: true
+toc: true
+toc-location: right
+code-fold: true
+code-summary: "Show code"
+body-classes: compact-charts
+css:
+  - ../../styles.css
+  - mobile-figures.css
+format:
+  html:
+    title-prefix: ""
+---
+
+```{python}
+#| echo: false
+#| warning: false
+
+import importlib.util
+import json
+import warnings
+from pathlib import Path
+
+import pandas as pd
+from IPython.display import HTML
+
+warnings.filterwarnings("ignore", category=UserWarning)
+
+POST_DIR = Path(".").resolve()
+CLEAN_DIR = POST_DIR / "data" / "clean"
+IMG_DIR = POST_DIR / "images"
+STATS_DIR = POST_DIR / "stats"
+IMG_DIR.mkdir(parents=True, exist_ok=True)
+
+with open(STATS_DIR / "summary_stats.json", encoding="utf-8") as handle:
+    stats = json.load(handle)
+
+daily = pd.read_csv(CLEAN_DIR / "rates_daily.csv", index_col="date", parse_dates=True)
+monthly = pd.read_csv(CLEAN_DIR / "pce_monthly.csv", index_col="date", parse_dates=True)
+
+_spec = importlib.util.spec_from_file_location(
+    "post_charts", POST_DIR / "scripts" / "04_visualizations.py"
+)
+charts = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(charts)
+charts.configure()
+COLORS = charts.COLORS
+
+
+def fmt(n, digits=1):
+    """Format a level. Floats default to one decimal."""
+    if isinstance(n, float):
+        return f"{n:.{digits}f}"
+    return f"{n:,}"
+
+
+def fmt2(n):
+    """Two-decimal display for administered rates."""
+    return f"{n:.2f}"
+
+
+def fmt3(n):
+    """Three-decimal display for the funds-rate midpoint."""
+    return f"{n:.3f}"
+
+
+def fmt_chg(n, digits=1):
+    """Signed change with a + prefix."""
+    if isinstance(n, float):
+        return f"{n:+.{digits}f}"
+    return f"{n:+,}"
+```
+
+The minutes of the `{python} stats['fomc_meeting_dates']` meeting, released on `{python} stats['minutes_release_date']`, are a record of the discussion behind a hike the statement had already announced. The Federal Open Market Committee, the Fed group that sets the overnight bank rate, raised the federal funds target range^[FRED series `DFEDTARU` and `DFEDTARL`.] by `{python} stats['hike_bp']` basis points. A basis point is one hundredth of a percentage point. The vote was `{python} stats['vote_for']` to `{python} stats['vote_against']`. What the minutes add is how widely that agreement ran, and where it stopped.
+
+A unanimous vote settles only the action on the table. The minutes then turn to the next decision. Productivity growth was strong, and inflation was still elevated. The neutral rate is the policy rate that neither speeds the economy nor slows it. If that rate has moved up, the same growth that looks healthy can leave the current stance less restrictive than officials want. That is the stake for the January meeting: December closed the dissent, and the minutes still leave the tightening path open.
+
+::: {.callout-note collapse="true"}
+## Reproducing this analysis
+
+The Python for each chart is in this post, and the notes on what each mark is doing are in `scripts/04_visualizations.py`. From the post folder, run:
+
+- `scripts/01_fetch_data.py` checks the committed snapshots. The refresh flag downloads the public FRED CSVs, the December minutes and projections, the July, September, October, and December statements, the December implementation note, and the November BEA release. The lock flag promotes that download.
+- `scripts/02_clean_data.py` writes the daily rate file, the monthly PCE price file, and the SEP median files. It does not fill a missing day.
+- `scripts/03_compute_stats.py` writes every number in the text and stops if a statement, the minutes, BEA, or FRED disagrees with the snapshot.
+- `scripts/04_visualizations.py` draws the charts from those stats.
+
+Data come from the [December FOMC minutes](https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm), the [December statement](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm), the [Summary of Economic Projections](https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm), the [BEA November PCE release](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026), and public FRED downloads.
+:::
+
+::: {.callout-note collapse="true"}
+## Note on data
+
+The minutes are a qualitative record. Words such as "almost all," "most," "many," "several," "some," and "a couple" are the Federal Reserve's conventional ranking of how widely a view was shared. They are not vote counts. The `{python} stats['vote_for']` to `{python} stats['vote_against']` decision is the numerical vote in the December statement.
+
+The staff briefing at the meeting used October PCE inflation. November PCE was released on `{python} stats['pce_release_date']`, after the meeting and before these minutes. The current FRED vintage still rounds October core PCE to the staff figure. October headline PCE in that vintage rounds to `{python} fmt(stats['pce_yoy_oct_current'])`%, which is not the staff's `{python} fmt(stats['pce_yoy_oct_staff'])`% meeting figure. This post cites the minutes for what the Committee heard in October, and BEA for November.
+
+The 2-year Treasury yield is blank on Christmas Day. The chart leaves that hole open. FRED series come from the public graph CSV, without an API key.
+
+The [December 10 post](https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/) covered the hike, the November CPI, and the 2027 dots. The [August 21 minutes post](https://gilboa.blog/posts/2026-08-21-fomc-minutes-dual-mandate/) covered the July hold and the `{python} stats['july_vote_against']` dissents for a hike. This post stays with what the December minutes add.
+:::
+
+```{python}
+#| echo: false
+
+card_style = ("background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; "
+              "padding: 1.05rem 0.95rem; display: flex; flex-direction: column; "
+              "align-items: center; min-height: 132px;")
+label_style = ("font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; "
+               "min-height: 2.5rem; display: flex; align-items: center; text-align: center;")
+value_style = "font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1;"
+sub_style = "font-size: 0.74rem; color: #6b6b6b; text-align: center;"
+
+cards = [
+    ("December vote", f"{stats['vote_for']}-{stats['vote_against']}",
+     COLORS["ink"], f"July {stats['july_vote_for']}-{stats['july_vote_against']}; October {stats['october_vote_for']}-{stats['october_vote_against']}"),
+    ("Target range", f"{fmt2(stats['target_lower'])}% to {fmt2(stats['target_upper'])}%",
+     COLORS["rust"], f"Midpoint {fmt3(stats['midpoint'])}%"),
+    ("Core PCE, November", f"{fmt(stats['core_pce_yoy'])}%",
+     COLORS["gold"], f"October staff print {fmt(stats['core_pce_yoy_oct_staff'])}%"),
+    ("2-year yield", f"{fmt2(stats['dgs2_last'])}%",
+     COLORS["green"], f"{stats['dgs2_last_date']}; {fmt(stats['spread_last_pp'], 2)} percentage points over the midpoint"),
+]
+
+cards_html = "".join(
+    f'<div style="{card_style}">'
+    f'<div style="{label_style}">{title}</div>'
+    f'<div style="{value_style} color: {color};">{value}</div>'
+    f'<div style="{sub_style}">{sub}</div>'
+    f"</div>"
+    for title, value, color, sub in cards
+)
+
+HTML(f"""
+<style>
+.stat-cards {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.4rem 0 1.1rem 0;
+}}
+@media (min-width: 768px) {{
+  .stat-cards {{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }}
+}}
+</style>
+<div class="stat-cards">
+{cards_html}
+</div>
+<p style="font-size: 0.74rem; color: #6b6b6b; text-align: center; margin-top: -0.45rem;">
+  Latest data used: minutes released {stats['minutes_release_date']}, November PCE, 2-year yield through {stats['dgs2_last_date']} |
+  Sources: Federal Reserve, BEA, FRED
+</p>
+""")
+```
+
+## The vote closed a dissent that was still open in October
+
+In July the Committee held the target range at `{python} fmt2(stats['july_target_lower'])`% to `{python} fmt2(stats['july_target_upper'])`% on a `{python} stats['july_vote_for']` to `{python} stats['july_vote_against']` vote. Beth Hammack, Neel Kashkari, and Lorie Logan preferred a hike then. September brought a unanimous hike to `{python} fmt2(stats['prior_target_lower'])`% to `{python} fmt2(stats['prior_target_upper'])`%. October held that range on a `{python} stats['october_vote_for']` to `{python} stats['october_vote_against']` vote, with Lisa Cook and Hammack again preferring a quarter-point increase. December is the first meeting since September at which every voter, including the October dissenters, backed the action that passed.
+
+The new range is `{python} fmt2(stats['target_lower'])`% to `{python} fmt2(stats['target_upper'])`%, effective `{python} stats['effective_date']`. The Board raised the interest paid on reserve balances to `{python} fmt2(stats['iorb'])`% and the primary credit rate to `{python} fmt2(stats['primary_credit'])`%. Those administered rates are how the Committee keeps the overnight funds rate inside the band. The midpoint of the new range is `{python} fmt3(stats['midpoint'])`%.
+
+The band itself is the shaded range. The navy lines are the upper and lower bounds. The dashed lines mark the July hold, the September hike, the October hold, and the December hike.
+
+```{python}
+#| echo: true
+#| label: fig-target-path
+#| fig-cap: "The funds target range stepped up in September and again in December, after a July hold and an October hold. December's increase is the second hike of this tightening sequence."
+#| fig-alt: "{python} stats['target_fig_alt']"
+
+charts.target_path(daily, stats)
+```
+
+::: {.figure-source}
+Source: Federal Reserve via FRED. `DFEDTARU` (target upper bound) and `DFEDTARL` (target lower bound). Votes are from the [July 29 statement](https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm), the [September 16 statement](https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm), the [October 28 statement](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm), and the [December 9 statement](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm).
+:::
+
+## Almost all, not all, on the next hike
+
+With regard to policy beyond the current meeting, almost all participants judged that further increases in the target range would likely be appropriate under their baseline outlooks. Almost all is the Fed's term for nearly the whole group. It is not the same word as all, and the minutes do not convert it into a count.
+
+The December discussion also shows why a `{python} stats['hike_bp']` basis point step could still draw a `{python} stats['vote_for']` to `{python} stats['vote_against']` vote. A couple of participants saw some merit in a `{python} stats['alt_hike_bp']` basis point increase and still decided that `{python} stats['hike_bp']` basis points was appropriate. Some participants noted that a quarter-point move would let the Committee keep assessing the effects of tightening. A number of participants observed that the projections would help convey that further firming was likely to be needed, and would allow gradual increases. Those are differences of pace and of signaling. They did not produce a dissent on the December action.
+
+The next scheduled meeting is `{python} stats['next_meeting_dates']`. The minutes say future decisions will depend on the totality of incoming information, the evolving outlook, and the balance of risks. They do not pre-commit the Committee to a January hike. They do say that, under almost all participants' baseline outlooks, the December increase was not the last one.
+
+## Strong productivity raised the bar for restraint
+
+The December statement says productivity growth is strong and capital investment is robust. Participants observed that activity had continued to expand at a strong pace, supported by solid consumer spending, robust business investment, and strong productivity gains. Several participants noted that they had raised their estimates of the neutral rate in response to strong investment demand and productivity growth, and assessed that a higher policy rate would be needed to achieve a sufficiently restrictive stance.
+
+That is the productivity point the minutes actually make. If the economy can grow faster without generating extra inflation, a given policy rate is less restrictive than it used to be. Several participants drew that inference and marked the neutral rate up. The staff outlook listed possible productivity gains from AI adoption among the risks around the projection, next to the pace of AI-related investment. A few participants said recent permitting reforms could raise productive capacity over time. The minutes do not say that faster productivity had already brought inflation down.
+
+Of those participants who commented on whether financial conditions were influencing activity, none viewed conditions as restrictive overall. Many observed that conditions had tightened somewhat since the previous meeting but, on balance, were not restraining demand. A higher neutral rate and financial conditions that are not restrictive can sit together: the Committee can raise the policy rate and still judge that the stance is not yet holding demand back.
+
+## Inflation progress had stalled on the data in the room
+
+PCE inflation^[FRED series `PCEPI`.] is the Fed's preferred price gauge. Core PCE^[FRED series `PCEPILFE`.] leaves out food and energy. Staff told the Committee that total PCE inflation moved up to `{python} fmt(stats['pce_yoy_oct_staff'])`% in October and that core PCE stepped up to `{python} fmt(stats['core_pce_yoy_oct_staff'])`%. Participants observed that the most recent three months of inflation data had come in higher than expected. Most assessed that progress on lowering inflation toward `{python} fmt(stats['inflation_goal'], 0)`% had stalled. A majority emphasized that inflation was broad based. Many worried that elevated inflation may be becoming entrenched as firms' price-setting shifted. Almost all viewed inflation risks as tilted to the upside.
+
+November PCE arrived on `{python} stats['pce_release_date']`. Headline PCE was up `{python} fmt(stats['pce_yoy'])`% from a year earlier, and core PCE was up `{python} fmt(stats['core_pce_yoy'])`%. On the month, headline prices rose `{python} fmt(stats['pce_mom'])`% and core prices rose `{python} fmt(stats['core_pce_mom'])`%. The [November PCE post](https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/) covered how that spending was funded. For these minutes, the useful point is narrower: the inflation print the Committee had in hand was October, and the November core year rate did not reverse the stall.
+
+The rust line is the core PCE year rate. The dashed line is the `{python} fmt(stats['inflation_goal'], 0)`% goal. The gold marker is October, the month in the staff briefing.
+
+```{python}
+#| echo: true
+#| label: fig-core-pce
+#| fig-cap: "Core PCE inflation remained well above the Committee's inflation goal through November. October is the month in the staff briefing. November, released after the meeting, did not reverse the rise."
+#| fig-alt: "{python} stats['core_fig_alt']"
+
+charts.core_pce(monthly, stats)
+```
+
+::: {.figure-source}
+Source: BEA via FRED, `PCEPILFE`. November year rates match the [BEA release of `{python} stats['pce_release_date']`](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026). October staff figures are from the December minutes.
+:::
+
+## Markets had already priced more tightening than one meeting
+
+The 2-year Treasury yield^[FRED series `DGS2`.] is a market rate on a note that spans the next several FOMC meetings. It started 2026 below the funds-rate midpoint and stayed below through `{python} stats['dgs2_below_last_date']`. It moved above the midpoint on `{python} stats['dgs2_cross_date']`. On `{python} stats['fomc_decision_date']` it stood at `{python} fmt2(stats['dgs2_decision'])`%, `{python} fmt(stats['spread_decision_pp'], 2)` percentage points above the pre-hike midpoint of `{python} fmt3(stats['prior_midpoint'])`%. The latest non-null reading in this snapshot is `{python} fmt2(stats['dgs2_last'])`% on `{python} stats['dgs2_last_date']`, `{python} fmt(stats['spread_last_pp'], 2)` percentage points above the new midpoint.
+
+The Desk manager told the Committee that the market-implied path had changed little since October and was roughly consistent with `{python} stats['market_hikes_through_late_2027']` increases of `{python} stats['hike_bp']` basis points through late 2027. The Desk survey's modal path was `{python} stats['survey_modal_hikes']` increases, one at this meeting and another in March 2027. Staff noted that markets viewed a `{python} stats['hike_bp']` basis point increase as the most likely outcome at both the December and January meetings, with more uncertainty about January. Those are three different objects: futures pricing, a dealer survey, and the Committee's own projections. They agree that December was unlikely to be the last hike. They do not agree on how many follow.
+
+In the chart the rust line is the 2-year yield and the navy step is the funds-rate midpoint. The Christmas Day gap in the yield is left blank.
+
+```{python}
+#| echo: true
+#| label: fig-two-year
+#| fig-cap: "The 2-year Treasury yield moved above the funds-rate midpoint in March and finished the latest reading still above the new midpoint. That gap is consistent with expected further tightening and may also include a term premium; it is not a Committee vote."
+#| fig-alt: "{python} stats['dgs2_fig_alt']"
+
+charts.two_year(daily, stats)
+```
+
+::: {.figure-source}
+Source: Federal Reserve via FRED. `DGS2` (2-year Treasury yield), `DFEDTARU`, and `DFEDTARL`. The midpoint is the average of the target bounds. Market and survey paths are described in the December minutes.
+:::
+
+The projections released with the decision put the median funds rate^[FRED series `FEDTARMD`.] at `{python} fmt(stats['sep_funds_2026'])`% for the end of 2026, `{python} fmt(stats['sep_funds_2027'])`% for 2027, `{python} fmt(stats['sep_funds_2028'])`% for 2028, and `{python} fmt(stats['sep_funds_2029'])`% for 2029. The longer-run median^[FRED series `FEDTARMDLR`.] rose to `{python} fmt(stats['sep_funds_longer'])`% from `{python} fmt(stats['sep_funds_longer_sept'])`% in September. The 2026 median matches the new midpoint after the projections' one-decimal rounding. The 2027 median sits `{python} fmt(stats['gap_2027_pp'])` percentage points above the current midpoint. The December 10 post already mapped the 2027 dots. The minutes add the sentence those dots were illustrating: almost all participants judged further increases likely under their baseline outlooks.
+
+The bars compare the current midpoint with the December median path. The 2026 median and the midpoint are the same policy rate, shown once as an eighth and once as a rounded tenth.
+
+```{python}
+#| echo: true
+#| label: fig-sep-gap
+#| fig-cap: "The December median funds path holds the new midpoint through 2026, rises in 2027, and still sits above the longer-run median. The longer-run figure is the median of participants' estimates of the rate that would hold in the absence of shocks."
+#| fig-alt: "{python} stats['sep_fig_alt']"
+
+charts.sep_gap(stats)
+```
+
+::: {.figure-source}
+Source: Federal Reserve, [Summary of Economic Projections](https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm), `{python} stats['fomc_decision_date']`. FRED `FEDTARMD` republishes the median funds path, and `FEDTARMDLR` republishes the longer-run median.
+:::
+
+## Conclusion
+
+The December minutes record a Committee that could vote `{python} stats['vote_for']` to `{python} stats['vote_against']` for a hike after earlier dissents, and still describe the next increase as the baseline of almost all participants rather than of all of them. Most participants said progress on inflation had stalled. Several raised the neutral rate because investment demand and productivity growth were strong, and none of those who commented on financial conditions called them restrictive overall. November core PCE, released after the meeting, was `{python} fmt(stats['core_pce_yoy'])`%. The 2-year yield on `{python} stats['dgs2_last_date']` was `{python} fmt2(stats['dgs2_last'])`%.
+
+Those are separate facts. The vote is the Committee's action. The "almost all" sentence is the minutes' description of the path after that action. November PCE is a later inflation print. The 2-year yield is a market rate. The join is that a unanimous December hike closed the dissent without closing the tightening cycle the minutes still describe.
+
+### What it means for
+
+**The Fed.** The next meeting is `{python} stats['next_meeting_dates']`. The minutes leave that decision open and still say further increases would likely be appropriate under almost all baseline outlooks. A couple of participants judged that increases larger than `{python} stats['hike_bp']` basis points could become appropriate if inflation failed to show convincing progress toward `{python} fmt(stats['inflation_goal'], 0)`%. Participants emphasized that future decisions would depend on the totality of incoming information, the evolving outlook, and the balance of risks.
+
+**Markets.** Futures, the Desk survey, and the SEP median are not the same forecast. The market path in the minutes was roughly `{python} stats['market_hikes_through_late_2027']` quarter-point increases through late 2027. The survey modal path was `{python} stats['survey_modal_hikes']`. The 2027 median funds rate is `{python} fmt(stats['sep_funds_2027'])`%. Pricing a January hike as a certainty would go beyond what the minutes say.
+
+**Households.** The target range is now `{python} fmt2(stats['target_lower'])`% to `{python} fmt2(stats['target_upper'])`%. Mortgage rates, credit card rates, and deposit rates do not move one-for-one with that range, but a higher policy rate raises the cost of borrowing that is tied to short-term rates. Inflation in the Fed's preferred gauge is still well above `{python} fmt(stats['inflation_goal'], 0)`%.
+
+### Limitations
+
+- The minutes do not publish a headcount for "almost all," "several," or "a couple." Those words stay qualitative.
+- November PCE was not in the information set at the meeting. It is used here only as the later print.
+- October headline PCE in the current vintage does not match the staff's October figure in the minutes. The post does not splice those two numbers.
+- The 2-year yield is not a pure forecast of the funds rate. Term premiums and expected future rates both sit in it. The Desk manager said a substantial part of the gap between market and survey paths appeared to reflect a term premium.
+
+## Methodology & Data
+
+| Series | What it measures | Source |
+|---|---|---|
+| DFEDTARU, DFEDTARL | Federal funds target range, upper and lower bounds | [FRED](https://fred.stlouisfed.org/series/DFEDTARU) |
+| PCEPILFE, PCEPI | PCE price index excluding food and energy, and headline PCE prices | [FRED](https://fred.stlouisfed.org/series/PCEPILFE) |
+| DGS2 | Market yield on 2-year Treasury securities | [FRED](https://fred.stlouisfed.org/series/DGS2) |
+| FEDTARMD, FEDTARMDLR | SEP median federal funds rate, and the longer-run median | [FRED](https://fred.stlouisfed.org/series/FEDTARMD) |
+| December 2026 minutes | Discussion, staff review, and vote record | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm) |
+| December 2026 statement | Vote and target range | [Federal Reserve](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm) |
+| December 2026 SEP | Median projections | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm) |
+| July, September, October statements | Earlier votes and dissents | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |
+| BEA PCE, November 2026 | Published November year rates | [BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026) |
+
+: Series and documents used in this post. FRED republishes the Board's target range, BEA's PCE prices, Treasury yields, and the SEP medians.
+
+The next FOMC meeting is `{python} stats['next_meeting_dates']`. The next PCE release is `{python} stats['next_pce_date']`.
+
+---
+
+*Data current as of `{python} stats['data_current_as_of']`. `{python} stats['release_note']`*

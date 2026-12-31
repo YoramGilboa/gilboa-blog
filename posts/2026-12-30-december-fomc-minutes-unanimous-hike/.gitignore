@@ -1,0 +1,9 @@
+.quarto/
+**/*.quarto_ipynb
+data/raw/refresh/
+generated/
+.review-site/
+_freeze/
+_quarto.yml
+
+/.quarto/

@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "reviewed_at": "2026-12-30T19:32:00Z",
+  "reviewer": "blog-final-review",
+  "notes": "Vote, target range, PCE prints, SEP medians, and 2-year yield match the locked primary sources and summary_stats.json. Qualitative minutes language is not converted into participant counts. Title, dek, pagetitle, and tags are distinct. Charts render once each after the duplicate-figure fix."
+}
