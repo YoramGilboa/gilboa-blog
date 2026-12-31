@@ -10,7 +10,309 @@
 <atom:link href="https://gilboa.blog/index.xml" rel="self" type="application/rss+xml"/>
 <description>Data-driven analysis of US inflation, jobs, GDP, and Fed policy. Clear charts and commentary on CPI, PCE, FOMC, and labor market trends.</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Wed, 30 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Twelve to Zero on the Hike. Almost All Still See Another One.</title>
+  <dc:creator>Yoram Gilboa</dc:creator>
+  <link>https://gilboa.blog/posts/2026-12-30-december-fomc-minutes-unanimous-hike/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>The minutes of the 12/8/26 to 12/9/26 meeting, released on 12/30/26, are a record of the discussion behind a hike the statement had already announced. The Federal Open Market Committee, the Fed group that sets the overnight bank rate, raised the federal funds target range<sup>1</sup> by 25 basis points. A basis point is one hundredth of a percentage point. The vote was 12 to 0. What the minutes add is how widely that agreement ran, and where it stopped.</p>
+<p>A unanimous vote settles only the action on the table. The minutes then turn to the next decision. Productivity growth was strong, and inflation was still elevated. The neutral rate is the policy rate that neither speeds the economy nor slows it. If that rate has moved up, the same growth that looks healthy can leave the current stance less restrictive than officials want. That is the stake for the January meeting: December closed the dissent, and the minutes still leave the tightening path open.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reproducing this analysis
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The Python for each chart is in this post, and the notes on what each mark is doing are in <code>scripts/04_visualizations.py</code>. From the post folder, run:</p>
+<ul>
+<li><code>scripts/01_fetch_data.py</code> checks the committed snapshots. The refresh flag downloads the public FRED CSVs, the December minutes and projections, the July, September, October, and December statements, the December implementation note, and the November BEA release. The lock flag promotes that download.</li>
+<li><code>scripts/02_clean_data.py</code> writes the daily rate file, the monthly PCE price file, and the SEP median files. It does not fill a missing day.</li>
+<li><code>scripts/03_compute_stats.py</code> writes every number in the text and stops if a statement, the minutes, BEA, or FRED disagrees with the snapshot.</li>
+<li><code>scripts/04_visualizations.py</code> draws the charts from those stats.</li>
+</ul>
+<p>Data come from the <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm">December FOMC minutes</a>, the <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">December statement</a>, the <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">Summary of Economic Projections</a>, the <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA November PCE release</a>, and public FRED downloads.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Note on data
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The minutes are a qualitative record. Words such as “almost all,” “most,” “many,” “several,” “some,” and “a couple” are the Federal Reserve’s conventional ranking of how widely a view was shared. They are not vote counts. The 12 to 0 decision is the numerical vote in the December statement.</p>
+<p>The staff briefing at the meeting used October PCE inflation. November PCE was released on 12/23/26, after the meeting and before these minutes. The current FRED vintage still rounds October core PCE to the staff figure. October headline PCE in that vintage rounds to 3.9%, which is not the staff’s 3.8% meeting figure. This post cites the minutes for what the Committee heard in October, and BEA for November.</p>
+<p>The 2-year Treasury yield is blank on Christmas Day. The chart leaves that hole open. FRED series come from the public graph CSV, without an API key.</p>
+<p>The <a href="https://gilboa.blog/posts/2026-12-10-fed-hike-dots-november-cpi/">December 10 post</a> covered the hike, the November CPI, and the 2027 dots. The <a href="https://gilboa.blog/posts/2026-08-21-fomc-minutes-dual-mandate/">August 21 minutes post</a> covered the July hold and the 3 dissents for a hike. This post stays with what the December minutes add.</p>
+</div>
+</div>
+</div>
+<div id="d9af3818" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="2">
+
+<style>
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.4rem 0 1.1rem 0;
+}
+@media (min-width: 768px) {
+  .stat-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+</style>
+<div class="stat-cards">
+<div style="background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">December vote</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #1F3A5F;">12-0</div><div style="font-size: 0.74rem; color: #6b6b6b; text-align: center;">July 9-3; October 10-2</div></div><div style="background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Target range</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #B85C38;">4.00% to 4.25%</div><div style="font-size: 0.74rem; color: #6b6b6b; text-align: center;">Midpoint 4.125%</div></div><div style="background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">Core PCE, November</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #8C6A12;">3.4%</div><div style="font-size: 0.74rem; color: #6b6b6b; text-align: center;">October staff print 3.3%</div></div><div style="background: #fbf9f5; border: 1px solid #e4ded5; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #6b6b6b; letter-spacing: 0.01em; min-height: 2.5rem; display: flex; align-items: center; text-align: center;">2-year yield</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #2F6B4F;">4.85%</div><div style="font-size: 0.74rem; color: #6b6b6b; text-align: center;">12/28/26; 0.73 percentage points over the midpoint</div></div>
+</div>
+<p style="font-size: 0.74rem; color: #6b6b6b; text-align: center; margin-top: -0.45rem;">
+  Latest data used: minutes released 12/30/26, November PCE, 2-year yield through 12/28/26 |
+  Sources: Federal Reserve, BEA, FRED
+</p>
+</div>
+</div>
+<section id="the-vote-closed-a-dissent-that-was-still-open-in-october" class="level2">
+<h2 class="anchored" data-anchor-id="the-vote-closed-a-dissent-that-was-still-open-in-october">The vote closed a dissent that was still open in October</h2>
+<p>In July the Committee held the target range at 3.50% to 3.75% on a 9 to 3 vote. Beth Hammack, Neel Kashkari, and Lorie Logan preferred a hike then. September brought a unanimous hike to 3.75% to 4.00%. October held that range on a 10 to 2 vote, with Lisa Cook and Hammack again preferring a quarter-point increase. December is the first meeting since September at which every voter, including the October dissenters, backed the action that passed.</p>
+<p>The new range is 4.00% to 4.25%, effective 12/10/26. The Board raised the interest paid on reserve balances to 4.15% and the primary credit rate to 4.25%. Those administered rates are how the Committee keeps the overnight funds rate inside the band. The midpoint of the new range is 4.125%.</p>
+<p>The band itself is the shaded range. The navy lines are the upper and lower bounds. The dashed lines mark the July hold, the September hike, the October hold, and the December hike.</p>
+<div id="cell-fig-target-path" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1">charts.target_path(daily, stats)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-target-path" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A step chart of the federal funds target range from January 2025 through December 26. The range ends at 4.00% to 4.25% after the December 10 increase.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-target-path-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-12-30-december-fomc-minutes-unanimous-hike/index_files/figure-html/fig-target-path-output-1.png" alt="A step chart of the federal funds target range from January 2025 through December 26. The range ends at 4.00% to 4.25% after the December 10 increase." width="934" height="569" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-target-path-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The funds target range stepped up in September and again in December, after a July hold and an October hold. December’s increase is the second hike of this tightening sequence.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: Federal Reserve via FRED. <code>DFEDTARU</code> (target upper bound) and <code>DFEDTARL</code> (target lower bound). Votes are from the <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm">July 29 statement</a>, the <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm">September 16 statement</a>, the <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm">October 28 statement</a>, and the <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">December 9 statement</a>.</p>
+</div>
+</section>
+<section id="almost-all-not-all-on-the-next-hike" class="level2">
+<h2 class="anchored" data-anchor-id="almost-all-not-all-on-the-next-hike">Almost all, not all, on the next hike</h2>
+<p>With regard to policy beyond the current meeting, almost all participants judged that further increases in the target range would likely be appropriate under their baseline outlooks. Almost all is the Fed’s term for nearly the whole group. It is not the same word as all, and the minutes do not convert it into a count.</p>
+<p>The December discussion also shows why a 25 basis point step could still draw a 12 to 0 vote. A couple of participants saw some merit in a 50 basis point increase and still decided that 25 basis points was appropriate. Some participants noted that a quarter-point move would let the Committee keep assessing the effects of tightening. A number of participants observed that the projections would help convey that further firming was likely to be needed, and would allow gradual increases. Those are differences of pace and of signaling. They did not produce a dissent on the December action.</p>
+<p>The next scheduled meeting is 1/26/2027 to 1/27/2027. The minutes say future decisions will depend on the totality of incoming information, the evolving outlook, and the balance of risks. They do not pre-commit the Committee to a January hike. They do say that, under almost all participants’ baseline outlooks, the December increase was not the last one.</p>
+</section>
+<section id="strong-productivity-raised-the-bar-for-restraint" class="level2">
+<h2 class="anchored" data-anchor-id="strong-productivity-raised-the-bar-for-restraint">Strong productivity raised the bar for restraint</h2>
+<p>The December statement says productivity growth is strong and capital investment is robust. Participants observed that activity had continued to expand at a strong pace, supported by solid consumer spending, robust business investment, and strong productivity gains. Several participants noted that they had raised their estimates of the neutral rate in response to strong investment demand and productivity growth, and assessed that a higher policy rate would be needed to achieve a sufficiently restrictive stance.</p>
+<p>That is the productivity point the minutes actually make. If the economy can grow faster without generating extra inflation, a given policy rate is less restrictive than it used to be. Several participants drew that inference and marked the neutral rate up. The staff outlook listed possible productivity gains from AI adoption among the risks around the projection, next to the pace of AI-related investment. A few participants said recent permitting reforms could raise productive capacity over time. The minutes do not say that faster productivity had already brought inflation down.</p>
+<p>Of those participants who commented on whether financial conditions were influencing activity, none viewed conditions as restrictive overall. Many observed that conditions had tightened somewhat since the previous meeting but, on balance, were not restraining demand. A higher neutral rate and financial conditions that are not restrictive can sit together: the Committee can raise the policy rate and still judge that the stance is not yet holding demand back.</p>
+</section>
+<section id="inflation-progress-had-stalled-on-the-data-in-the-room" class="level2">
+<h2 class="anchored" data-anchor-id="inflation-progress-had-stalled-on-the-data-in-the-room">Inflation progress had stalled on the data in the room</h2>
+<p>PCE inflation<sup>2</sup> is the Fed’s preferred price gauge. Core PCE<sup>3</sup> leaves out food and energy. Staff told the Committee that total PCE inflation moved up to 3.8% in October and that core PCE stepped up to 3.3%. Participants observed that the most recent three months of inflation data had come in higher than expected. Most assessed that progress on lowering inflation toward 2% had stalled. A majority emphasized that inflation was broad based. Many worried that elevated inflation may be becoming entrenched as firms’ price-setting shifted. Almost all viewed inflation risks as tilted to the upside.</p>
+<p>November PCE arrived on 12/23/26. Headline PCE was up 3.8% from a year earlier, and core PCE was up 3.4%. On the month, headline prices rose 0.1% and core prices rose 0.2%. The <a href="https://gilboa.blog/posts/2026-12-24-november-pce-spending-outruns-income/">November PCE post</a> covered how that spending was funded. For these minutes, the useful point is narrower: the inflation print the Committee had in hand was October, and the November core year rate did not reverse the stall.</p>
+<p>The rust line is the core PCE year rate. The dashed line is the 2% goal. The gold marker is October, the month in the staff briefing.</p>
+<div id="cell-fig-core-pce" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1">charts.core_pce(monthly, stats)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-core-pce" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A line of the core PCE year rate from January 2024 through November 26. The line stays above the 2% goal and ends at 3.4%.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-core-pce-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-12-30-december-fomc-minutes-unanimous-hike/index_files/figure-html/fig-core-pce-output-1.png" alt="A line of the core PCE year rate from January 2024 through November 26. The line stays above the 2% goal and ends at 3.4%." width="934" height="570" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-pce-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Core PCE inflation remained well above the Committee’s inflation goal through November. October is the month in the staff briefing. November, released after the meeting, did not reverse the rise.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: BEA via FRED, <code>PCEPILFE</code>. November year rates match the <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release of 12/23/26</a>. October staff figures are from the December minutes.</p>
+</div>
+</section>
+<section id="markets-had-already-priced-more-tightening-than-one-meeting" class="level2">
+<h2 class="anchored" data-anchor-id="markets-had-already-priced-more-tightening-than-one-meeting">Markets had already priced more tightening than one meeting</h2>
+<p>The 2-year Treasury yield<sup>4</sup> is a market rate on a note that spans the next several FOMC meetings. It started 2026 below the funds-rate midpoint and stayed below through 3/10/26. It moved above the midpoint on 3/11/26. On 12/9/26 it stood at 4.78%, 0.91 percentage points above the pre-hike midpoint of 3.875%. The latest non-null reading in this snapshot is 4.85% on 12/28/26, 0.73 percentage points above the new midpoint.</p>
+<p>The Desk manager told the Committee that the market-implied path had changed little since October and was roughly consistent with 3 increases of 25 basis points through late 2027. The Desk survey’s modal path was 2 increases, one at this meeting and another in March 2027. Staff noted that markets viewed a 25 basis point increase as the most likely outcome at both the December and January meetings, with more uncertainty about January. Those are three different objects: futures pricing, a dealer survey, and the Committee’s own projections. They agree that December was unlikely to be the last hike. They do not agree on how many follow.</p>
+<p>In the chart the rust line is the 2-year yield and the navy step is the funds-rate midpoint. The Christmas Day gap in the yield is left blank.</p>
+<div id="cell-fig-two-year" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1">charts.two_year(daily, stats)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-two-year" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two lines from January 26 through late December 26. The 2-year Treasury yield starts below the funds-rate midpoint, crosses above it in March, and finishes above the new midpoint.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-two-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-12-30-december-fomc-minutes-unanimous-hike/index_files/figure-html/fig-two-year-output-1.png" alt="Two lines from January 26 through late December 26. The 2-year Treasury yield starts below the funds-rate midpoint, crosses above it in March, and finishes above the new midpoint." width="934" height="570" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: The 2-year Treasury yield moved above the funds-rate midpoint in March and finished the latest reading still above the new midpoint. That gap is consistent with expected further tightening and may also include a term premium; it is not a Committee vote.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: Federal Reserve via FRED. <code>DGS2</code> (2-year Treasury yield), <code>DFEDTARU</code>, and <code>DFEDTARL</code>. The midpoint is the average of the target bounds. Market and survey paths are described in the December minutes.</p>
+</div>
+<p>The projections released with the decision put the median funds rate<sup>5</sup> at 4.1% for the end of 2026, 4.6% for 2027, 4.1% for 2028, and 3.6% for 2029. The longer-run median<sup>6</sup> rose to 3.4% from 3.2% in September. The 2026 median matches the new midpoint after the projections’ one-decimal rounding. The 2027 median sits 0.5 percentage points above the current midpoint. The December 10 post already mapped the 2027 dots. The minutes add the sentence those dots were illustrating: almost all participants judged further increases likely under their baseline outlooks.</p>
+<p>The bars compare the current midpoint with the December median path. The 2026 median and the midpoint are the same policy rate, shown once as an eighth and once as a rounded tenth.</p>
+<div id="cell-fig-sep-gap" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1">charts.sep_gap(stats)</span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-sep-gap" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four bars: the current funds midpoint, the 2026 median, the 2027 median, and the longer-run median. The 2027 median is the tallest bar.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sep-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://gilboa.blog/posts/2026-12-30-december-fomc-minutes-unanimous-hike/index_files/figure-html/fig-sep-gap-output-1.png" alt="Four bars: the current funds midpoint, the 2026 median, the 2027 median, and the longer-run median. The 2027 median is the tallest bar." width="934" height="570" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sep-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The December median funds path holds the new midpoint through 2026, rises in 2027, and still sits above the longer-run median. The longer-run figure is the median of participants’ estimates of the rate that would hold in the absence of shocks.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="figure-source">
+<p>Source: Federal Reserve, <a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">Summary of Economic Projections</a>, 12/9/26. FRED <code>FEDTARMD</code> republishes the median funds path, and <code>FEDTARMDLR</code> republishes the longer-run median.</p>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>The December minutes record a Committee that could vote 12 to 0 for a hike after earlier dissents, and still describe the next increase as the baseline of almost all participants rather than of all of them. Most participants said progress on inflation had stalled. Several raised the neutral rate because investment demand and productivity growth were strong, and none of those who commented on financial conditions called them restrictive overall. November core PCE, released after the meeting, was 3.4%. The 2-year yield on 12/28/26 was 4.85%.</p>
+<p>Those are separate facts. The vote is the Committee’s action. The “almost all” sentence is the minutes’ description of the path after that action. November PCE is a later inflation print. The 2-year yield is a market rate. The join is that a unanimous December hike closed the dissent without closing the tightening cycle the minutes still describe.</p>
+<section id="what-it-means-for" class="level3">
+<h3 class="anchored" data-anchor-id="what-it-means-for">What it means for</h3>
+<p><strong>The Fed.</strong> The next meeting is 1/26/2027 to 1/27/2027. The minutes leave that decision open and still say further increases would likely be appropriate under almost all baseline outlooks. A couple of participants judged that increases larger than 25 basis points could become appropriate if inflation failed to show convincing progress toward 2%. Participants emphasized that future decisions would depend on the totality of incoming information, the evolving outlook, and the balance of risks.</p>
+<p><strong>Markets.</strong> Futures, the Desk survey, and the SEP median are not the same forecast. The market path in the minutes was roughly 3 quarter-point increases through late 2027. The survey modal path was 2. The 2027 median funds rate is 4.6%. Pricing a January hike as a certainty would go beyond what the minutes say.</p>
+<p><strong>Households.</strong> The target range is now 4.00% to 4.25%. Mortgage rates, credit card rates, and deposit rates do not move one-for-one with that range, but a higher policy rate raises the cost of borrowing that is tied to short-term rates. Inflation in the Fed’s preferred gauge is still well above 2%.</p>
+</section>
+<section id="limitations" class="level3">
+<h3 class="anchored" data-anchor-id="limitations">Limitations</h3>
+<ul>
+<li>The minutes do not publish a headcount for “almost all,” “several,” or “a couple.” Those words stay qualitative.</li>
+<li>November PCE was not in the information set at the meeting. It is used here only as the later print.</li>
+<li>October headline PCE in the current vintage does not match the staff’s October figure in the minutes. The post does not splice those two numbers.</li>
+<li>The 2-year yield is not a pure forecast of the funds rate. Term premiums and expected future rates both sit in it. The Desk manager said a substantial part of the gap between market and survey paths appeared to reflect a term premium.</li>
+</ul>
+</section>
+</section>
+<section id="methodology-data" class="level2">
+<h2 class="anchored" data-anchor-id="methodology-data">Methodology &amp; Data</h2>
+<table class="caption-top table">
+<caption>Series and documents used in this post. FRED republishes the Board’s target range, BEA’s PCE prices, Treasury yields, and the SEP medians.</caption>
+<thead>
+<tr class="header">
+<th>Series</th>
+<th>What it measures</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DFEDTARU, DFEDTARL</td>
+<td>Federal funds target range, upper and lower bounds</td>
+<td><a href="https://fred.stlouisfed.org/series/DFEDTARU">FRED</a></td>
+</tr>
+<tr class="even">
+<td>PCEPILFE, PCEPI</td>
+<td>PCE price index excluding food and energy, and headline PCE prices</td>
+<td><a href="https://fred.stlouisfed.org/series/PCEPILFE">FRED</a></td>
+</tr>
+<tr class="odd">
+<td>DGS2</td>
+<td>Market yield on 2-year Treasury securities</td>
+<td><a href="https://fred.stlouisfed.org/series/DGS2">FRED</a></td>
+</tr>
+<tr class="even">
+<td>FEDTARMD, FEDTARMDLR</td>
+<td>SEP median federal funds rate, and the longer-run median</td>
+<td><a href="https://fred.stlouisfed.org/series/FEDTARMD">FRED</a></td>
+</tr>
+<tr class="odd">
+<td>December 2026 minutes</td>
+<td>Discussion, staff review, and vote record</td>
+<td><a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm">Federal Reserve</a></td>
+</tr>
+<tr class="even">
+<td>December 2026 statement</td>
+<td>Vote and target range</td>
+<td><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">Federal Reserve</a></td>
+</tr>
+<tr class="odd">
+<td>December 2026 SEP</td>
+<td>Median projections</td>
+<td><a href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">Federal Reserve</a></td>
+</tr>
+<tr class="even">
+<td>July, September, October statements</td>
+<td>Earlier votes and dissents</td>
+<td><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">Federal Reserve</a></td>
+</tr>
+<tr class="odd">
+<td>BEA PCE, November 2026</td>
+<td>Published November year rates</td>
+<td><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA</a></td>
+</tr>
+</tbody>
+</table>
+<p>The next FOMC meeting is 1/26/2027 to 1/27/2027. The next PCE release is 1/28/2027.</p>
+<hr>
+<p><em>Data current as of 12/30/26. The December 8 to 9 FOMC minutes were released on 12/30/26. November PCE prices are the 12/23/26 BEA vintage. The 2-year Treasury yield is the latest non-null FRED observation in this snapshot.</em></p>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>FRED series <code>DFEDTARU</code> and <code>DFEDTARL</code>.↩︎</p></li>
+<li id="fn2"><p>FRED series <code>PCEPI</code>.↩︎</p></li>
+<li id="fn3"><p>FRED series <code>PCEPILFE</code>.↩︎</p></li>
+<li id="fn4"><p>FRED series <code>DGS2</code>.↩︎</p></li>
+<li id="fn5"><p>FRED series <code>FEDTARMD</code>.↩︎</p></li>
+<li id="fn6"><p>FRED series <code>FEDTARMDLR</code>.↩︎</p></li>
+</ol>
+</section></div> ]]></description>
+  <category>economics</category>
+  <category>inflation</category>
+  <category>federal reserve</category>
+  <category>fomc</category>
+  <category>data visualization</category>
+  <guid>https://gilboa.blog/posts/2026-12-30-december-fomc-minutes-unanimous-hike/</guid>
+  <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://gilboa.blog/posts/2026-12-30-december-fomc-minutes-unanimous-hike/images/target-path.png" medium="image" type="image/png" height="88" width="144"/>
+</item>
 <item>
   <title>Real Spending Is Up 2.5%. Non-Transfer Income Is Up 0.9%.</title>
   <dc:creator>Yoram Gilboa</dc:creator>
@@ -27259,1415 +27561,6 @@ Figure&nbsp;5: The 10-year Treasury yield moved only modestly across the jobs re
   <guid>https://gilboa.blog/posts/2026-08-21-fomc-minutes-dual-mandate/</guid>
   <pubDate>Fri, 21 Aug 2026 00:00:00 GMT</pubDate>
   <media:content url="https://gilboa.blog/posts/2026-08-21-fomc-minutes-dual-mandate/images/core-cpi-pce-yoy.png" medium="image" type="image/png" height="82" width="144"/>
-</item>
-<item>
-  <title>July CPI and PPI Soften After Weak Jobs: Dual-Mandate Space Opens for September</title>
-  <dc:creator>Yoram Gilboa</dc:creator>
-  <link>https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<p>Last week’s jobs post established the labor side of the story: July payrolls fell <strong>23k</strong>, participation slipped to <strong>61.4%</strong>, and the labor market looked softer than the headline had suggested. This post picks up directly from that point by asking the next policy question: did July inflation and producer prices also cool enough to change the September Fed calculus?</p>
-<p>July consumer inflation rose just <strong>0.1% month over month</strong> and <strong>3.4% year over year</strong>, while core CPI increased <strong>0.2%</strong> on the month and <strong>2.5%</strong> from a year earlier. One day later, producer prices were even softer at the headline level, with final-demand PPI <strong>unchanged on the month</strong> and up <strong>4.7% year over year</strong>. Set beside the already-published weak jobs report, the price data gave Chair Kevin Warsh and markets more room to pause without implying that inflation had returned to target.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Reproducing this analysis
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The complete pipeline is included with this draft:</p>
-<ul>
-<li><code>scripts/01_fetch_data.py</code> downloads validated FRED series for CPI, PPI, wages, payrolls, participation, unemployment, and the policy-rate range.</li>
-<li><code>scripts/02_clean_data.py</code> calculates monthly change, year-over-year change, real wage growth, and approximate July CPI contributions for the cleaned dataset.</li>
-<li><code>scripts/04_compute_stats.py</code> writes every prose and metric-card value, plus the release-note manual inputs, to <code>stats/summary_stats.json</code>.</li>
-</ul>
-<p>Run the scripts in numeric order from this post directory, then render <code>index.qmd</code>. The scripts produce the cleaned data and <code>stats/summary_stats.json</code>, and the four chart blocks in this post save the figure files under <code>images/</code>. The workflow uses pandas and matplotlib plus official BLS, FRED, and Federal Reserve sources.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Note on data
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>CPI, or the Consumer Price Index, measures changes in prices paid by households. Core CPI removes food and energy so readers can see the slower-moving part of inflation more clearly. PPI final demand measures the prices producers receive for goods and services sold to the rest of the economy, which is why it is often described as an upstream inflation gauge.</p>
-<p>Nonfarm payrolls are the Bureau of Labor Statistics count of jobs across private employers and government, excluding farm work and a few smaller categories. Mixing prices with the prior jobs numbers is useful because the Fed has a dual mandate: stable prices and maximum employment. A lower unemployment rate that comes with lower labor-force participation is less reassuring because it can mean some people stopped looking for work rather than found jobs.</p>
-</div>
-</div>
-</div>
-<div id="d28cb9c3" class="cell" data-execution_count="2">
-<div class="cell-output cell-output-display" data-execution_count="2">
-
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 0.9rem; margin: 1.35rem 0 1.05rem 0;">
-<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.55rem; display: flex; align-items: center; text-align: center;">Headline CPI</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #2e5984;">+0.1%</div><div style="font-size: 0.74rem; color: #64748b;">y/y 3.4%</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.55rem; display: flex; align-items: center; text-align: center;">Core CPI</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #4a4a4a;">+0.2%</div><div style="font-size: 0.74rem; color: #64748b;">y/y 2.5%</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.55rem; display: flex; align-items: center; text-align: center;">Final-demand PPI</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #9b3a32;">0.0%</div><div style="font-size: 0.74rem; color: #64748b;">y/y 4.7%</div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.05rem 0.95rem; display: flex; flex-direction: column; align-items: center; min-height: 132px;"><div style="font-size: 0.78rem; color: #64748b; min-height: 2.55rem; display: flex; align-items: center; text-align: center;">Real hourly pay</div><div style="font-size: 1.62rem; font-weight: 700; margin: 0.1rem 0 0.4rem 0; line-height: 1; color: #cc7722;">-0.1%</div><div style="font-size: 0.74rem; color: #64748b;">year over year</div></div>
-</div>
-<p style="font-size: 0.74rem; color: #94a3b8; text-align: center; margin-top: -0.45rem;">
-    Latest price and pay data: July 2026
-</p>
-</div>
-</div>
-<section id="what-these-numbers-mean-in-plain-english" class="level2">
-<h2 class="anchored" data-anchor-id="what-these-numbers-mean-in-plain-english">What these numbers mean in plain English</h2>
-<p>The Fed’s dual mandate means it is supposed to pursue price stability and maximum employment at the same time. The August 7 jobs post pushed attention toward the employment side by showing weaker payroll breadth and lower participation. This follow-up shifts to the price side of the same decision. When inflation is high and hiring is strong, the policy answer is usually straightforward: keep policy tight. When inflation is cooling and hiring is weakening, the tradeoff becomes harder because the same rate setting affects both sides of the economy.</p>
-<p>Headline CPI includes everything households buy, including volatile food and energy. Core CPI strips out food and energy so analysts can see whether inflation is cooling beyond gasoline and utility bills. PPI final demand is different again: it tracks the prices producers receive, so it can signal whether pipeline pressure is fading before it reaches consumer shelves or service invoices.</p>
-<p>That is why the July mix matters. A lower unemployment rate would usually look reassuring, but it becomes less comforting when participation falls at the same time. The prior jobs report already showed that softer hiring was not broad-based strength. July CPI and PPI now add the other half of the story: price pressure also cooled, though not enough to declare inflation solved.</p>
-</section>
-<section id="headline-inflation-cooled-faster-than-core" class="level2">
-<h2 class="anchored" data-anchor-id="headline-inflation-cooled-faster-than-core">1. Headline inflation cooled faster than core</h2>
-<p>The first point is the cleanest. July headline CPI slowed to <strong>3.4%</strong>, down from 3.5% in June, while core CPI slowed to <strong>2.5%</strong> from 2.6%.</p>
-<p>That is meaningful progress because both measures moved in the right direction. But the gap between them also matters. Headline inflation is cooling faster because energy is falling again, while core inflation is still being held up by shelter and slower-moving services. That difference is exactly why Fed officials resist treating one soft gasoline-driven month as a complete victory.</p>
-<div id="cell-fig-cpi-headline-core-yoy" class="cell" data-execution_count="3">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Compare the consumer inflation rates people see in headlines with the slower</span></span>
-<span id="cb1-2"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># core measure that Fed officials watch for persistence.</span></span>
-<span id="cb1-3">plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2023-01-01"</span>:, [<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi_headline_release_yoy"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi_core_release_yoy"</span>]].dropna()</span>
-<span id="cb1-4"></span>
-<span id="cb1-5">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.9</span>))</span>
-<span id="cb1-6">ax.plot(plot.index, plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi_headline_release_yoy"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>)</span>
-<span id="cb1-7">ax.plot(plot.index, plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi_core_release_yoy"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>)</span>
-<span id="cb1-8">ax.axhline(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fed_target"</span>], linestyle<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"--"</span>, linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.0</span>)</span>
-<span id="cb1-9">ax.text(plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>], <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.08</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">% r</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">eference (Fed targets PCE)"</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"fed_target"</span>], fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>)</span>
-<span id="cb1-10"></span>
-<span id="cb1-11">date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb1-12">ax.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.15</span>)</span>
-<span id="cb1-13">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Year-over-year change (%)"</span>)</span>
-<span id="cb1-14">ax.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Month"</span>)</span>
-<span id="cb1-15">ax.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Consumer Inflation Cooled, but Core Still Ran Hotter"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb1-16">ax.xaxis.set_major_locator(mdates.YearLocator())</span>
-<span id="cb1-17">ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%Y"</span>))</span>
-<span id="cb1-18">ax.yaxis.set_major_formatter(ticker.StrMethodFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{x:,.0f}</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"</span>))</span>
-<span id="cb1-19"></span>
-<span id="cb1-20">label_endpoints(</span>
-<span id="cb1-21">    ax,</span>
-<span id="cb1-22">    [</span>
-<span id="cb1-23">        {</span>
-<span id="cb1-24">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb1-25">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi_headline_release_yoy"</span>],</span>
-<span id="cb1-26">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Headline </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>fmt(plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cpi_headline_release_yoy'</span>])<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb1-27">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>],</span>
-<span id="cb1-28">        },</span>
-<span id="cb1-29">        {</span>
-<span id="cb1-30">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb1-31">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi_core_release_yoy"</span>],</span>
-<span id="cb1-32">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Core </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>fmt(plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'cpi_core_release_yoy'</span>])<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb1-33">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>],</span>
-<span id="cb1-34">        },</span>
-<span id="cb1-35">    ],</span>
-<span id="cb1-36">    gap_frac<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.08</span>,</span>
-<span id="cb1-37">)</span>
-<span id="cb1-38"></span>
-<span id="cb1-39">plt.tight_layout()</span>
-<span id="cb1-40">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi-headline-core-yoy.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-cpi-headline-core-yoy" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-cpi-headline-core-yoy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/index_files/figure-html/fig-cpi-headline-core-yoy-output-1.png" width="759" height="462" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cpi-headline-core-yoy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Headline CPI slowed faster than core in July, but both remained above a 2 percent consumer-inflation reference; the Fed formally targets PCE inflation.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: Bureau of Labor Statistics Consumer Price Index data via FRED (CPIAUCSL, CPILFESL).</p>
-</div>
-<p>What this chart shows in plain English: Inflation came down in July, but the faster improvement was in the more volatile headline measure. Core inflation moved down too, which is encouraging, yet it still tells the Fed that underlying price pressure has not fully returned to normal.</p>
-</section>
-<section id="julys-cpi-increase-was-narrow-with-shelter-up-and-energy-down" class="level2">
-<h2 class="anchored" data-anchor-id="julys-cpi-increase-was-narrow-with-shelter-up-and-energy-down">2. July’s CPI increase was narrow, with shelter up and energy down</h2>
-<p>The monthly composition helps explain why the headline was only <strong>0.1%</strong>. Shelter still added upward pressure, food was mildly positive, and other services remained a small net positive. Energy moved the other way, subtracting from the total after another monthly decline.</p>
-<p>This matters for policy because a soft top-line number driven only by gasoline would be easy to dismiss. July was not that simple. Energy clearly helped, but the rest of the basket did not re-accelerate. Shelter rose just <strong>0.1%</strong> in the month, and core goods stayed subdued at <strong>0.2%</strong>. That is not a perfect all-clear, but it is broader cooling than a single pump-price story.</p>
-<div id="cell-fig-july-cpi-contributions" class="cell" data-execution_count="4">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Use the latest month only so the contribution story stays focused and easy to</span></span>
-<span id="cb2-2"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># read. Reminder: these are approximate fixed-weight contributions, not the</span></span>
-<span id="cb2-3"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># official BLS chained decomposition.</span></span>
-<span id="cb2-4">latest_date <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"cpi_headline_mom"</span>].dropna().index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>]</span>
-<span id="cb2-5">contrib <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.Series(</span>
-<span id="cb2-6">    {</span>
-<span id="cb2-7">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Energy"</span>: df.loc[latest_date, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_energy_mom_pp"</span>],</span>
-<span id="cb2-8">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Food"</span>: df.loc[latest_date, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_food_mom_pp"</span>],</span>
-<span id="cb2-9">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Core goods"</span>: df.loc[latest_date, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_core_goods_mom_pp"</span>],</span>
-<span id="cb2-10">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Shelter"</span>: df.loc[latest_date, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_shelter_mom_pp"</span>],</span>
-<span id="cb2-11">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Other services / residual"</span>: df.loc[latest_date, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"contrib_other_services_mom_pp"</span>],</span>
-<span id="cb2-12">    }</span>
-<span id="cb2-13">).sort_values()</span>
-<span id="cb2-14"></span>
-<span id="cb2-15">colors <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [</span>
-<span id="cb2-16">    COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> name <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Energy"</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span></span>
-<span id="cb2-17">    COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> name <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">==</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Shelter"</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span></span>
-<span id="cb2-18">    COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>] <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span></span>
-<span id="cb2-19">    COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>]</span>
-<span id="cb2-20">    <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> name, value <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> contrib.items()</span>
-<span id="cb2-21">]</span>
-<span id="cb2-22"></span>
-<span id="cb2-23">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.9</span>))</span>
-<span id="cb2-24">bars <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ax.barh(contrib.index, contrib.values, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>colors)</span>
-<span id="cb2-25">ax.axvline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>)</span>
-<span id="cb2-26"></span>
-<span id="cb2-27">span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> contrib.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> contrib.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">min</span>()</span>
-<span id="cb2-28">padding <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>(span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.06</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.01</span>)</span>
-<span id="cb2-29"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> bar, value <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">zip</span>(bars, contrib.values):</span>
-<span id="cb2-30">    x <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> padding <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> padding</span>
-<span id="cb2-31">    ax.text(</span>
-<span id="cb2-32">        x,</span>
-<span id="cb2-33">        bar.get_y() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> bar.get_height() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>,</span>
-<span id="cb2-34">        <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>value<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:+.2f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;"> pp"</span>,</span>
-<span id="cb2-35">        va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>,</span>
-<span id="cb2-36">        ha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"left"</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"right"</span>,</span>
-<span id="cb2-37">        fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>,</span>
-<span id="cb2-38">    )</span>
-<span id="cb2-39"></span>
-<span id="cb2-40">ax.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Energy Pulled the July CPI Total Down While Shelter Stayed Positive"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb2-41">ax.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Approximate contribution to monthly CPI (percentage points)"</span>)</span>
-<span id="cb2-42">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Component"</span>)</span>
-<span id="cb2-43">ax.set_xlim(contrib.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">min</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> padding <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4</span>, contrib.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> padding <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4</span>)</span>
-<span id="cb2-44"></span>
-<span id="cb2-45">plt.tight_layout()</span>
-<span id="cb2-46">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"july-cpi-contributions.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-july-cpi-contributions" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-july-cpi-contributions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/index_files/figure-html/fig-july-cpi-contributions-output-1.png" width="759" height="462" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-july-cpi-contributions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: July headline CPI was held down by energy, while shelter and other services still supplied most of the positive monthly pressure.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: Bureau of Labor Statistics CPI data via FRED, with approximate fixed-weight contributions using BLS relative-importance shares.</p>
-</div>
-<p>What this chart shows in plain English: Households still faced rising shelter and service costs, but cheaper energy offset enough of that pressure to keep the overall monthly CPI increase very small. That balance is friendlier for the Fed than a report where every major category was running hot.</p>
-</section>
-<section id="ppi-says-upstream-goods-pressure-eased-but-service-pressure-did-not-disappear" class="level2">
-<h2 class="anchored" data-anchor-id="ppi-says-upstream-goods-pressure-eased-but-service-pressure-did-not-disappear">3. PPI says upstream goods pressure eased, but service pressure did not disappear</h2>
-<p>July PPI initially looks even softer than CPI because final-demand PPI was <strong>unchanged</strong> on the month. The deeper story is that this flat reading came from offsetting forces. Final-demand goods fell <strong>-0.7%</strong>, helped by a <strong>-3.1%</strong> drop in energy, while final-demand services rose <strong>+0.2%</strong>. The cleaner core-style pipeline gauge, which removes food, energy, and trade services, increased <strong>+0.4%</strong> and remained <strong>4.7%</strong> above a year earlier.</p>
-<p>That split is why this was a genuinely softer report, but not a uniformly soft one. Producers of goods faced less pressure. Service-side pricing power did not vanish. For the Fed, this reduces the immediate case for another hike while preserving caution about sticky domestic services.</p>
-<div id="cell-fig-ppi-goods-services-split" class="cell" data-execution_count="5">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Show both the July monthly offset and the broader annual backdrop in one</span></span>
-<span id="cb3-2"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># figure. The monthly bars explain the zero headline. The lower panel shows why</span></span>
-<span id="cb3-3"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># services still matter to policymakers.</span></span>
-<span id="cb3-4">monthly_split <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> pd.Series(</span>
-<span id="cb3-5">    {</span>
-<span id="cb3-6">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Headline final demand"</span>: stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_mom"</span>],</span>
-<span id="cb3-7">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Final-demand goods"</span>: stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_goods_mom"</span>],</span>
-<span id="cb3-8">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Final-demand services"</span>: stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_services_mom"</span>],</span>
-<span id="cb3-9">        <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Less food, energy, trade"</span>: stats[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_less_food_energy_trade_mom"</span>],</span>
-<span id="cb3-10">    }</span>
-<span id="cb3-11">)</span>
-<span id="cb3-12"></span>
-<span id="cb3-13">trend <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2024-01-01"</span>:, [</span>
-<span id="cb3-14">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_goods_yoy"</span>,</span>
-<span id="cb3-15">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_services_yoy"</span>,</span>
-<span id="cb3-16">    <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_less_food_energy_trade_yoy"</span>,</span>
-<span id="cb3-17">]].dropna()</span>
-<span id="cb3-18"></span>
-<span id="cb3-19">fig, (ax1, ax2) <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(</span>
-<span id="cb3-20">    <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>, figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">7.0</span>), sharex<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="va" style="color: #111111;
-background-color: null;
-font-style: inherit;">False</span>,</span>
-<span id="cb3-21">    gridspec_kw<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>{<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"height_ratios"</span>: [<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1.2</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.1</span>]}</span>
-<span id="cb3-22">)</span>
-<span id="cb3-23"></span>
-<span id="cb3-24">bar_colors <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> [COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"accent"</span>], COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>], COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>]]</span>
-<span id="cb3-25">bars <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> ax1.bar(monthly_split.index, monthly_split.values, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>bar_colors)</span>
-<span id="cb3-26">ax1.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>)</span>
-<span id="cb3-27"><span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> bar, value <span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">zip</span>(bars, monthly_split.values):</span>
-<span id="cb3-28">    y <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.06</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.08</span></span>
-<span id="cb3-29">    ax1.text(bar.get_x() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> bar.get_width() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span>, y, <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>value<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">:+.1f}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb3-30">             ha<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"center"</span>, va<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bottom"</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> value <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span> <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">else</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"top"</span>, fontsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.5</span>)</span>
-<span id="cb3-31">ax1.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"July m/m (%)"</span>)</span>
-<span id="cb3-32">ax1.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Zero Headline PPI Hid a Goods Down, Services Up Split"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb3-33">ax1.tick_params(axis<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>, rotation<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">10</span>)</span>
-<span id="cb3-34">ax1.set_ylim(monthly_split.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">min</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.18</span>, monthly_split.<span class="bu" style="color: null;
-background-color: null;
-font-style: inherit;">max</span>() <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.22</span>)</span>
-<span id="cb3-35"></span>
-<span id="cb3-36">ax2.plot(trend.index, trend[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_goods_yoy"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.0</span>)</span>
-<span id="cb3-37">ax2.plot(trend.index, trend[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_services_yoy"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.0</span>)</span>
-<span id="cb3-38">ax2.plot(trend.index, trend[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_less_food_energy_trade_yoy"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.0</span>)</span>
-<span id="cb3-39">span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> trend.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> trend.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb3-40">ax2.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>trend.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.14</span>)</span>
-<span id="cb3-41">ax2.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Year-over-year change (%)"</span>)</span>
-<span id="cb3-42">ax2.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Month"</span>)</span>
-<span id="cb3-43">ax2.xaxis.set_major_locator(mdates.YearLocator())</span>
-<span id="cb3-44">ax2.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%Y"</span>))</span>
-<span id="cb3-45"></span>
-<span id="cb3-46">label_endpoints(</span>
-<span id="cb3-47">    ax2,</span>
-<span id="cb3-48">    [</span>
-<span id="cb3-49">        {</span>
-<span id="cb3-50">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: trend.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb3-51">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: trend.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_goods_yoy"</span>],</span>
-<span id="cb3-52">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Goods </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>fmt(trend.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'ppi_final_demand_goods_yoy'</span>])<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb3-53">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"warning"</span>],</span>
-<span id="cb3-54">        },</span>
-<span id="cb3-55">        {</span>
-<span id="cb3-56">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: trend.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb3-57">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: trend.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_final_demand_services_yoy"</span>],</span>
-<span id="cb3-58">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Services </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>fmt(trend.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'ppi_final_demand_services_yoy'</span>])<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb3-59">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>],</span>
-<span id="cb3-60">        },</span>
-<span id="cb3-61">        {</span>
-<span id="cb3-62">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: trend.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb3-63">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: trend.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi_less_food_energy_trade_yoy"</span>],</span>
-<span id="cb3-64">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Core-style </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>fmt(trend.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'ppi_less_food_energy_trade_yoy'</span>])<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb3-65">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>],</span>
-<span id="cb3-66">        },</span>
-<span id="cb3-67">    ],</span>
-<span id="cb3-68">    gap_frac<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.08</span>,</span>
-<span id="cb3-69">)</span>
-<span id="cb3-70"></span>
-<span id="cb3-71">plt.tight_layout()</span>
-<span id="cb3-72">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ppi-goods-services-split.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-ppi-goods-services-split" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ppi-goods-services-split-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/index_files/figure-html/fig-ppi-goods-services-split-output-1.png" width="750" height="664" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ppi-goods-services-split-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: July PPI was flat only because falling goods prices offset firmer services, while the ex-food-energy-trade gauge stayed elevated.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: Bureau of Labor Statistics Producer Price Index data via FRED (PPIFIS, PPIFDG, PPIFDS, PPIFDE, WPSFD49116).</p>
-</div>
-<p>What this chart shows in plain English: Producer prices were soft where energy and goods dominate, but not where labor-intensive services dominate. That lowers the chance that the Fed feels forced to hike immediately, yet it also explains why markets did not jump straight from “less likely hike” to “imminent cut.”</p>
-</section>
-<section id="cooler-inflation-limited-the-real-pay-squeeze-as-hiring-softened" class="level2">
-<h2 class="anchored" data-anchor-id="cooler-inflation-limited-the-real-pay-squeeze-as-hiring-softened">4. Cooler inflation limited the real-pay squeeze as hiring softened</h2>
-<p>One useful way to connect the price reports back to the weak jobs backdrop is to look at real wage growth. Nominal average hourly earnings rose <strong>3.2%</strong> over the year in July, while inflation-adjusted hourly pay was <strong>-0.1%</strong>. The softer CPI backdrop limited the loss of purchasing power, but it did not produce a real wage gain.</p>
-<p>This does not erase the labor-market concerns from the August 7 post. A household cannot spend a rate of change. Someone who is out of work still feels the labor slowdown much more sharply than a near-flat real wage reading. For people who are employed, cooler inflation prevented a larger purchasing-power decline, but the data do not yet show renewed real wage growth. That is part of why the dual-mandate balance feels less one-sided than it did when payroll softness was arriving without new inflation relief.</p>
-<div id="cell-fig-real-wages-july" class="cell" data-execution_count="6">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># Deflating hourly earnings by CPI converts pay growth into purchasing-power</span></span>
-<span id="cb4-2"><span class="co" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;"># growth. This lightly links the inflation story back to the weaker labor data.</span></span>
-<span id="cb4-3">plot <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> df.loc[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"2023-01-01"</span>:, [<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ahe_total_private_yoy"</span>, <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"real_ahe_yoy"</span>]].dropna()</span>
-<span id="cb4-4"></span>
-<span id="cb4-5">fig, ax <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plt.subplots(figsize<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>(<span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">8.0</span>, <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4.9</span>))</span>
-<span id="cb4-6">ax.plot(plot.index, plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ahe_total_private_yoy"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>)</span>
-<span id="cb4-7">ax.plot(plot.index, plot[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"real_ahe_yoy"</span>], color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2.2</span>)</span>
-<span id="cb4-8">ax.axhline(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>, color<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"neutral"</span>], linewidth<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.8</span>)</span>
-<span id="cb4-9">date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span> plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span> plot.index[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>]</span>
-<span id="cb4-10">ax.set_xlim(right<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span>plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">+</span> date_span <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">*</span> <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.16</span>)</span>
-<span id="cb4-11">ax.set_ylabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Year-over-year change (%)"</span>)</span>
-<span id="cb4-12">ax.set_xlabel(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Month"</span>)</span>
-<span id="cb4-13">ax.set_title(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Real Hourly Pay Was Nearly Flat as Hiring Softened"</span>, fontweight<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"bold"</span>)</span>
-<span id="cb4-14">ax.xaxis.set_major_locator(mdates.YearLocator())</span>
-<span id="cb4-15">ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"%Y"</span>))</span>
-<span id="cb4-16"></span>
-<span id="cb4-17">label_endpoints(</span>
-<span id="cb4-18">    ax,</span>
-<span id="cb4-19">    [</span>
-<span id="cb4-20">        {</span>
-<span id="cb4-21">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb4-22">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"ahe_total_private_yoy"</span>],</span>
-<span id="cb4-23">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Nominal pay </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>fmt(plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'ahe_total_private_yoy'</span>])<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb4-24">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"primary"</span>],</span>
-<span id="cb4-25">        },</span>
-<span id="cb4-26">        {</span>
-<span id="cb4-27">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"x"</span>: plot.index[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>],</span>
-<span id="cb4-28">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"y"</span>: plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"real_ahe_yoy"</span>],</span>
-<span id="cb4-29">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"text"</span>: <span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">f"Real pay </span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">{</span>fmt(plot.iloc[<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>][<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'real_ahe_yoy'</span>])<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">}</span><span class="ss" style="color: #20794D;
-background-color: null;
-font-style: inherit;">%"</span>,</span>
-<span id="cb4-30">            <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"color"</span>: COLORS[<span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"secondary"</span>],</span>
-<span id="cb4-31">        },</span>
-<span id="cb4-32">    ],</span>
-<span id="cb4-33">    gap_frac<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0.08</span>,</span>
-<span id="cb4-34">)</span>
-<span id="cb4-35"></span>
-<span id="cb4-36">plt.tight_layout()</span>
-<span id="cb4-37">fig.savefig(IMG_DIR <span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">/</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"real-wages-july-2026.png"</span>, dpi<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">180</span>, bbox_inches<span class="op" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">=</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"tight"</span>)</span></code></pre></div></div>
-</details>
-<div class="cell-output cell-output-display">
-<div id="fig-real-wages-july" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-real-wages-july-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/index_files/figure-html/fig-real-wages-july-output-1.png" width="752" height="462" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-real-wages-july-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Real average hourly earnings were nearly flat in July, limiting the household cushion as payroll growth weakened.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="figure-source">
-<p>Source: Bureau of Labor Statistics average hourly earnings and CPI data via FRED (CES0500000003, CPIAUCSL).</p>
-</div>
-<p>What this chart shows in plain English: Nominal pay almost kept pace with consumer prices, but employed households did not gain purchasing power over the year. Cooler inflation prevented a larger decline without neutralizing the weak payroll report.</p>
-</section>
-<section id="putting-it-together" class="level2">
-<h2 class="anchored" data-anchor-id="putting-it-together">Putting it together</h2>
-<p>The August 7 jobs post and this CPI-PPI follow-up now read as two halves of one macro update. First, the labor report showed that employment conditions had softened more than the earlier headlines implied. Next, the July CPI and PPI releases showed that price pressure also cooled. That sequence matters more than either release on its own because it changes the balance of risks facing the Fed.</p>
-<p>Consumer prices rose slowly, core inflation eased, and producer prices no longer pointed to an immediate new wave of upstream pressure. Put beside the weak payroll report, that was enough to create more room for patience.</p>
-<p>But patience is not the same as comfort. Core CPI at <strong>2.5%</strong> remained above a 2 percent consumer-inflation reference, while the PPI ex-food-energy-trade gauge at <strong>4.7%</strong> showed elevated upstream pressure. Neither series is the Fed’s formal PCE target measure, but both argue against declaring price stability restored. Chair Warsh can legitimately say the labor side has softened and the inflation side has improved, while also saying the Committee has not yet finished the job on price stability.</p>
-<p>That is why the market reaction looked like repricing, not capitulation. The first post made another hike harder to justify by weakening the labor side of the case. This post weakens it further by showing cooler inflation and softer upstream goods prices. September tightening became less likely because the incoming data no longer argued for urgency. It did not become impossible because the service side of inflation is still firm enough to keep the hawkish case alive if the next month re-heats.</p>
-</section>
-<section id="what-it-means" class="level2">
-<h2 class="anchored" data-anchor-id="what-it-means">What it means</h2>
-<p><strong>For the Fed, September, and Jackson Hole.</strong> The easiest policy reading is that July created dual-mandate space. With the target range still at 3.5% to 3.8% after the 07/29/2026 meeting, the Committee can arrive at Jackson Hole in late August 2026 talking more about optionality and less about near-term compulsion. A September hike is still possible, but the burden of proof is higher than it was before the weak payroll and softer price run.</p>
-<p><strong>For households.</strong> Slower inflation matters even when it does not feel dramatic. A <strong>0.1%</strong> monthly CPI increase is much easier to absorb than the hotter prints households saw earlier in the year. Shelter still rose, food was not flat, and real hourly pay remained slightly negative over the year. Lower energy prices limited the squeeze, but they did not create broad purchasing-power gains.</p>
-<p><strong>For investors.</strong> The immediate takeaway is lower near-term hike risk, not a one-way rally story. Softer headline inflation and flat headline PPI help rates markets, but firm service pricing and still-elevated core measures keep two-way risk alive. That means upcoming speeches, especially around Jackson Hole, may move yields more through tone and reaction function than through any single backward-looking price print.</p>
-<p><strong>For property and casualty insurers and actuaries.</strong> The July mix is mildly constructive, but not cleanly disinflationary, for claim costs. Medical care services still rose <strong>0.6%</strong> in the month, while the BLS reported that motor-vehicle-insurance CPI fell <strong>0.3%</strong> after a larger June decline. Softer hiring can also offer gradual relief on wage pressure for claims-handling and repair labor, but that relief is likely gradual rather than immediate.</p>
-</section>
-<section id="what-to-watch-next" class="level2">
-<h2 class="anchored" data-anchor-id="what-to-watch-next">What to watch next</h2>
-<ul>
-<li>Late-August Jackson Hole remarks for clues on whether Chair Warsh frames July as a pause signal or only as a temporary easing in pressure.</li>
-<li>09/04/2026, the next Employment Situation report, to see whether July’s weak payroll print was the start of a softer trend or a noisy one-month drop.</li>
-<li>09/10/2026, the August PPI release, for evidence on whether July’s service firmness persists upstream.</li>
-<li>09/11/2026, the August CPI release, especially shelter, core services, and energy pass-through.</li>
-<li>09/15/2026 to 09/16/2026, the next FOMC meeting, where the Committee will have one more full inflation and jobs set before deciding whether the July repricing was warranted.</li>
-</ul>
-</section>
-<section id="limitations" class="level2">
-<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
-<p>Monthly inflation and payroll data are revised, and short-run momentum can look different after seasonal-factor updates. The July contribution chart uses fixed relative-importance weights, so it is a directional decomposition rather than the official chained BLS contribution method.</p>
-<p>The P&amp;C discussion is intentionally light and should not be read as a full reserving or pricing analysis.</p>
-</section>
-<section id="data-sources" class="level2">
-<h2 class="anchored" data-anchor-id="data-sources">Data sources</h2>
-<table class="caption-top table">
-<caption>Public data and official release materials used in the analysis.</caption>
-<thead>
-<tr class="header">
-<th>Series or source</th>
-<th>Use in this post</th>
-<th>Source</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>CPIAUCSL, CPILFESL, CPIENGSL, CPIFABSL</td>
-<td>Headline, core, energy, and food CPI trend</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="even">
-<td>CUSR0000SAH1, CUSR0000SACL1E, CUSR0000SAM2</td>
-<td>Shelter, core goods, and medical care services CPI detail</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="odd">
-<td>PPIFIS, PPIFDG, PPIFDS, PPIFDE, WPSFD49116</td>
-<td>PPI headline, goods, services, energy, and core-style pipeline gauge</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="even">
-<td>PAYEMS, UNRATE, CIVPART, CES0500000003</td>
-<td>Payroll, unemployment, participation, and average hourly earnings context</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="odd">
-<td>DFEDTARL, DFEDTARU</td>
-<td>Federal funds target range context</td>
-<td><a href="https://fred.stlouisfed.org/">FRED</a></td>
-</tr>
-<tr class="even">
-<td>July 2026 CPI release</td>
-<td>Published July CPI summary and motor-vehicle-insurance reference</td>
-<td><a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS</a></td>
-</tr>
-<tr class="odd">
-<td>July 2026 PPI release</td>
-<td>Published July PPI summary and component detail</td>
-<td><a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS</a></td>
-</tr>
-<tr class="even">
-<td>07/29/2026 FOMC statement</td>
-<td>Policy setting under Chair Warsh and the 9-3 vote</td>
-<td><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm">Federal Reserve</a></td>
-</tr>
-</tbody>
-</table>
-<section id="how-this-post-was-built" class="level3">
-<h3 class="anchored" data-anchor-id="how-this-post-was-built">How this post was built</h3>
-<p>Python pulls the validated FRED series into a reproducible raw file, converts them into monthly and annual inflation and wage measures, and stores the prose values in <code>stats/summary_stats.json</code>. pandas handles the transformations, and matplotlib draws every chart. The BLS motor-vehicle-insurance monthly reading is the only manual value and is marked in the pipeline so it can be reviewed before publication.</p>
-<hr>
-<p><em>Data current as of 08/14/2026. July CPI released 08/12/2026; July PPI released 08/13/2026; prior jobs analysis published 2026-08-07.</em></p>
-
-
-</section>
-</section>
-
- ]]></description>
-  <category>economics</category>
-  <category>inflation</category>
-  <category>labor market</category>
-  <category>federal reserve</category>
-  <category>data visualization</category>
-  <guid>https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/</guid>
-  <pubDate>Fri, 14 Aug 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://gilboa.blog/posts/2026-08-14-july-cpi-ppi-dual-mandate/images/cpi-headline-core-yoy.png" medium="image" type="image/png" height="88" width="144"/>
 </item>
 </channel>
 </rss>
