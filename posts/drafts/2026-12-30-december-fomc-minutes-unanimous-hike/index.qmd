@@ -4,7 +4,7 @@ pagetitle: "December 2026 FOMC minutes: 12-0 hike to 4.00-4.25%"
 date: "2026-12-30"
 author: Yoram Gilboa
 categories: [economics, inflation, federal reserve, fomc, data visualization]
-description: "A unanimous December hike ended the July and October dissents. The minutes tie the case for more tightening to a higher neutral rate and stronger productivity."
+description: "The December vote was unanimous after July and October dissents. Several participants tied a higher neutral rate to stronger productivity and investment demand."
 image: images/target-path.png
 image-alt: "Step chart of the federal funds target range from January 2025 through December 26. The range ends higher after the December increase."
 title-block-banner: true
@@ -83,7 +83,7 @@ def fmt_chg(n, digits=1):
 
 The minutes of the `{python} stats['fomc_meeting_dates']` meeting, released on `{python} stats['minutes_release_date']`, are a record of the discussion behind a hike the statement had already announced. The Federal Open Market Committee, the Fed group that sets the overnight bank rate, raised the federal funds target range^[FRED series `DFEDTARU` and `DFEDTARL`.] by `{python} stats['hike_bp']` basis points. A basis point is one hundredth of a percentage point. The vote was `{python} stats['vote_for']` to `{python} stats['vote_against']`. What the minutes add is how widely that agreement ran, and where it stopped.
 
-A unanimous vote settles only the action on the table. The minutes then turn to the next decision, and to why a stronger supply side did not ease the inflation problem in front of the Committee. The neutral rate is the policy rate that neither speeds the economy nor slows it. If faster productivity and heavy investment demand lift that rate, the same growth that looks healthy can leave the current stance less restrictive than officials want. That is the stake for the January meeting: December closed the dissent, and the minutes still leave the tightening path open.
+A unanimous vote settles only the action on the table. The minutes then turn to the next decision. Productivity growth was strong, and inflation was still elevated. Several participants raised their estimates of the neutral rate, the policy rate that neither speeds the economy nor slows it. If that rate has moved up, the same growth that looks healthy can leave the current stance less restrictive than those participants want. That is the stake for the January meeting: December closed the dissent, and the minutes still leave the tightening path open.
 
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
@@ -234,7 +234,7 @@ In the chart the rust line is the 2-year yield and the navy step is the funds-ra
 ```{python}
 #| echo: true
 #| label: fig-two-year
-#| fig-cap: "The 2-year Treasury yield moved above the funds-rate midpoint in March and finished the latest reading still above the new midpoint. That gap is a market price of further tightening, not a Committee vote."
+#| fig-cap: "The 2-year Treasury yield moved above the funds-rate midpoint in March and finished the latest reading still above the new midpoint. That gap reflects expected further tightening and a term premium, not a Committee vote."
 #| fig-alt: "{python} stats['dgs2_fig_alt']"
 
 charts.two_year(daily, stats)
@@ -269,7 +269,7 @@ Those are separate facts. The vote is the Committee's action. The "almost all" s
 
 ### What it means for
 
-**The Fed.** The next meeting is `{python} stats['next_meeting_dates']`. The minutes leave that decision open and still say further increases would likely be appropriate under almost all baseline outlooks. A couple of participants had seen merit in a larger December move. The inflation test they named is convincing progress toward `{python} fmt(stats['inflation_goal'], 0)`%, not a single later print.
+**The Fed.** The next meeting is `{python} stats['next_meeting_dates']`. The minutes leave that decision open and still say further increases would likely be appropriate under almost all baseline outlooks. A couple of participants judged that increases larger than `{python} stats['hike_bp']` basis points could become appropriate if inflation failed to show convincing progress toward `{python} fmt(stats['inflation_goal'], 0)`%. Participants emphasized that future decisions would depend on the totality of incoming information, the evolving outlook, and the balance of risks.
 
 **Markets.** Futures, the Desk survey, and the SEP median are not the same forecast. The market path in the minutes was roughly `{python} stats['market_hikes_through_late_2027']` quarter-point increases through late 2027. The survey modal path was `{python} stats['survey_modal_hikes']`. The 2027 median funds rate is `{python} fmt(stats['sep_funds_2027'])`%. Pricing a January hike as a certainty would go beyond what the minutes say.
 
