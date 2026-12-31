@@ -83,7 +83,7 @@ def fmt_chg(n, digits=1):
 
 The minutes of the `{python} stats['fomc_meeting_dates']` meeting, released on `{python} stats['minutes_release_date']`, are a record of the discussion behind a hike the statement had already announced. The Federal Open Market Committee, the Fed group that sets the overnight bank rate, raised the federal funds target range^[FRED series `DFEDTARU` and `DFEDTARL`.] by `{python} stats['hike_bp']` basis points. A basis point is one hundredth of a percentage point. The vote was `{python} stats['vote_for']` to `{python} stats['vote_against']`. What the minutes add is how widely that agreement ran, and where it stopped.
 
-A unanimous vote settles only the action on the table. The minutes then turn to the next decision. Productivity growth was strong, and inflation was still elevated. Several participants raised their estimates of the neutral rate, the policy rate that neither speeds the economy nor slows it. If that rate has moved up, the same growth that looks healthy can leave the current stance less restrictive than those participants want. That is the stake for the January meeting: December closed the dissent, and the minutes still leave the tightening path open.
+A unanimous vote settles only the action on the table. The minutes then turn to the next decision. Productivity growth was strong, and inflation was still elevated. The neutral rate is the policy rate that neither speeds the economy nor slows it. If that rate has moved up, the same growth that looks healthy can leave the current stance less restrictive than officials want. That is the stake for the January meeting: December closed the dissent, and the minutes still leave the tightening path open.
 
 ::: {.callout-note collapse="true"}
 ## Reproducing this analysis
@@ -188,7 +188,7 @@ Source: Federal Reserve via FRED. `DFEDTARU` (target upper bound) and `DFEDTARL`
 
 ## Almost all, not all, on the next hike
 
-A unanimous vote is a vote on the action in front of the Committee. The minutes then turn to the path after that action. With regard to policy beyond the current meeting, almost all participants judged that further increases in the target range would likely be appropriate under their baseline outlooks. Almost all is the Fed's term for nearly the whole group. It is not the same word as all, and the minutes do not convert it into a count.
+With regard to policy beyond the current meeting, almost all participants judged that further increases in the target range would likely be appropriate under their baseline outlooks. Almost all is the Fed's term for nearly the whole group. It is not the same word as all, and the minutes do not convert it into a count.
 
 The December discussion also shows why a `{python} stats['hike_bp']` basis point step could still draw a `{python} stats['vote_for']` to `{python} stats['vote_against']` vote. A couple of participants saw some merit in a `{python} stats['alt_hike_bp']` basis point increase and still decided that `{python} stats['hike_bp']` basis points was appropriate. Some participants noted that a quarter-point move would let the Committee keep assessing the effects of tightening. A number of participants observed that the projections would help convey that further firming was likely to be needed, and would allow gradual increases. Those are differences of pace and of signaling. They did not produce a dissent on the December action.
 
@@ -234,7 +234,7 @@ In the chart the rust line is the 2-year yield and the navy step is the funds-ra
 ```{python}
 #| echo: true
 #| label: fig-two-year
-#| fig-cap: "The 2-year Treasury yield moved above the funds-rate midpoint in March and finished the latest reading still above the new midpoint. That gap reflects expected further tightening and a term premium, not a Committee vote."
+#| fig-cap: "The 2-year Treasury yield moved above the funds-rate midpoint in March and finished the latest reading still above the new midpoint. That gap is consistent with expected further tightening and may also include a term premium; it is not a Committee vote."
 #| fig-alt: "{python} stats['dgs2_fig_alt']"
 
 charts.two_year(daily, stats)
